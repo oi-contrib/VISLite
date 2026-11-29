@@ -59,8 +59,8 @@ var gradient = painter.createLinearGradient(x1, y1, x2, y2);
 gradient.setColor(0, 'red').setColor(1, 'blue');
 painter.config({ fillStyle: gradient.value() });
 
-// 环形渐变
-var gradient = painter.createRadialGradient(cx, cy, r1, r2);
+// 环形渐变（同心圆，从圆心向外）
+var gradient = painter.createRadialGradient(cx, cy, r);
 gradient.setColor(0, 'red').setColor(1, 'blue');
 
 // 角度渐变 (1.2.0+)
@@ -108,8 +108,12 @@ painter.restore();      // 恢复状态
 painter.clearRect(x, y, w, h);  // 清除矩形区域
 painter.clearCircle(cx, cy, r); // 清除圆形区域
 
-// 缩放
-painter.scale(x, y);
+// 画布变换
+painter.translate(dx, dy);
+painter.rotate(deg);
+
+// 绘制图片（字符串地址在 H5 端可用）
+painter.drawImage(img, x, y, w, h);
 
 // 获取画布信息
 painter.getInfo();  // { width, height }
@@ -134,6 +138,16 @@ painter.bind('click', (regionName, x, y) => {
     console.log(regionName, x, y);
 });
 
+// 解绑事件（不传名称表示全部解绑）
+painter.off('click');
+painter.off();
+
+// 清空区域映射与区域画布（清空后需要重新绘制）
+painter.clearRegion();
+
+// 销毁画笔：解绑事件并移除创建的画布
+painter.destroy();
+
 // 只绘制区域（用于交互检测）
 painter.onlyRegion(true);
 
@@ -154,14 +168,10 @@ painter.fillRect(x, y, w, h);
 painter.strokeRect(x, y, w, h);
 painter.fullRect(x, y, w, h);
 
-// 圆环 (1.1.0+)
-painter.fillRing(x, y, r1, r2);
-painter.strokeRing(x, y, r1, r2);
-painter.fullRing(x, y, r1, r2);
-
-// 椭圆 (1.1.0+)
-painter.fillEllipse(x, y, r1, r2, deg);
-painter.strokeEllipse(x, y, r1, r2, deg);
+// 圆环、椭圆请使用路径或圆弧系列：
+painter.fillArc(x, y, r1, r2, beginDeg, deg);
+painter.strokeArc(x, y, r1, r2, beginDeg, deg);
+painter.fullArc(x, y, r1, r2, beginDeg, deg);
 ```
 
 ## 导出

@@ -17,6 +17,14 @@ VISLite 是一款轻量、优雅的跨端数据可视化解决方案，支持 We
 npm install --save vislite
 ```
 
+> v2.0.0 起，本 skills 文档与 CLI 一起迁移到独立包 `@vislite/cli`（与 `vislite` 版本锁步）。
+> 在本仓库中它位于 `cli/skills/`；需要复制到项目时使用：
+
+```bash
+npm install --save-dev @vislite/cli
+npx @vislite/cli skills --copy ./skills
+```
+
 ## 模块索引
 
 ### 画笔 (Brushes)
