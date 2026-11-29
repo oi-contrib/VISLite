@@ -3,19 +3,58 @@
   "version": "1.12.0",
   "description": "灵活、快速、简单的数据可视化交互式跨端前端库",
   "main": "./lib/index.umd.min.js",
+  "module": "./lib/index.es.js",
+  "types": "./types/index.d.ts",
   "typings": "./types/index.d.ts",
   "unpkg": "./lib/index.umd.min.js",
   "jsdelivr": "./lib/index.umd.min.js",
   "sideEffects": false,
+  "files": [
+    "lib",
+    "types",
+    "uni-app",
+    "miniprogram",
+    "minialipay",
+    "README.md",
+    "README-en.md",
+    "CHANGELOG",
+    "LICENSE",
+    "AUTHORS.txt",
+    ".mailmap"
+  ],
   "scripts": {
+    "install:all": "npm install && npm run install:uniapp2 && npm run install:uniapp3 && npm run install:alipay && npm run install:miniprogram",
+    "install:uniapp2": "npm --prefix test/uniapp2 install",
+    "install:uniapp3": "npm --prefix test/uniapp3 install",
+    "install:alipay": "npm --prefix test/alipay install && npm --prefix test/alipay run build",
+    "install:miniprogram": "npm --prefix test/miniprogram install",
     "dev": "webpack serve --config ./build/webpack.config.js",
     "build": "oipage-cli disk -d ./lib && node ./build/pkg.js",
-    "test": "karma start ./build/karma.config.js",
-    "lint": "eslint src/**/*.ts --fix"
+    "test": "karma start ./build/karma.config.js --single-run",
+    "test:ci": "karma start ./build/karma.config.js --single-run",
+    "test:unit": "npm run test --workspace @vislite/unit",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint \"src/**/*.ts\" \"package/**/*.ts\" --fix",
+    "build:uniapp2:h5": "npm --prefix test/uniapp2 run build:h5",
+    "build:uniapp2:mp-alipay": "npm --prefix test/uniapp2 run build:mp-alipay",
+    "build:uniapp2:mp-weixin": "npm --prefix test/uniapp2 run build:mp-weixin",
+    "dev:uniapp2:h5": "npm --prefix test/uniapp2 run dev:h5",
+    "dev:uniapp2:mp-alipay": "npm --prefix test/uniapp2 run dev:mp-alipay",
+    "dev:uniapp2:mp-weixin": "npm --prefix test/uniapp2 run dev:mp-weixin",
+    "build:uniapp3:h5": "npm --prefix test/uniapp3 run build:h5",
+    "build:uniapp3:mp-alipay": "npm --prefix test/uniapp3 run build:mp-alipay",
+    "build:uniapp3:mp-weixin": "npm --prefix test/uniapp3 run build:mp-weixin",
+    "dev:uniapp3:h5": "npm --prefix test/uniapp3 run dev:h5",
+    "dev:uniapp3:mp-alipay": "npm --prefix test/uniapp3 run dev:mp-alipay",
+    "dev:uniapp3:mp-weixin": "npm --prefix test/uniapp3 run dev:mp-weixin"
   },
-  "bin": {
-    "vislite-cli": "bin/run"
-  },
+  "workspaces": [
+    "test/benchmark",
+    "test/example",
+    "test/scriptTag",
+    "test/unit",
+    "cli"
+  ],
   "miniprogram": ".",
   "repository": {
     "type": "git",
@@ -64,6 +103,7 @@
     "karma-chrome-launcher": "^3.1.0",
     "karma-jasmine": "^4.0.1",
     "karma-webpack": "^5.0.0",
+    "oipage": "^2.1.0",
     "rollup": "^3.20.6",
     "terser": "^5.17.1",
     "ts-loader": "^9.2.8",
@@ -72,8 +112,5 @@
     "webpack": "^5.108.0",
     "webpack-cli": "^5.1.4",
     "webpack-dev-server": "^6.0.0"
-  },
-  "dependencies": {
-    "oipage": "^2.1.0"
   }
 }
