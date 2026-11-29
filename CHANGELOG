@@ -437,6 +437,8 @@ v2.0.0:
       - 新增功能
         1、@vislite/cli
             * skills 相关操作（--copy、--force）
+            * 新增 skills --list、--version
+            * build minialipay（改为读取当前项目安装的 vislite）
         2、Canvas画笔
             * 新增 clearRegion（清空区域映射与区域画布）
             * 新增 off、destroy，支持解绑事件与销毁画笔
