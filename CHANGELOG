@@ -429,6 +429,7 @@ v2.0.0:
             * 随之不再支持 `vislite/package/index` 这类源码深引入（1.x 曾随包分发源码），需要源码请从仓库获取
             * oipage 调整为开发期依赖，避免小程序「构建 npm」重复打包
             * 新增独立 @vislite/cli 包，vislite 不再随包分发 CLI 与 skills（命令与参数保持不变，需单独安装）
+            * 新增 npm run publish 发布编排与 prepublishOnly 拦截，支持预发布 tag、失败可重试
         2、工程化
             * 修复 tsconfig 包含 node_modules/@types 导致 tsc 开箱报错
             * 修复 npm test 未单次运行导致进程挂起
