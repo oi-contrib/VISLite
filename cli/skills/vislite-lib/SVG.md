@@ -24,7 +24,6 @@ painter.config({
     textBaseline: 'middle',     // 文字垂直对齐
     fontSize: 16,               // 字体大小
     fontFamily: 'sans-serif',   // 字体
-    opacity: 1                  // 透明度
 });
 ```
 

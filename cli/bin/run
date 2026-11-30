@@ -10,10 +10,20 @@ if (process.argv[2] === "skills") {
 
     let argvObj = formatArgv(process.argv, {
         "-f": "--force",
-        "-c": "--copy"
+        "-c": "--copy",
+        "-l": "--list"
     }, true);
 
     require("./skills.js")(argvObj);
+}
+
+else if (process.argv[2] === "build" && process.argv[3] === "minialipay") {
+    require("./minialipay.js")();
+}
+
+// 版本
+else if (process.argv[2] === "--version" || process.argv[2] === "-v") {
+    console.log(require("../package.json").version);
 }
 
 // 默认，帮助
