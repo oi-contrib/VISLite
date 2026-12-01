@@ -35,6 +35,7 @@
     "test:unit": "npm run test --workspace @vislite/unit",
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"src/**/*.ts\" \"package/**/*.ts\" --fix",
+    "pack:check": "npm pack --dry-run",
     "build:uniapp2:h5": "npm --prefix test/uniapp2 run build:h5",
     "build:uniapp2:mp-alipay": "npm --prefix test/uniapp2 run build:mp-alipay",
     "build:uniapp2:mp-weixin": "npm --prefix test/uniapp2 run build:mp-weixin",
