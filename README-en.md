@@ -55,6 +55,21 @@ It provides unified cross-platform canvas drawing and computing capabilities, al
 npm install --save vislite
 ```
 
+> **v2.0.0 highlights**: a named ESM entry with the `module` field enables tree-shaking on the web; the npm package now ships a curated `files` whitelist (no source or build scripts), which keeps Mini Program "build npm" output small; the CLI and skills moved to the standalone [`@vislite/cli`](https://www.npmjs.com/package/@vislite/cli) package (version-locked with the library).
+
+### 🧩 Import Styles
+
+```js
+// Named imports (recommended, tree-shaken by bundlers)
+import { Canvas, BarLayout } from 'vislite';
+
+// Full bundle
+import VISLite from 'vislite';
+
+// CDN (exposes window.VISLite)
+// <script src="https://cdn.jsdelivr.net/npm/vislite"></script>
+```
+
 ### 🖼️ Prepare Canvas
 
 ```html
@@ -196,6 +211,20 @@ Currently `Canvas` supports: Web, native WeChat Mini Program, native Alipay Mini
 
 > Version specification: alpha (development version) → beta (testing version) → rc (release candidate) → next (pre-release version) → official release
 
+## 🛠️ CLI
+
+Since v2.0.0 the CLI and skills are no longer bundled with the library and must be installed separately (version-locked with `vislite`):
+
+```bash
+npm install --save-dev @vislite/cli
+
+npx @vislite/cli skills --list                  # list built-in skills
+npx @vislite/cli skills --copy ./skills         # copy docs into your project
+npx @vislite/cli build minialipay               # build the Alipay Mini Program component
+```
+
+Once installed, `npx vislite-cli` is equivalent to `npx @vislite/cli`.
+
 ## Feedback
 
 We are committed to continuously improving visualization functions and look forward to your valuable suggestions! Welcome to communicate with us through [Issues](https://github.com/oi-contrib/VISLite/issues).
@@ -226,7 +255,7 @@ Welcome to participate in the project through the following ways:
 
 Interested in joining? Please contact us through [issue](https://github.com/oi-contrib/VISLite/issues), please briefly describe the situation, and we will reply as soon as possible.
 
-See [VISLite Contribution Guide](./.github/CONTRIBUTING.md) and [AUTHORS.txt](./AUTHORS.txt)
+See [VISLite Contribution Guide](./.github/CONTRIBUTING.md), [Development & Release SOP](./docs/SOP.md) and [AUTHORS.txt](./AUTHORS.txt)
 
 ## Example Projects
 
