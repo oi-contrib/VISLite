@@ -43,25 +43,15 @@ var NoFixedViews = ['example'];
 var menuVisibility = "hidden";
 function toggleMenu() {
     menuVisibility = menuVisibility == 'hidden' ? 'visible' : 'hidden';
-
     document.body.setAttribute('menu-status', menuVisibility);
+}
 
-    var menuEl = document.getElementById("menu");
-    var navEl = document.getElementById("nav");
-
-    if (FullViews.indexOf(currenNavName) > -1) menuEl.style.left = "";
-    animation(function (deep) {
-        if (menuVisibility == 'hidden') {
-            deep = 1 - deep;
-        }
-
-        navEl.style.left = (deep * 420 - 420) + "px";
-        if (FullViews.indexOf(currenNavName) < 0) menuEl.style.left = (deep * 420 - 420) + "px";
-
-    }, 400, function () {
-        menuEl.style.left = "";
-        navEl.style.left = "";
-    });
+// 收起菜单（移动端点击遮罩时使用）
+function hideMenu() {
+    if (menuVisibility == 'visible') {
+        menuVisibility = 'hidden';
+        document.body.setAttribute('menu-status', 'hidden');
+    }
 }
 
 var clickHidden = true;
@@ -85,15 +75,19 @@ function changeNav(_navName, isInit) {
 
     if (navName) {
         document.getElementById('nav-' + navName).setAttribute('active', 'no');
+        var oldMobileEl = document.getElementById('mnav-' + navName);
+        if (oldMobileEl) oldMobileEl.setAttribute('active', 'no');
     }
     navName = _navName;
     document.getElementById('nav-' + navName).setAttribute('active', 'yes');
+    var mobileEl = document.getElementById('mnav-' + navName);
+    if (mobileEl) mobileEl.setAttribute('active', 'yes');
 
     fetchData("./pages/" + navName + "/index.html").then(function (res) {
         window.location.href = "#/" + _navName;
 
-        // 更新内容
-        menuEl.innerHTML = res;
+        // 更新内容（目录写入抽屉内层容器，保留顶部一级导航）
+        document.getElementById('menu-inner').innerHTML = res;
 
         if (FullViews.indexOf(_navName) > -1) {
             menuEl.setAttribute('fullview', 'yes');
@@ -104,11 +98,11 @@ function changeNav(_navName, isInit) {
             fixedEl.style.display = "none";
             fixedEl.innerHTML = "";
 
-            if (!isInit && document.documentElement.clientWidth <= 700) {
+            if (!isInit && document.documentElement.clientWidth <= 860) {
                 toggleMenu();
             }
 
-            $$initBigview();
+            if (typeof $$initBigview === "function") $$initBigview();
         } else {
             menuEl.setAttribute('fullview', 'no');
             docEl.style.display = "";
@@ -160,6 +154,7 @@ function changeNav(_navName, isInit) {
                                     }
 
                                     docEl.innerHTML = res + getFooterTemplate("docs/pages/" + window.__router[0] + "/" + window.__router[1] + ".html");
+                                    wrapTables(docEl);
                                     pageby.shader(docEl);
 
                                     docEl.scrollTop = 0;
@@ -181,6 +176,7 @@ function changeNav(_navName, isInit) {
                                                             document.getElementById('explain-root').style.display = "block";
                                                             explainEl.innerHTML = data;
 
+                                                            wrapTables(explainEl);
                                                             pageby.shader(explainEl);
 
                                                             explainEl.scrollTop = 0;

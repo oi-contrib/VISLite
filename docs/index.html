@@ -4,7 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="VISLite 官方文档：一款轻量、优雅的跨端数据可视化解决方案，支持 Web、uni-app、微信小程序、支付宝小程序。">
     <title>官方文档 | VISLite 灵活、快速、简单的数据可视化交互式跨端前端库</title>
     <link rel="shortcut icon" href="./images/logo.png">
     <meta name="keywords"
@@ -20,7 +22,7 @@
         window.needCache = !(/^127\.0\.0\.1/.test(host) || /^localhost/.test(host) || host == "");
 
         // 初始化英文状态
-        window.addEventListener('DOMContentLoaded', function() {
+        window.addEventListener('DOMContentLoaded', function () {
             initEnglishStatus();
         });
     </script>
@@ -41,7 +43,8 @@
             VISLite
         </h2>
         <div class="tips">
-            数据可视化交互式跨端前端库
+            <span class="zh-menu">数据可视化交互式跨端前端库</span>
+            <span class="en-menu">Cross-platform visualization</span>
         </div>
     </header>
 
@@ -54,10 +57,9 @@
         <span onclick="changeNav('course')" id="nav-course" title="教会你本项目如何使用以及一些经验之谈">
             <span class="zh-menu">教程</span>
             <span class="en-menu">Tutorials</span>
-            <span
-                style="white-space: nowrap;position: absolute;background-color: red;color: white;font-size: 12px;padding: 0 4px;border-radius: 16px 0;transform: scale(.7);margin-top: -9px;margin-left: -10px;height: 24px;line-height: 24px;">
-                <span class="zh-menu">丰富中</span>
-                <span class="en-menu">In Progress</span>
+            <span class="badge">
+                <span class="zh-menu" style="font-size: 9.5px;">丰富中</span>
+                <span class="en-menu" style="font-size: 9.5px;">In Progress</span>
             </span>
         </span>
         <span onclick="changeNav('api')" id="nav-api" title="接口文档">
@@ -67,10 +69,9 @@
         <span onclick="changeNav('example')" id="nav-example" title="基于本项目开发的一些例子">
             <span class="zh-menu">用例</span>
             <span class="en-menu">Examples</span>
-            <span
-                style="white-space: nowrap;position: absolute;background-color: red;color: white;font-size: 12px;padding: 0 4px;border-radius: 16px 0;transform: scale(.7);margin-top: -9px;margin-left: -10px;height: 24px;line-height: 24px;">
-                <span class="zh-menu">丰富中</span>
-                <span class="en-menu">In Progress</span>
+            <span class="badge">
+                <span class="zh-menu" style="font-size: 9.5px;">丰富中</span>
+                <span class="en-menu" style="font-size: 9.5px;">In Progress</span>
             </span>
         </span>
         <span onclick="changeNav('question')" id="nav-question" title="使用本项目的时候需要注意的点，以及遇到问题如何解决">
@@ -86,8 +87,33 @@
     </div>
 
     <!-- 菜单 -->
-    <div class="menu" id="menu"></div>
-    <div class="menu-mask" id="menu-mask"></div>
+    <div class="menu" id="menu">
+        <!-- 移动端抽屉顶部的一级导航（桌面端隐藏） -->
+        <div class="menu-nav" id="menu-nav">
+            <span onclick="changeNav('begin')" id="mnav-begin" title="写在前面和一些说明、介绍等">
+                <span class="zh-menu">开始</span>
+                <span class="en-menu">Started</span>
+            </span>
+            <span onclick="changeNav('course')" id="mnav-course" title="教会你本项目如何使用以及一些经验之谈">
+                <span class="zh-menu">教程</span>
+                <span class="en-menu">Tutorials</span>
+            </span>
+            <span onclick="changeNav('api')" id="mnav-api" title="接口文档">
+                <span class="zh-menu">文档</span>
+                <span class="en-menu">API</span>
+            </span>
+            <span onclick="changeNav('example')" id="mnav-example" title="基于本项目开发的一些例子">
+                <span class="zh-menu">用例</span>
+                <span class="en-menu">Examples</span>
+            </span>
+            <span onclick="changeNav('question')" id="mnav-question" title="使用本项目的时候需要注意的点，以及遇到问题如何解决">
+                <span class="zh-menu">答疑</span>
+                <span class="en-menu">FAQ</span>
+            </span>
+        </div>
+        <div id="menu-inner"></div>
+    </div>
+    <div class="menu-mask" id="menu-mask" onclick="hideMenu()"></div>
 
     <!-- 内容 -->
     <div class="content" id="content"></div>
@@ -109,9 +135,14 @@
 
         <!-- 对话框 -->
         <div class="top-tips">
-            有任何需要，都可以
-            <a href="https://github.com/oi-contrib/VISLite/issues" target="_blank">提issue</a>
-            获得帮助哦～
+            <span class="zh-menu">有任何需要，都可以</span>
+            <span class="en-menu">Need help? Just</span>
+            <a href="https://github.com/oi-contrib/VISLite/issues" target="_blank">
+                <span class="zh-menu">提issue</span>
+                <span class="en-menu">open an issue</span>
+            </a>
+            <span class="zh-menu">获得帮助哦～</span>
+            <span class="en-menu">and we will help.</span>
         </div>
 
     </div>
