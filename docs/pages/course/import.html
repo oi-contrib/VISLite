@@ -28,17 +28,6 @@ npm install --save vislite
 <pre tag="javascript">
 import VISLite from 'vislite'
 </pre>
-<p>
-    <span class="zh-content">当然，也可以指明具体的内容，比如：</span>
-    <span class="en-content">Of course, you can also specify specific content, for example:</span>
-</p>
-<pre tag="javascript">
-import { Example } from 'vislite'
-</pre>
-<div class="warn">
-    <span class="zh-content">温馨提示：上面的<span class="special">Example</span>只是一个占位符，使用的时候应该换成具体的，比如Canvas、SVG、rotate、Matrix4等，下同。</span>
-    <span class="en-content">Note: <span class="special">Example</span> above is just a placeholder. Replace it with actual names like Canvas, SVG, rotate, Matrix4, etc. Same below.</span>
-</div>
 <h3>
     <span class="zh-content">Script 标签</span>
     <span class="en-content">Script Tag</span>
@@ -62,42 +51,35 @@ import { Example } from 'vislite'
     <span class="en-content">Partial Import</span>
 </h2>
 <p>
-    <span class="zh-content">在大部分情况下，你可能不会用到所有能力，所以全量引入并不总是一个好的选择：</span>
-    <span class="en-content">In most cases, you may not need all features, so full import is not always a good choice:</span>
+    <span class="zh-content">在大部分情况下，你可能不会用到所有能力，所以全量引入并不总是一个好的选择。2.0.0 起提供具名 ESM 入口，可以直接按需引入，由构建工具完成摇树：</span>
+    <span class="en-content">In most cases, you may not need all features, so full import is not always a good choice. Since 2.0.0 a named ESM entry is provided, so you can import only what you need and let the bundler tree-shake:</span>
+</p>
+<pre tag="javascript">
+import { Example } from 'vislite'
+</pre>
+<div class="warn">
+    <span class="zh-content">温馨提示：上面的<span class="special">Example</span>只是一个占位符，使用的时候应该换成具体的，比如Canvas、SVG、rotate、Matrix4等，下同。</span>
+    <span class="en-content">Note: <span class="special">Example</span> above is just a placeholder. Replace it with actual names like Canvas, SVG, rotate, Matrix4, etc. Same below.</span>
+</div>
+<p>
+    <span class="zh-content">如果构建链路不支持摇树，或确实只需要某一个模块，也可以继续使用深路径引入对应的单模块产物：</span>
+    <span class="en-content">If your build pipeline cannot tree-shake, or you only need one module, you can still use the deep path to the single-module artifact:</span>
 </p>
 <pre tag="javascript">
 import Example from "vislite/lib/Example/index.es.min.js"
 </pre>
 <h2>
-    <span class="zh-content">TypeScript 源码引入</span>
-    <span class="en-content">TypeScript Source Import</span>
+    <span class="zh-content">TypeScript 源码引入（v2.0.0 变更）</span>
+    <span class="en-content">TypeScript Source Import (Changed in v2.0.0)</span>
 </h2>
 <p>
-    <span class="zh-content">如果你希望直接引入源码使用而不是打包后的js文件，你可以：</span>
-    <span class="en-content">If you want to import source code directly instead of bundled JS files:</span>
+    <span class="zh-content">1.x 的 npm 包内直接带有 <span class="special">package/</span> 与 <span class="special">src/</span> 源码，因此可以 <span class="special">import ... from "vislite/package/index"</span>。2.0.0 起为控制包体，npm 包只保留运行产物（lib、types 与三端组件），不再分发 TypeScript 源码。</span>
+    <span class="en-content">In 1.x the npm package shipped <span class="special">package/</span> and <span class="special">src/</span>, so <span class="special">import ... from "vislite/package/index"</span> worked. Since 2.0.0 the package only ships runtime artifacts (lib, types and the three platform components); TypeScript sources are no longer included.</span>
 </p>
-<h3>
-    <span class="zh-content">全量引入</span>
-    <span class="en-content">Full Import</span>
-</h3>
-<pre tag="javascript">
-import VISLite from 'vislite/package/index'
-</pre>
-<div class="warn">
-    <span class="zh-content">温馨提示：这要求你的项目配置了TypeScript解析相关内容。</span>
-    <span class="en-content">Note: This requires your project to be configured with TypeScript resolution.</span>
-</div>
-<h3>
-    <span class="zh-content">按需引入</span>
-    <span class="en-content">Partial Import</span>
-</h3>
 <p>
-    <span class="zh-content">同样的，按需引入例子：</span>
-    <span class="en-content">Similarly, partial import example:</span>
+    <span class="zh-content">需要阅读或改造源码请直接从仓库获取：<span class="special">git clone https://github.com/oi-contrib/VISLite.git</span>；常规使用请改用上面的具名导入或 <span class="special">lib/</span> 深路径引入。</span>
+    <span class="en-content">To read or modify the sources, clone the repository instead: <span class="special">git clone https://github.com/oi-contrib/VISLite.git</span>. For normal usage, use the named imports or <span class="special">lib/</span> deep paths above.</span>
 </p>
-<pre tag="javascript">
-import Example from "vislite/package/Example/index"
-</pre>
 <h2>
     <span class="zh-content">其它</span>
     <span class="en-content">Others</span>

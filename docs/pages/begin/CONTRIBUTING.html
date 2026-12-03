@@ -63,8 +63,8 @@
         - index.ts
 </pre>
 <p>
-    <span class="zh-content">此外，还需要在 <span class="special">package/index.ts</span> 中进行注册。</span>
-    <span class="en-content">Additionally, you need to register it in <span class="special">package/index.ts</span>.</span>
+    <span class="zh-content">此外，还需要在三处登记：<span class="special">package/index.ts</span> 的默认聚合对象、<span class="special">package/index.esm.ts</span> 的具名导出、<span class="special">types/index.d.ts</span> 的类型导出。执行 <span class="special">npm run check:exports</span> 可以校验三处是否一致，漏登记会直接失败。</span>
+    <span class="en-content">The new module must be registered in three places: the default aggregate object in <span class="special">package/index.ts</span>, the named exports in <span class="special">package/index.esm.ts</span>, and the type exports in <span class="special">types/index.d.ts</span>. Run <span class="special">npm run check:exports</span> to verify all three stay in sync; a missing entry fails the check.</span>
 </p>
 <p>
     <span class="zh-content">接着，在 <span class="special">types/index.d.ts</span> 中定义类型，大体格式如下：</span>

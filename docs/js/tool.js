@@ -108,6 +108,67 @@ function openBlankPage(url) {
     el.click();
 }
 
+// 给表格套一层横向滚动容器，避免窄屏下撑破页面
+function wrapTables(root) {
+    if (!root || !root.querySelectorAll) return;
+
+    var tables = root.querySelectorAll("table"), i, tableEl, parentEl, wrapEl, scrollEl;
+    for (i = 0; i < tables.length; i++) {
+        tableEl = tables[i];
+        parentEl = tableEl.parentNode;
+
+        if (!parentEl) continue;
+        if ((" " + (parentEl.className || "") + " ").indexOf(" table-scroll-inner ") > -1) continue;
+
+        // 外层负责圆角与右侧渐隐，内层负责横向滚动
+        wrapEl = document.createElement("div");
+        wrapEl.setAttribute("class", "table-scroll");
+
+        scrollEl = document.createElement("div");
+        scrollEl.setAttribute("class", "table-scroll-inner");
+
+        parentEl.insertBefore(wrapEl, tableEl);
+        wrapEl.appendChild(scrollEl);
+        scrollEl.appendChild(tableEl);
+
+        updateTableOverflow(wrapEl);
+    }
+
+    // 字体/图片加载完后宽度可能会变，再算一次
+    setTimeout(function () {
+        refreshTableOverflow(root);
+    }, 200);
+}
+
+// 表格是否可以横向滚动：能滚时在右侧显示渐隐提示
+function updateTableOverflow(wrapEl) {
+    if (!wrapEl) return;
+
+    var inner = wrapEl.querySelector(".table-scroll-inner");
+    if (!inner) return;
+
+    if (inner.scrollWidth - inner.clientWidth > 2) {
+        wrapEl.classList.add("is-scrollable");
+    } else {
+        wrapEl.classList.remove("is-scrollable");
+    }
+}
+
+function refreshTableOverflow(root) {
+    if (!root || !root.querySelectorAll) return;
+
+    var wraps = root.querySelectorAll(".table-scroll"), i;
+    for (i = 0; i < wraps.length; i++) {
+        updateTableOverflow(wraps[i]);
+    }
+}
+
+// 视口变化后重新判断表格是否可横向滚动
+window.addEventListener("resize", function () {
+    refreshTableOverflow(document.getElementById("content"));
+    refreshTableOverflow(document.getElementById("explain-content-id"));
+});
+
 // 请求数据
 function fetchData(url) {
     return new Promise(function (resolve, reject) {

@@ -368,6 +368,22 @@ Page({
     <span class="en-content">Added in 1.2.0</span>
 </div>
 <p>
+    <span class="zh-content">确保项目已安装 vislite 与 @vislite/cli，然后在支付宝小程序项目根目录执行以下命令，将组件及其依赖构建到 <code>components/vislite</code>。v2.0.0 起 CLI 与库分离，需要单独安装。</span>
+    <span class="en-content">Make sure both vislite and @vislite/cli are installed, then run the following command in the Alipay Mini Program project root to build the component and its dependency into <code>components/vislite</code>. Since v2.0.0 the CLI is a separate package. </span>
+</p>
+<pre tag="bash">
+npm i -D vislite @vislite/cli
+npx @vislite/cli build minialipay
+</pre>
+<div class="version">
+    <span class="zh-content">vislite-cli build minialipay 命令于 1.13.0 新增；2.0.0 起改由 @vislite/cli 提供</span>
+    <span class="en-content">vislite-cli build minialipay command added in 1.13.0; since 2.0.0 it is provided by @vislite/cli</span>
+</div>
+<p>
+    <span class="zh-content">构建完成后，在页面的 JSON 配置中注册组件：</span>
+    <span class="en-content">After the build, register the component in the page JSON configuration:</span>
+</p>
+<p>
     <span class="zh-content">注册组件：</span>
     <span class="en-content">Register the component:</span>
 </p>
@@ -375,7 +391,7 @@ Page({
 // page.json
 {
     "usingComponents": {
-        "ui-canvas": "vislite/minialipay/ui-canvas/index"
+        "ui-canvas": "/components/vislite/minialipay/ui-canvas/index"
     }
 }
 </pre>
