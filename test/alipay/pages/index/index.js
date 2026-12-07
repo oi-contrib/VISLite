@@ -28,7 +28,7 @@ Page({
     // console.log(event)
 
     my.navigateTo({
-        url: '../'+event.target.dataset.page+'/index'
+        url: '/pages/'+event.target.dataset.page+'/index'
     })
   }
 });

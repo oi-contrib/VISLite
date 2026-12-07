@@ -1,7 +1,8 @@
 {
-  "name": "miniprogram",
+  "name": "@vislite/miniprogram",
   "version": "0.0.0",
+  "private": true,
   "dependencies": {
-    "vislite": "^1.2.0"
+    "vislite": "file:../.."
   }
 }

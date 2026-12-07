@@ -1,5 +1,5 @@
 {
   "usingComponents": {
-    "ui-canvas": "vislite/minialipay/ui-canvas/index"
+    "ui-canvas": "/components/vislite/minialipay/ui-canvas/index"
   }
 }

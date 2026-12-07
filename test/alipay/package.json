@@ -1,7 +1,11 @@
 {
-  "name": "alipay",
+  "name": "@vislite/alipay",
   "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "vislite-cli build minialipay"
+  },
   "dependencies": {
-    "vislite": "^1.2.0"
+    "vislite": "file:../.."
   }
 }
