@@ -1,0 +1,112 @@
+<header>
+    <span class="zh-content">WebGL 矩阵与坐标</span>
+    <span class="en-content">WebGL Matrices and Coordinates</span>
+</header>
+<p>
+    <span class="zh-content">WebGL 的顶点坐标不是像素，而是裁剪空间里的 <span class="special">-1 ~ 1</span>（NDC，原点在中心、Y 轴朝上）。把「像素 / 数据坐标」变成 NDC，靠的就是矩阵。</span>
+    <span class="en-content">WebGL vertices are not pixels but clip-space <span class="special">-1..1</span> (NDC, origin at the centre, +Y up). Matrices turn pixel or data coordinates into NDC.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、视口模式</span>
+    <span class="en-content">1. Viewport modes</span>
+</h2>
+<pre tag="javascript">
+import { getWebGLContext } from "vislite";
+
+// scaleToFill（默认）铺满会拉伸；aspectFit 完整显示；aspectFill 铺满并裁切
+var painter = getWebGLContext(el, 1, "aspectFit");
+</pre>
+<p>
+    <span class="zh-content">模式只负责把 NDC 映射到容器，不改变模型本身；容器不是正方形时，选 <span class="special">scaleToFill</span> 圆形会变椭圆。</span>
+    <span class="en-content">The mode maps NDC to the container; it does not change the model. On a non-square container <span class="special">scaleToFill</span> turns circles into ellipses.</span>
+</p>
+
+<h2>
+    <span class="zh-content">二、透视与相机</span>
+    <span class="en-content">2. Projection and camera</span>
+</h2>
+<p>
+    <span class="zh-content">先约定相机在原点、朝 <span class="special">-Z</span> 看。透视矩阵负责“近大远小”，模型矩阵负责把物体放到相机前方。两者分开传，比手工乘出一个矩阵更容易检查。</span>
+    <span class="en-content">Assume the camera sits at the origin looking down <span class="special">-Z</span>. The projection matrix handles perspective; the model matrix places the object in front of the camera. Passing them separately is easier to debug than pre-multiplying one matrix.</span>
+</p>
+<pre tag="javascript">
+import { Matrix4 } from "vislite";
+
+var DEG = Math.PI / 180;
+var width = el.clientWidth, height = el.clientHeight;
+
+// 标准透视矩阵（列主序），fovy 是弧度
+function perspective(fovy, aspect, near, far) {
+    var f = 1 / Math.tan(fovy * 0.5);
+    var nf = 1 / (near - far);
+    return [
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+    ];
+}
+
+var projection = perspective(45 * DEG, width / height, 0.1, 100);
+
+// 相机在原点：先把模型绕 Y 轴转一点，再平移到 z = -3
+var model = new Matrix4()
+    .rotate(0.5, 0, 1, 0)
+    .move(3, 0, 0, -1)
+    .value();
+
+painter.uniformMatrix4fv(u_projection, false, projection);
+painter.uniformMatrix4fv(u_model, false, model);
+</pre>
+<p>
+    <span class="zh-content">顶点着色器里写 <span class="special">u_projection * u_model * vec4(position, 1.0)</span>：先做模型变换，再做投影。若相机不在原点，还需要一个视图矩阵 <span class="special">V</span>，顺序是 <span class="special">P * V * M * p</span>；<span class="special">Matrix4.move/rotate/scale</span> 只处理模型这一段，不要把它们和相机混在一起。</span>
+    <span class="en-content">In the vertex shader write <span class="special">u_projection * u_model * vec4(position, 1.0)</span>: model first, then projection. If the camera is not at the origin, add a view matrix <span class="special">V</span> and use <span class="special">P * V * M * p</span>; <span class="special">Matrix4.move/rotate/scale</span> only handles the model, not the camera.</span>
+</p>
+<p>
+    <span class="zh-content">所有角度参数都是弧度，不是角度。列主序矩阵传给 <span class="special">uniformMatrix4fv</span> 时第二个参数传 <span class="special">false</span>，不要转置。</span>
+    <span class="en-content">All angles are radians. Column-major matrices go to <span class="special">uniformMatrix4fv</span> with <span class="special">false</span> for transpose.</span>
+</p>
+
+<h2>
+    <span class="zh-content">三、像素坐标怎么进来</span>
+    <span class="en-content">3. Bringing pixel coordinates in</span>
+</h2>
+<p>
+    <span class="zh-content">最省事的做法是在 CPU 端先换算：把「数据值 → 像素」用和 Canvas 一样的公式算好，再压缩到 <span class="special">-1 ~ 1</span> 交给缓冲区。这样着色器里只做一次矩阵乘法，不需要把布局逻辑写进 GLSL。</span>
+    <span class="en-content">Easiest is to convert on the CPU: compute "value → pixel" with the same formulas as Canvas, then normalise to <span class="special">-1..1</span> for the buffer. The shader then does one matrix multiply, with no layout logic in GLSL.</span>
+</p>
+<pre tag="javascript">
+// 像素 → NDC：x 向右、y 向上
+var toNdcX = function (px) { return px / el.clientWidth * 2 - 1; };
+var toNdcY = function (py) { return 1 - py / el.clientHeight * 2; };
+</pre>
+<p>
+    <span class="zh-content">把三个像素坐标换算成 NDC，再直接画一个三角形：</span>
+    <span class="en-content">Convert three pixel positions to NDC and draw a triangle:</span>
+</p>
+<example tag="course/webgl-matrix_1" height="340px"></example>
+
+<h2>
+    <span class="zh-content">四、四个常见坑</span>
+    <span class="en-content">4. Four pitfalls</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">把角度直接传进 <span class="special">perspective</span>：45 会被当成 45 弧度，画面几乎什么都看不到。</span>
+        <span class="en-content">Passing degrees to <span class="special">perspective</span>: 45 is read as 45 radians and almost nothing is visible.</span>
+    </li>
+    <li>
+        <span class="zh-content">Y 轴方向反了：NDC 向上为正，Canvas 向下为正，同一组坐标在两者里上下颠倒。</span>
+        <span class="en-content">Y direction: NDC grows upward, Canvas grows downward, so the same numbers flip vertically.</span>
+    </li>
+    <li>
+        <span class="zh-content">宽高比用了窗口而不是画布：容器有内边距时透视会被拉歪。</span>
+        <span class="en-content">Using window aspect instead of the canvas: padding inside the container skews the projection.</span>
+    </li>
+    <li>
+        <span class="zh-content">忘了 <span class="special">uniformMatrix4fv</span> 的第二个参数是 <span class="special">transpose</span>，<span class="special">Matrix4.value()</span> 已经是列主序，传 <span class="special">false</span>。</span>
+        <span class="en-content">Remember the second <span class="special">uniformMatrix4fv</span> argument is <span class="special">transpose</span>; <span class="special">Matrix4.value()</span> is already column-major, so pass <span class="special">false</span>.</span>
+    </li>
+</ul>
+

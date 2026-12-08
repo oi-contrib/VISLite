@@ -1,0 +1,94 @@
+<header>
+    <span class="zh-content">地图坐标与投影</span>
+    <span class="en-content">Map Coordinates and Projection</span>
+</header>
+<p>
+    <span class="zh-content">地图数据的每个点是「经度、纬度」，直接当像素画会挤成一团。VISLite 提供两种换算：<span class="special">Mercator</span>（固定比例的墨卡托投影，适合飞线、点图）和 <span class="special">MapCoordinate</span>（按 GeoJSON 自动缩放到容器，适合区块地图）。</span>
+    <span class="en-content">Map data arrives as longitude/latitude; drawing it as pixels collapses everything. VISLite offers two conversions: <span class="special">Mercator</span> (fixed-scale projection, good for flylines and dots) and <span class="special">MapCoordinate</span> (auto-fits a GeoJSON into the container, good for region maps).</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、Mercator：固定比例</span>
+    <span class="en-content">1. Mercator: fixed scale</span>
+</h2>
+<pre tag="javascript">
+import { Mercator } from "vislite";
+
+// 参数是缩放系数：一般是 min(宽, 高) 的若干分之一
+var mercator = new Mercator(Math.min(width, height) * 0.015);
+var cx = width * 0.5, cy = height * 0.5;
+
+// use(经度, 纬度) 返回相对中心点的偏移
+var point = mercator.use(116.39, 39.91);
+
+painter.fillCircle(point[0] + cx, point[1] + cy, 4);
+</pre>
+<p>
+    <span class="zh-content">这种方式不依赖数据范围，同一个缩放系数下多个城市、飞线的相对位置是稳定的，适合做「点 + 连线」；缺点是超出容器的部分要自己裁。</span>
+    <span class="en-content">This ignores data bounds: with one scale, multiple cities and flylines stay consistent, which suits dots and links. Points outside the container must be clipped by you.</span>
+</p>
+<p>
+    <span class="zh-content">下面用固定比例把三个城市画成圆点，最小但能看清投影效果：</span>
+    <span class="en-content">Three cities as dots with a fixed scale — minimal, but the projection is visible:</span>
+</p>
+<example tag="course/map-coordinate_1" height="320px"></example>
+
+<h2>
+    <span class="zh-content">二、MapCoordinate：自动适配</span>
+    <span class="en-content">2. MapCoordinate: fit to bounds</span>
+</h2>
+<pre tag="javascript">
+import { MapCoordinate, Canvas } from "vislite";
+
+fetch("./data/china.json").then(function (res) {
+    return res.json();
+}).then(function (geojson) {
+
+    var map = new MapCoordinate({
+        api: "Eoap",              // 投影方式，也可以传 "Mercator"
+        left: 60, top: 40,
+        width: width - 60, height: height - 40
+    }).setGeos(geojson);
+
+    var painter = new Canvas(el);
+
+    for (var t = 0; t &lt; geojson.features.length; t++) {
+        var feature = geojson.features[t];
+
+        painter.setRegion(feature.properties.name);
+
+        for (var p = 0; p &lt; feature.geometry.coordinates.length; p++) {
+            painter.beginPath();
+            for (var i = 0; i &lt; feature.geometry.coordinates[p].length; i++) {
+                var pt = feature.geometry.coordinates[p][i];
+                var xy = map.use(pt[0], pt[1]);
+                painter.lineTo(xy[0], xy[1]);
+            }
+            painter.closePath().fill();
+        }
+    }
+});
+</pre>
+
+<h2>
+    <span class="zh-content">三、数据与几何</span>
+    <span class="en-content">3. Data and geometry</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">GeoJSON 的坐标顺序是 <span class="special">[经度, 纬度]</span>，别和屏幕的 <span class="special">[x, y]</span> 混；经纬度写反，地图会整个错位。</span>
+        <span class="en-content">GeoJSON order is <span class="special">[lng, lat]</span>; do not confuse it with screen <span class="special">[x, y]</span> or the map shifts entirely.</span>
+    </li>
+    <li>
+        <span class="zh-content">一个 <span class="special">Feature</span> 可能是 <span class="special">Polygon</span> 也可能是 <span class="special">MultiPolygon</span>，后者多一层数组，循环要按类型分支。</span>
+        <span class="en-content">A feature may be <span class="special">Polygon</span> or <span class="special">MultiPolygon</span>; the latter adds one nesting level, so branch by type.</span>
+    </li>
+    <li>
+        <span class="zh-content">想给省份上色、加悬浮，就在绘制前 <span class="special">setRegion(名称)</span>，后面的命中、提示框和普通图表完全一样。</span>
+        <span class="en-content">For per-province colours and hover, call <span class="special">setRegion(name)</span> before drawing; hit testing and tooltips then work like any other chart.</span>
+    </li>
+    <li>
+        <span class="zh-content">地图 JSON 通常较大，放到 <span class="special">fetch</span> 里按需加载，不要塞进首屏脚本。</span>
+        <span class="en-content">Map JSON is large: load it with <span class="special">fetch</span> on demand instead of bundling it into the first paint.</span>
+    </li>
+</ul>

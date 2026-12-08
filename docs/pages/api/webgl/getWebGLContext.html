@@ -3,8 +3,8 @@
     <span class="en-content">Painter</span>
 </header>
 <div class="version">
-    <span class="zh-content">0.3.0 新增，且只支持Web端，如果后续有需要会进行兼容扩展</span>
-    <span class="en-content">Added in 0.3.0, only supported on Web. Will be extended if needed.</span>
+    <span class="zh-content">0.3.0 新增</span>
+    <span class="en-content">Added in 0.3.0</span>
 </div>
 <h2>
     <span class="zh-content">引入</span>
@@ -22,7 +22,7 @@
     <span class="en-content">Get painter instance, where el is the mount point, such as a div:</span>
 </p>
 <pre tag="javascript">
-    let painter = getWebGLContext(el, scale, mode)
+    let painter = getWebGLContext(el, scale, mode, options)
 </pre>
 <p>
     <span class="zh-content">其中参数解释如下：</span>
@@ -43,6 +43,11 @@
         mode：
         <span class="zh-content">设置画布缩放模式，可选（v0.8.0开始支持）</span>
         <span class="en-content">Set canvas scale mode, optional (supported from v0.8.0)</span>
+    </li>
+    <li>
+        options：
+        <span class="zh-content">画布和上下文选项，可选（2.0.0 开始支持），详见下文</span>
+        <span class="en-content">Canvas and context options, optional (supported from 2.0.0), see below</span>
     </li>
 </ol>
 <p>
@@ -65,3 +70,48 @@
     <span class="zh-content">WebGL画布缩放模式（mode）</span>
     <span class="en-content">WebGL Canvas Scale Mode</span>
 </button>
+<h3>
+    options
+</h3>
+<div class="version">
+    <span class="zh-content">2.0.0 新增</span>
+    <span class="en-content">Added in 2.0.0</span>
+</div>
+<p>
+    <span class="zh-content">options 用于控制画布创建和 WebGL 上下文属性：</span>
+    <span class="en-content">options controls canvas creation and WebGL context attributes:</span>
+</p>
+<pre tag="javascript">
+    getWebGLContext(el, 1, "scaleToFill", {
+        pixelRatio: 2,
+        prepend: true,
+        zIndex: 1,
+        context: { alpha: true, antialias: true }
+    })
+</pre>
+<ol>
+    <li>
+        pixelRatio：number
+        <span class="zh-content">可选，默认 1；只放大画布的 backing store，不改变 CSS 尺寸。和 scale 不同，scale 影响的是 viewport 的缩放</span>
+        <span class="en-content">optional, default 1; only scales the canvas backing store, not the CSS size. Unlike scale, which controls the viewport scale</span>
+    </li>
+    <li>
+        prepend：boolean
+        <span class="zh-content">可选，默认 false；为 true 时把 WebGL 画布插入到容器首位，否则追加到末尾</span>
+        <span class="en-content">optional, default false; when true, inserts the WebGL canvas at the start of the container, otherwise appends it</span>
+    </li>
+    <li>
+        zIndex：number
+        <span class="zh-content">可选；设置画布的 z-index，不传则不修改</span>
+        <span class="en-content">optional; sets the canvas z-index, left unchanged when omitted</span>
+    </li>
+    <li>
+        context：WebGLContextAttributes
+        <span class="zh-content">可选，默认空对象；透传给 canvas.getContext("webgl", context)</span>
+        <span class="en-content">optional, default empty object; passed through to canvas.getContext("webgl", context)</span>
+    </li>
+</ol>
+<p>
+    <span class="zh-content">返回的 painter 已经根据 scale 和 mode 设置好 viewport，并开启了 DEPTH_TEST、把 depthFunc 设置为 LEQUAL。</span>
+    <span class="en-content">The returned painter already has its viewport set from scale and mode, with DEPTH_TEST enabled and depthFunc set to LEQUAL.</span>
+</p>

@@ -1,0 +1,53 @@
+<header>
+    <span class="zh-content">高清屏上图表发虚 / 尺寸对不上</span>
+    <span class="en-content">Blurry chart on HiDPI screens</span>
+</header>
+<p>
+    <span class="zh-content">VISLite 的 Canvas 画笔默认就按 2 倍像素渲染（构造时 <span class="special">scale</span> 默认为 2）：画布的物理像素是容器尺寸的 2 倍，坐标仍按 CSS 像素计算。所以大多数情况下你不需要自己处理 devicePixelRatio。</span>
+    <span class="en-content">The Canvas painter renders at 2× pixels by default (<span class="special">scale</span> defaults to 2): the backing store is twice the container size while coordinates stay in CSS pixels. You usually do not have to handle devicePixelRatio yourself.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、模糊：多半是 scale 被改小了</span>
+    <span class="en-content">1. Blur: scale set too low</span>
+</h2>
+<pre tag="javascript">
+import { Canvas } from "vislite";
+
+// 默认 scale = 2，高清屏上是清楚的
+var painter = new Canvas(el);
+
+// 想跟设备像素比对齐，就显式传（注意要大于 1）
+var painter2 = new Canvas(el, { scale: window.devicePixelRatio || 2 });
+
+// 传 1 会在高清屏上明显发虚
+</pre>
+<p>
+    <span class="zh-content">另一个常见原因是自己又改了一次画布：容器里已经有画笔创建的 <span class="special">&lt;canvas&gt;</span>，再手动设置它的 <span class="special">width/height</span> 或 CSS 尺寸，就会与画笔记录的尺寸打架。</span>
+    <span class="en-content">Another cause is resizing the canvas yourself: the painter already created a <span class="special">&lt;canvas&gt;</span> inside the container, and manually setting <span class="special">width/height</span> or CSS size conflicts with the painter's record.</span>
+</p>
+
+<h2>
+    <span class="zh-content">二、尺寸对不上：以构造参数为准</span>
+    <span class="en-content">2. Size mismatch: constructor wins</span>
+</h2>
+<pre tag="javascript">
+// 容器是 100% 宽高时，直接用它
+new Canvas(el);
+
+// 需要固定尺寸时，显式传入（单位是 CSS 像素）
+new Canvas(el, {}, 800, 480).config({ fillStyle: "#5470c6" });
+</pre>
+<p>
+    <span class="zh-content">窗口或容器尺寸变化后，画笔不会自动跟着变，需要重新创建并重算全部几何。把「创建画笔 + 计算布局」放在同一个 <span class="special">render</span> 函数里，resize 时再调一次即可。</span>
+    <span class="en-content">The painter does not follow container resizes automatically; recreate it and recompute geometry. Keep "create painter + compute layout" in one <span class="special">render</span> function and call it again on resize.</span>
+</p>
+
+<h2>
+    <span class="zh-content">三、1px 线发灰</span>
+    <span class="en-content">3. Grey 1px lines</span>
+</h2>
+<p>
+    <span class="zh-content">线宽为 1 且坐标落在整数上时，线条会跨在两个像素之间，看起来像是浅灰色。把坐标加上 0.5，或者把线宽设为 2，都能立刻变清晰。</span>
+    <span class="en-content">With a 1px line on integer coordinates, the stroke straddles two pixels and looks pale. Offset by 0.5, or use width 2.</span>
+</p>

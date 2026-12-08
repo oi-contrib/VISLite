@@ -1,6 +1,6 @@
 {
   "name": "@vislite/cli",
-  "version": "2.0.0-next.2",
+  "version": "2.0.0",
   "description": "VISLite 官方命令行工具：skills 文档分发、支付宝小程序组件构建",
   "bin": {
     "vislite-cli": "bin/run"

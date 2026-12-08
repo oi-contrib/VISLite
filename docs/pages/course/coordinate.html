@@ -1,0 +1,157 @@
+<header>
+    <span class="zh-content">坐标系与刻度</span>
+    <span class="en-content">Coordinate System &amp; Scale</span>
+</header>
+<div class="warn">
+    <span class="zh-content">适用范围：本篇讲的是 Canvas 画笔下的坐标系与刻度（<span class="special">ruler</span>、值↔像素、分类轴、网格层次）。SVG 与 WebGL 的对应写法分别在 <a href="#/course/svg-coordinate">SVG 坐标系与刻度</a>、<a href="#/course/webgl-matrix">矩阵与坐标</a>。</span>
+    <span class="en-content">Scope: this page covers the coordinate system under the Canvas painter (<span class="special">ruler</span>, value↔pixel, category axis, grid order). For SVG and WebGL see <a href="#/course/svg-coordinate">SVG Coordinate System</a> and <a href="#/course/webgl-matrix">Matrix &amp; Coordinates</a>.</span>
+</div>
+<p>
+    <span class="zh-content">一张图表可以拆成三件事：<span class="special">坐标系（把数值换算成像素）</span>、<span class="special">图形（用画笔把像素连起来）</span>、<span class="special">交互（知道鼠标落在哪个图形上）</span>。</span>
+    <span class="en-content">A chart is three things: <span class="special">a coordinate system (numbers to pixels)</span>, <span class="special">marks (drawing those pixels)</span>, and <span class="special">interaction (knowing which mark the pointer is on)</span>.</span>
+</p>
+<p>
+    <span class="zh-content">VISLite 不提供「一键出图」的图表组件，而是把这三件事所需的工具拆开交给你。本篇先解决第一件事：怎么把一组数字稳稳当当地放到画布上。</span>
+    <span class="en-content">VISLite does not ship one-call chart components. Instead it hands you the tools for these three steps. This page covers the first one: placing numbers on the canvas correctly.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、刻度尺：先决定刻度长什么样</span>
+    <span class="en-content">1. Nice ticks first</span>
+</h2>
+<p>
+    <span class="zh-content">直接用最大值、最小值当轴端点，会出现 0、137、274 这种难看的刻度。<span class="special">ruler</span> 就是用来把范围切成「人类友好」的等距刻度：</span>
+    <span class="en-content">Using raw min/max as axis ends gives ugly ticks like 0, 137, 274. <span class="special">ruler</span> splits a range into human-friendly, evenly spaced ticks:</span>
+</p>
+<pre tag="javascript">
+import { ruler } from "vislite";
+
+// 最大值、最小值、期望的间距个数
+var ticks = ruler(312, 0, 5);
+
+console.log(ticks); // [0, 50, 100, 150, 200, 250, 300, 350]
+</pre>
+<p>
+    <span class="zh-content">需要注意三点：</span>
+    <span class="en-content">Three things to note:</span>
+</p>
+<ul>
+    <li>
+        <span class="zh-content">第三个参数是「期望」而不是「精确」：实际返回的刻度个数可能是 num-1、num 或 num+1，画轴时按返回数组的长度循环即可。</span>
+        <span class="en-content">The third parameter is a hint, not an exact count. You may get num-1, num or num+1 ticks, so just loop over the returned array.</span>
+    </li>
+    <li>
+        <span class="zh-content">刻度步长会尽量取整齐的数（50、250、500 这类），但和数量级、期望个数都有关系。想要更漂亮的刻度，可以换个 num 试试，例如 <span class="special">ruler(2000, 0, 5)</span> 得到 400 一档，而 <span class="special">ruler(2000, 0, 6)</span> 会得到 340 一档。</span>
+        <span class="en-content">Steps are rounded to friendly numbers (50, 250, 500...), but the result depends on magnitude and the hint. If the ticks look odd, try another count: <span class="special">ruler(2000, 0, 5)</span> gives steps of 400, while <span class="special">ruler(2000, 0, 6)</span> gives 340.</span>
+    </li>
+    <li>
+        <span class="zh-content">返回值的首项不一定等于你传入的最小值（它会对齐到刻度步长），末项也不一定等于最大值，通常会向上取整到刻度。</span>
+        <span class="en-content">The first tick is not necessarily your min (it snaps to the step), and the last one usually rounds up above your max.</span>
+    </li>
+</ul>
+<div class="warn">
+    <span class="zh-content">温馨提示：布局组件内部也是用 <span class="special">ruler</span> 计算刻度的，所以它画出来的轴和刻度尺结果天然一致。</span>
+    <span class="en-content">Note: the layout components use <span class="special">ruler</span> internally, so their axes match <span class="special">ruler</span> output by design.</span>
+</div>
+
+<h2>
+    <span class="zh-content">二、把数值换算成像素</span>
+    <span class="en-content">2. Values to pixels</span>
+</h2>
+<p>
+    <span class="zh-content">有了刻度，就可以定义一个线性映射：值落在「首刻度」到「末刻度」之间的比例，决定它落在「绘图区顶部」到「底部」之间的位置。</span>
+    <span class="en-content">With ticks in place, define a linear mapping: the ratio of a value between the first and last tick decides its position between the top and bottom of the plot area.</span>
+</p>
+<pre tag="javascript">
+var min = ticks[0], max = ticks[ticks.length - 1];
+
+// 绘图区：左边 left，底边 bottom，宽 width，高 height
+var valueToX = function (value) {
+    return left + (value - min) / (max - min) * width;
+};
+
+var valueToY = function (value) {
+    // 注意纵轴方向：数值越大，y 越小
+    return bottom - (value - min) / (max - min) * height;
+};
+</pre>
+<p>
+    <span class="zh-content">分类轴（1月、2月……）没有「值」，它取的是每一格的<span class="special">中点</span>：<span class="special">left + (i + 0.5) * width / n</span>。这样画出来的柱子和刻度文字才是对齐的。</span>
+    <span class="en-content">A category axis has no value; each category sits at the <span class="special">center</span> of its slot: <span class="special">left + (i + 0.5) * width / n</span>. This is what keeps bars and labels aligned.</span>
+</p>
+
+<h2>
+    <span class="zh-content">三、画出网格、轴线、文字</span>
+    <span class="en-content">3. Grid, axis lines and labels</span>
+</h2>
+<p>
+    <span class="zh-content">顺序很重要：<span class="special">网格 → 轴线 → 刻度 → 文字 → 数据图形</span>。网格最淡、垫在最下面，数据图形画在最后，层次才清楚。</span>
+    <span class="en-content">Order matters: <span class="special">grid → axis lines → ticks → labels → data marks</span>. The grid is faintest and sits at the bottom; data marks are drawn last.</span>
+</p>
+<pre tag="javascript">
+// 网格（分类轴在 x 上，所以画横线）
+painter.config({
+    strokeStyle: "#eff3f9",
+    lineDash: []
+});
+for (var i = 0; i &lt; ticks.length; i++) {
+    var y = valueToY(ticks[i]);
+    painter.beginPath().moveTo(left, y).lineTo(left + width, y).stroke();
+}
+
+// 轴线和刻度文字
+painter.config({
+    strokeStyle: "#c9d0da",
+    fillStyle: "#70727b",
+    fontSize: 12,
+    textAlign: "right"
+});
+for (var j = 0; j &lt; ticks.length; j++) {
+    var ty = valueToY(ticks[j]);
+    painter.beginPath().moveTo(left - 4, ty).lineTo(left, ty).stroke();
+    painter.fillText(ticks[j], left - 9, ty);
+}
+</pre>
+<div class="warn">
+    <span class="zh-content">温馨提示：这一整套逻辑，本文档的示例已经抽成了公共脚本 <span class="special">docs/tools/canvas/axis.js</span>。查看示例源码时会自动把工具脚本内联进来，复制走的代码可以直接改、直接跑。</span>
+    <span class="en-content">Note: all of this is extracted into <span class="special">docs/tools/canvas/axis.js</span>. When you view example source, tool scripts are inlined automatically, so the copied code runs as-is.</span>
+</div>
+
+<h2>
+    <span class="zh-content">四、后续：交给布局组件</span>
+    <span class="en-content">4. Hand it over to layouts</span>
+</h2>
+<p>
+    <span class="zh-content">上面这套「刻度 + 每根柱子矩形」的推导，<span class="special">BarLayout</span> 已经替你算好了，本篇不再重复；具体用法、堆叠与负高度这些坑，见 <a href="#/course/bar-layout">柱状布局</a>。</span>
+    <span class="en-content">The whole "ticks + rect per bar" derivation is already handled by <span class="special">BarLayout</span>; see <a href="#/course/bar-layout">Bar Layout</a> for stacking and the negative-height trap.</span>
+</p>
+
+<h2>
+    <span class="zh-content">五、完整示例</span>
+    <span class="en-content">5. Full example</span>
+</h2>
+<p>
+    <span class="zh-content">下面的例子把上面几步合了起来：刻度尺、网格、渐变柱子、平均值参考线、悬浮高亮与提示框。</span>
+    <span class="en-content">The example below combines all of it: ticks, grid, gradient bars, an average reference line, hover highlight and tooltip.</span>
+</p>
+<example tag="example/canvas/bar-gradient" height="500px"></example>
+
+<h2>
+    <span class="zh-content">六、常见问题</span>
+    <span class="en-content">6. Common pitfalls</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">容器没有宽高时，画布会拿到 0，什么都看不见。给容器设死高度，或用百分比并确保父级有高度。</span>
+        <span class="en-content">If the container has no size, the canvas gets 0 and nothing shows. Give it a fixed height, or a percentage with a sized parent.</span>
+    </li>
+    <li>
+        <span class="zh-content">窗口尺寸变化后要重新计算几何并重新创建画笔，否则画布仍按旧尺寸绘制。</span>
+        <span class="en-content">Recompute geometry and recreate the painter on resize, otherwise the canvas keeps the old size.</span>
+    </li>
+    <li>
+        <span class="zh-content">堆叠图的刻度要按「合计」求解，不能直接用单个系列的最大值，否则柱子会冲出绘图区。</span>
+        <span class="en-content">A stacked chart must derive ticks from the totals, not the max of a single series, or bars will overflow the plot.</span>
+    </li>
+</ul>
+

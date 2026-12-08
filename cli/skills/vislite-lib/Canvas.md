@@ -2,6 +2,8 @@
 
 Canvas 是 VISLite 的核心画笔之一，**绘制 API 完全一致**，但初始化方式因平台而异。
 
+> v2.0.0 新增 `clearRegion / off / destroy`，`bind` 支持 touch 事件；同时修复 `getRegion` 挂起、区域命中、`clearCircle` 合成模式、`translate / rotate` 区域同步等问题。
+
 ## 平台初始化方式
 
 ### H5 端
@@ -27,6 +29,22 @@ var painter = new Canvas(document.getElementById('root'), {
 uni-app 根据编译目标平台选择上述方式，详见：
 - [uni-app Canvas](uniapp/ui-canvas.md)
 
+### RawCanvas（已有画布对象）
+
+如果画布对象已经存在，不需要 Canvas 创建和管理 DOM，可以使用 RawCanvas 直接包装：
+
+```js
+import { RawCanvas } from 'vislite';
+
+// canvas：实际画布对象，或提供 getContext 方法的对象
+// regionCanvas：可选，区域命中用的第二块画布；不传时 getRegion 的 Promise 解析为空字符串
+// options：可选，willReadFrequently、alpha
+// scaleSize：可选，物理像素/逻辑坐标换算倍率，默认 1
+var painter = new RawCanvas(canvas, regionCanvas, options, scaleSize);
+```
+
+RawCanvas 保留 Canvas 的绘制、配置与 install 能力；传入 regionCanvas 时也保留区域能力，但没有 `bind / off / destroy / toDataURL`。`draw()` 仅返回一个已完成的 Promise，用于兼容 uni-app 刷新调用。
+
 ## 配置项 (config)
 
 ```js
@@ -47,7 +65,7 @@ painter.config({
     fontStyle: 'normal',        // 字类型
     arcStartCap: 'butt',       // 圆弧开始端闭合：butt|round|-round
     arcEndCap: 'butt',          // 圆弧结束端闭合
-    rectRadius: [10, 10, 10, 10] // 矩形圆角
+    rectRadius: [10, 10, 10, 10] // 矩形圆角，[左上, 右上, 右下, 左下]
 });
 ```
 
@@ -106,14 +124,17 @@ painter.clip();         // 裁剪
 painter.save();         // 保存状态
 painter.restore();      // 恢复状态
 painter.clearRect(x, y, w, h);  // 清除矩形区域
-painter.clearCircle(cx, cy, r); // 清除圆形区域
+painter.clearCircle(cx, cy, r); // 清除圆形区域（2.0.0 修复合成模式未恢复）
 
-// 画布变换
+// 画布变换（2.0.0 修复未同步区域画布导致命中偏移）
 painter.translate(dx, dy);
-painter.rotate(deg);
+painter.rotate(deg); // deg 为弧度
 
 // 绘制图片（字符串地址在 H5 端可用）
 painter.drawImage(img, x, y, w, h);
+
+// uni-app 下 img 已是加载完成的图片对象时，第 6 个参数传 true 跳过 URL 异步加载
+painter.drawImage(img, x, y, w, h, true);
 
 // 获取画布信息
 painter.getInfo();  // { width, height }
@@ -128,24 +149,24 @@ painter.getContext();  // CanvasRenderingContext2D
 // 设置当前绑定的区域名称
 painter.setRegion('regionName');
 
-// 获取点击所在的区域名称
+// 获取点击所在的区域名称（2.0.0 修复小程序端读取失败时 Promise 挂起）
 painter.getRegion(x, y).then(regionName => {
     console.log(regionName);
 });
 
-// 绑定点击事件
+// 绑定点击事件（2.0.0 起支持 touch 等没有 offsetX/offsetY 的事件）
 painter.bind('click', (regionName, x, y) => {
     console.log(regionName, x, y);
 });
 
-// 解绑事件（不传名称表示全部解绑）
+// 解绑事件（2.0.0 新增，仅 H5 可用，不传名称表示全部解绑）
 painter.off('click');
 painter.off();
 
-// 清空区域映射与区域画布（清空后需要重新绘制）
+// 清空区域映射与区域画布（2.0.0 新增，清空后需要重新绘制）
 painter.clearRegion();
 
-// 销毁画笔：解绑事件并移除创建的画布
+// 销毁画笔：解绑事件并移除创建的画布（2.0.0 新增，仅 H5 可用）
 painter.destroy();
 
 // 只绘制区域（用于交互检测）

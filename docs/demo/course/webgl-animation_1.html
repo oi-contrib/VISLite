@@ -1,0 +1,68 @@
+<div id="mywebgl" style="width:300px;height:300px;outline:1px solid #e6ebf5;"></div>
+<script src="./tools/webgl/interaction.js"></script>
+<script type="module">
+    import { getWebGLContext, Shader, Buffer, Matrix4 } from 'vislite';
+
+    var vs = "attribute vec3 a_position;\n" +
+        "uniform mat4 u_matrix;\n" +
+        "void main(){\n" +
+        "  gl_Position = u_matrix * vec4(a_position, 1.0);\n" +
+        "}";
+
+    var fs = "precision mediump float;\n" +
+        "uniform vec4 u_color;\n" +
+        "void main(){\n" +
+        "  gl_FragColor = u_color;\n" +
+        "}";
+
+    var painter = getWebGLContext(document.getElementById('mywebgl'), 1, 'aspectFit');
+    var shader = new Shader(painter).compile(vs, fs).use();
+
+    var u_matrix = painter.getUniformLocation(shader.program, 'u_matrix');
+    var u_color = painter.getUniformLocation(shader.program, 'u_color');
+    var a_position = painter.getAttribLocation(shader.program, 'a_position');
+
+    // 顶点只传一次，动画里只改矩阵
+    var triangle = new Float32Array([
+        -0.5, -0.4, 0,
+        0.5, -0.4, 0,
+        0, 0.5, 0
+    ]);
+    new Buffer(painter).use().write(triangle).divide(a_position, 3, 3, 0);
+
+    painter.uniform4f(u_color, 0.33, 0.44, 0.78, 1);
+
+    // 交互：矩阵是“模型矩阵”，顶点直接进 NDC，所以用 standard 投影
+    var interaction = createWebGLInteraction(painter, {
+        projection: 'standard',
+        Shader: Shader,
+        Buffer: Buffer,
+        cursor: 'pointer'
+    }).add({
+        data: triangle,
+        stride: 3,
+        offset: 0,
+        mode: 'triangles',
+        count: 3,
+        label: '旋转三角形',
+    });
+
+    var frame = function (time) {
+        painter.clearColor(1, 1, 1, 1);
+        painter.clear(painter.COLOR_BUFFER_BIT | painter.DEPTH_BUFFER_BIT);
+
+        var matrix = new Matrix4()
+            .scale(0.8, 0.8, 1)
+            .rotate(time * 0.001, 0, 0, 1);
+
+        painter.uniformMatrix4fv(u_matrix, false, matrix.value());
+        painter.drawArrays(painter.TRIANGLES, 0, 3);
+
+        interaction.setMatrix(matrix.value());
+        interaction.render();
+
+        requestAnimationFrame(frame);
+    };
+
+    requestAnimationFrame(frame);
+</script>

@@ -1,4 +1,5 @@
 <div id="mywebgl" style="width:300px;height:300px;outline: 1px solid red;"></div>
+<script src="./tools/webgl/interaction.js"></script>
 
 <!-- 顶点着色器 -->
 <script type='x-shader/x-vertex' id='vs'>
@@ -28,15 +29,40 @@
     painter.uniform4f(painter.getUniformLocation(shader.program, "u_color"), 1, 0, 0, 1);
 
     // 设置点位置
-    new Buffer(painter).use().write(new Float32Array([
+    var triangle = new Float32Array([
         -0.4, 0.4, 0,
         0.5, 0.5, 0,
         -0.5, -0.5, 0,
         0.5, 0.5, 0,
         -0.5, -0.5, 0,
         0.4, -0.4, 0,
-    ])).divide(painter.getAttribLocation(shader.program, "a_position"), 3, 3, 0);
+    ]);
+    new Buffer(painter).use().write(triangle)
+        .divide(painter.getAttribLocation(shader.program, "a_position"), 3, 3, 0);
 
-    // 绘制
-    painter.drawArrays(painter.TRIANGLES, 0, 6);
+    var interaction = createWebGLInteraction(painter, {
+        projection: 'standard',
+        Shader: Shader,
+        Buffer: Buffer,
+        cursor: 'pointer'
+    }).add({
+        data: triangle,
+        stride: 3,
+        offset: 0,
+        mode: 'triangles',
+        count: 6,
+        label: '红色三角形',
+    });
+
+    interaction.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+    var frame = function () {
+        painter.clearColor(1, 1, 1, 1);
+        painter.clear(painter.COLOR_BUFFER_BIT | painter.DEPTH_BUFFER_BIT);
+        painter.uniform4f(painter.getUniformLocation(shader.program, "u_color"), 1, 0, 0, 1);
+        painter.drawArrays(painter.TRIANGLES, 0, 6);
+        interaction.render();
+        requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
 </script>

@@ -1,0 +1,87 @@
+<header>
+    <span class="zh-content">WebGL 动画与缓冲更新</span>
+    <span class="en-content">WebGL Animation and Buffer Updates</span>
+</header>
+<p>
+    <span class="zh-content">WebGL 的每一帧也是「清屏 → 重画」，但重画的内容不是路径，而是「缓冲区 + uniform + drawArrays」。动画的成本主要落在两件事上：顶点要不要重传、程序要不要重建。</span>
+    <span class="en-content">A WebGL frame is also "clear then redraw", but the payload is buffers, uniforms and draw calls. Cost comes from two choices: re-uploading vertices and rebuilding programs.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、一帧的固定顺序</span>
+    <span class="en-content">1. The fixed frame order</span>
+</h2>
+<pre tag="javascript">
+import { Matrix4 } from "vislite";
+
+var frame = function (time) {
+
+    // 1. 清颜色和深度
+    painter.clearColor(1, 1, 1, 1);
+    painter.clear(painter.COLOR_BUFFER_BIT | painter.DEPTH_BUFFER_BIT);
+
+    // 2. 只更新会变的 uniform（矩阵、颜色、时间）
+    // 这个示例的顶点已经落在 NDC，只需模型矩阵；有相机时再左乘投影矩阵
+    var matrix = new Matrix4()
+        .rotate(time * 0.001, 0, 0, 1);
+
+    painter.uniformMatrix4fv(u_matrix, false, matrix.value());
+
+    // 3. 绘制（shader / buffer 已经在初始化时 use 过）
+    painter.drawArrays(painter.TRIANGLES, 0, count);
+
+    requestAnimationFrame(frame);
+};
+
+requestAnimationFrame(frame);
+</pre>
+<p>
+    <span class="zh-content">最小示例：三角形顶点只传一次，每帧只换旋转矩阵。</span>
+    <span class="en-content">Minimal example: upload the triangle once, change only the rotation matrix per frame.</span>
+</p>
+<example tag="course/webgl-animation_1" height="340px"></example>
+
+<h2>
+    <span class="zh-content">二、什么该每帧重传</span>
+    <span class="en-content">2. What to re-upload per frame</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">顶点位置每帧都变（粒子、变形）→ 每帧 <span class="special">buffer.write</span> 再 <span class="special">divide</span>；数据量大时优先考虑在顶点着色器里用时间参数算，而不是 CPU 重算。</span>
+        <span class="en-content">Vertices change every frame (particles, morphing) → <span class="special">buffer.write</span> and <span class="special">divide</span> each frame; for large data prefer computing in the vertex shader from a time uniform.</span>
+    </li>
+    <li>
+        <span class="zh-content">只有旋转、缩放、颜色变化 → 缓冲区不动，改矩阵和 uniform 就够了。</span>
+        <span class="en-content">Only rotation, scale or colour change → leave buffers alone and update matrices/uniforms.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">Shader</span> 和 <span class="special">Buffer</span> 只在初始化时创建一次；在动画回调里 <span class="special">compile</span> 会把编译开销压进每一帧。</span>
+        <span class="en-content">Create <span class="special">Shader</span> and <span class="special">Buffer</span> once; compiling inside the animation callback pushes compile cost into every frame.</span>
+    </li>
+</ul>
+
+<h2>
+    <span class="zh-content">三、停帧与暂停</span>
+    <span class="en-content">3. Stopping the loop</span>
+</h2>
+<pre tag="javascript">
+var running = true;
+
+var frame = function (time) {
+    if (!running) return;
+
+    // ...绘制
+
+    requestAnimationFrame(frame);
+};
+
+// 页面隐藏或组件卸载时停掉，避免后台空转
+document.addEventListener("visibilitychange", function () {
+    running = !document.hidden;
+    if (running) requestAnimationFrame(frame);
+});
+</pre>
+<p>
+    <span class="zh-content">和 Canvas 的 <span class="special">animation().stop</span> 不同，WebGL 的循环通常自己用 <span class="special">requestAnimationFrame</span> 管理；切后台时一定要停，否则 GPU 会持续被唤醒。</span>
+    <span class="en-content">Unlike Canvas's <span class="special">animation().stop</span>, WebGL loops usually run on <span class="special">requestAnimationFrame</span> directly. Pause when hidden or the GPU keeps waking up.</span>
+</p>

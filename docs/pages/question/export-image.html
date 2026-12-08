@@ -1,0 +1,58 @@
+<header>
+    <span class="zh-content">导出的图片是空白 / 报错</span>
+    <span class="en-content">Exported image is blank or throws</span>
+</header>
+<p>
+    <span class="zh-content">把图表存成图片，是文档里问得很多的另一个问题。核心就一句话：<span class="special">toDataURL</span> 导出的永远是「当前这一帧」，所以导出时机和画布状态比导出参数重要得多。</span>
+    <span class="en-content">Saving a chart as an image is another frequent question. The key point: <span class="special">toDataURL</span> exports the current frame, so timing and canvas state matter far more than export options.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、空白：多半是时机不对</span>
+    <span class="en-content">1. Blank: usually timing</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">在动画进行中导出，拿到的是中间帧（甚至只有背景）。等动画结束、或在渲染完成回调里再导出。</span>
+        <span class="en-content">Exporting mid-animation gives an intermediate frame. Wait for the animation to finish, or export from the render callback.</span>
+    </li>
+    <li>
+        <span class="zh-content">文字还没加载好（自定义字体）就导出，文字会缺失。等 <span class="special">document.fonts.ready</span>。</span>
+        <span class="en-content">Custom fonts may not be ready, dropping labels. Await <span class="special">document.fonts.ready</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content">容器被隐藏（<span class="special">display:none</span>）时画布尺寸为 0，导出就是空白。</span>
+        <span class="en-content">A hidden container has a zero-size canvas, so the export is blank.</span>
+    </li>
+</ul>
+<pre tag="javascript">
+painter.toDataURL("image/png");        // 无损，体积大
+painter.toDataURL("image/jpeg", 0.92); // 体积小，适合分享
+</pre>
+
+<h2>
+    <span class="zh-content">二、报错：画布被图片「污染」了</span>
+    <span class="en-content">2. Throwing: the canvas is tainted</span>
+</h2>
+<p>
+    <span class="zh-content">只要往画布上 <span class="special">drawImage</span> 过一张跨域图片，这块画布就会被标记为「已污染」，之后调用 <span class="special">toDataURL</span> 会抛 <span class="special">SecurityError</span>。解决方式是让图片服务返回允许跨域的响应头，并在加载时声明：</span>
+    <span class="en-content">Drawing a cross-origin image taints the canvas, and <span class="special">toDataURL</span> then throws <span class="special">SecurityError</span>. Fix it by serving CORS headers and declaring cross-origin on load:</span>
+</p>
+<pre tag="javascript">
+var img = new Image();
+img.crossOrigin = "anonymous";
+img.src = "https://example.com/logo.png";
+</pre>
+<p>
+    <span class="zh-content">对方服务器没有开启 CORS 时，只能改由自己的服务端代理图片，或把图片转成 data URL 后再绘制。</span>
+    <span class="en-content">If the server has no CORS, proxy the image through your own backend or convert it to a data URL first.</span>
+</p>
+
+<h2>
+    <span class="zh-content">三、想要高清：先放大画布，再画</span>
+    <span class="en-content">3. Retina export: scale first</span>
+</h2>
+<p>
+    <span class="zh-content">导出尺寸取决于画布的像素尺寸，而不是 CSS 尺寸。要出 2 倍图，就按 2 倍创建画笔（并把所有几何按 2 倍计算），而不是导出后再放大。</span>
+    <span class="en-content">Export resolution follows canvas pixels, not CSS size. For 2× output, create the painter at 2× (and scale all geometry), rather than upscaling afterwards.</span>
+</p>

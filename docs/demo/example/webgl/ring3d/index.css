@@ -1,0 +1,22 @@
+body {
+        margin: 0;
+        min-width: 700px;
+        text-align: center;
+    }
+
+    .title {
+        font-size: 20px;
+        line-height: 50px;
+        font-weight: 600;
+    }
+
+    .label {
+        font-size: 12px;
+        font-weight: 200;
+    }
+
+    .content {
+        width: 700px;
+        height: 435px;
+        margin: auto;
+    }

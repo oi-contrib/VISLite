@@ -63,3 +63,62 @@ let shader = new Shader(painter)
 <pre tag="javascript">
     shader.compile(vshaderSource, fshaderSource)
 </pre>
+<h3>
+    attribute
+</h3>
+<div class="version">
+    <span class="zh-content">2.0.0 新增</span>
+    <span class="en-content">Added in 2.0.0</span>
+</div>
+<p>
+    <span class="zh-content">获取 attribute 变量的位置，结果会按变量名缓存；未找到时返回 -1。compile 重新编译后会清空缓存：</span>
+    <span class="en-content">Get the location of an attribute variable. The result is cached by name and returns -1 when not found. Recompiling with compile clears the cache:</span>
+</p>
+<pre tag="javascript">
+    const location = shader.attribute("aPosition")
+</pre>
+<h3>
+    uniform
+</h3>
+<div class="version">
+    <span class="zh-content">2.0.0 新增</span>
+    <span class="en-content">Added in 2.0.0</span>
+</div>
+<p>
+    <span class="zh-content">获取 uniform 变量的位置，结果会按变量名缓存；未找到时返回 null：</span>
+    <span class="en-content">Get the location of a uniform variable. The result is cached by name and returns null when not found:</span>
+</p>
+<pre tag="javascript">
+    const location = shader.uniform("uMvp")
+</pre>
+<h3>
+    matrix4 / float / int / vec3
+</h3>
+<div class="version">
+    <span class="zh-content">2.0.0 新增</span>
+    <span class="en-content">Added in 2.0.0</span>
+</div>
+<p>
+    <span class="zh-content">直接按 uniform 变量名设置值，内部会复用 uniform 位置缓存；如果变量不存在则安全忽略，并返回当前实例，支持链式调用。matrix4 接受 Float32Array 或 number[]，float / int 接受 number，vec3 接受三个 number：</span>
+    <span class="en-content">Set a uniform by name. The uniform location cache is reused internally; missing variables are ignored safely. Returns the current instance for chaining. matrix4 accepts Float32Array or number[], float / int accept a number, and vec3 accepts three numbers:</span>
+</p>
+<pre tag="javascript">
+    shader.matrix4("uMvp", mvp)
+    shader.float("uAmbient", 0.55)
+    shader.int("uMode", 1)
+    shader.vec3("uLight", 0.2, 0.4, 0.8)
+</pre>
+<h3>
+    destroy
+</h3>
+<div class="version">
+    <span class="zh-content">2.0.0 新增</span>
+    <span class="en-content">Added in 2.0.0</span>
+</div>
+<p>
+    <span class="zh-content">释放着色器程序，并清空 attribute / uniform 位置缓存：</span>
+    <span class="en-content">Release the shader program and clear the attribute / uniform location caches:</span>
+</p>
+<pre tag="javascript">
+    shader.destroy()
+</pre>

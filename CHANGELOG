@@ -402,7 +402,7 @@ v1.12.0:
         1、vislite-cli命令
             * skills相关操作
 v2.0.0:
-    date:
+    date:2026-12-08
     changes:
       - 本次对项目的整体进行了一次较大的优化调整，但没有破坏项目主体设计
         （ 优化测试用例组织结构、统一发布流程、拆分 CLI 包 ）
@@ -421,22 +421,11 @@ v2.0.0:
             * 修复 BarLayout 使用 || 0 导致全负数据的最大值、最小值被误归零
             * 修复 BarLayout 所有值相同时除零得到 NaN
             * 修复 BarLayout 过渡期间不刷新，画面停留在旧状态
-        4、修复支付宝小程序 toDataURL 一个独立的宽度拼写错误（原有）
-        5、修复原生支付宝小程序组件运行报错（原有）
+        4、修复支付宝小程序
+            * toDataURL 一个独立的宽度拼写错误
+            * 运行报错
       - 优化改造
-        1、打包与分发
-            * 新增具名 ESM 入口（module 字段）与 types 字段，Web 端支持按需引入和摇树优化
-            * 构建入口整理：具名 ESM 入口统一为 package/index.esm.ts，构建脚本改为「显式入口 + 目录扫描」
-            * 使用 files 白名单替代 .npmignore，移除 src、package 等构建源码（文件数 262 → 171）
-            * 随之不再支持 `vislite/package/index` 这类源码深引入（1.x 曾随包分发源码），需要源码请从仓库获取
-            * oipage 调整为开发期依赖，避免小程序「构建 npm」重复打包
-            * 新增独立 @vislite/cli 包，vislite 不再随包分发 CLI 与 skills（命令与参数保持不变，需单独安装）
-            * 新增 npm run publish 发布编排与 prepublishOnly 拦截，支持预发布 tag、失败可重试
-        2、工程化
-            * 修复 tsconfig 包含 node_modules/@types 导致 tsc 开箱报错
-            * 修复 npm test 未单次运行导致进程挂起
-            * 修复 lint 脚本在 sh 下只展开一层目录、漏检 src 根级文件
-            * 修复 build 脚本 terser 失败分支调用未定义函数
+        1、优化打包与分发机制
       - 新增功能
         1、@vislite/cli
             * skills 相关操作（--copy、--force）
@@ -449,3 +438,16 @@ v2.0.0:
             * 补齐 fillTexts、strokeTexts、fullTexts 的类型定义
         3、布局
             * BarLayout 新增过渡插值，unbind 时停止动画
+        4、Matrix4
+            * 新增 perspective 透视投影
+            * 新增 lookAt 视图矩阵
+        5、Shader
+            * 新增 attribute、uniform 位置缓存
+            * 新增 matrix4、float、int、vec3 设置方法
+            * 新增 destroy
+        6、Buffer
+            * 完善 write、divide
+            * 新增 update、dispose
+        7、getWebGLContext
+            * 新增第4个可选参数 options
+            * 支持 pixelRatio、prepend、zIndex、context

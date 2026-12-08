@@ -59,7 +59,7 @@ export default interface Matrix4Type {
 
     /**
      * 围绕指定射线旋转
-     * @param deg 旋转角度（度）
+     * @param deg 旋转角度（弧度）
      * @param a1 射线起点x坐标
      * @param b1 射线起点y坐标
      * @param c1 射线起点z坐标，可选
@@ -76,5 +76,26 @@ export default interface Matrix4Type {
      * @returns 返回当前实例，支持链式调用
      */
     rotate(deg: number, a1: number, b1: number, c1?: number, a2?: number, b2?: number, c2?: number): this
+
+    /**
+     * 透视投影变换
+     * 和 move/rotate/scale 一样，左乘到当前矩阵
+     * @param fovy 垂直视场角，单位为弧度
+     * @param aspect 宽高比
+     * @param near 近裁剪面
+     * @param far 远裁剪面
+     * @returns 返回当前实例，支持链式调用
+     */
+    perspective(fovy: number, aspect: number, near: number, far: number): this
+
+    /**
+     * 视图变换
+     * 和 move/rotate/scale 一样，左乘到当前矩阵
+     * @param eye 相机位置
+     * @param center 观察中心
+     * @param up 上方向
+     * @returns 返回当前实例，支持链式调用
+     */
+    lookAt(eye: number[], center: number[], up: number[]): this
 
 }

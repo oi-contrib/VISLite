@@ -1,0 +1,124 @@
+<div id="mywebgl" style="width:320px;height:320px;margin:0 auto;outline:1px solid #e6ebf5;border-radius:8px;overflow:hidden;"></div>
+<script src="./tools/webgl/interaction.js"></script>
+<script type="module">
+    import { getWebGLContext, Shader, Buffer, Texture, Matrix4 } from 'vislite';
+
+    var el = document.getElementById('mywebgl');
+    var painter = getWebGLContext(el, 1, 'aspectFit');
+
+    // 一张 256×256 的画布纹理：格子 + UV 字样，方便观察纹理方向
+    var tile = document.createElement('canvas');
+    tile.width = tile.height = 256;
+    var ctx = tile.getContext('2d');
+
+    ctx.fillStyle = '#f3f6fb';
+    ctx.fillRect(0, 0, 256, 256);
+    for (var y = 0; y < 8; y++) {
+        for (var x = 0; x < 8; x++) {
+            ctx.fillStyle = (x + y) % 2 === 0 ? '#dbe7ff' : '#ffffff';
+            ctx.fillRect(x * 32, y * 32, 32, 32);
+        }
+    }
+
+    ctx.strokeStyle = '#8fb4ff';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, 250, 250);
+    ctx.fillStyle = '#1f3b73';
+    ctx.font = 'bold 58px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('UV', 128, 128);
+
+    // DOM 图片默认以左上角为第一行，而纹理坐标 (0,0) 在左下角
+    painter.pixelStorei(painter.UNPACK_FLIP_Y_WEBGL, true);
+
+    var texture = new Texture(painter, '2d', 0).useImage(tile);
+
+    var vs = "attribute vec3 a_position;\n" +
+        "attribute vec2 a_uv;\n" +
+        "uniform mat4 u_projection;\n" +
+        "uniform mat4 u_model;\n" +
+        "varying vec2 v_uv;\n" +
+        "void main(){\n" +
+        "  gl_Position = u_projection * u_model * vec4(a_position, 1.0);\n" +
+        "  v_uv = a_uv;\n" +
+        "}";
+
+    var fs = "precision mediump float;\n" +
+        "uniform sampler2D u_tex;\n" +
+        "varying vec2 v_uv;\n" +
+        "void main(){\n" +
+        "  vec3 color = texture2D(u_tex, v_uv).rgb;\n" +
+        "  float edge = min(min(v_uv.x, 1.0 - v_uv.x), min(v_uv.y, 1.0 - v_uv.y));\n" +
+        "  float border = 1.0 - smoothstep(0.0, 0.03, edge);\n" +
+        "  color = mix(color, vec3(0.10, 0.24, 0.48), border * 0.45);\n" +
+        "  gl_FragColor = vec4(color, 1.0);\n" +
+        "}";
+
+    var shader = new Shader(painter).compile(vs, fs).use();
+
+    // 相机在 z = 4，直视原点。投影矩阵按列主序手写，避免依赖额外的相机类
+    var eyeZ = 4;
+    var f = 1 / Math.tan(Math.PI / 8);
+    var near = 0.1, far = 100;
+    var A = (far + near) / (near - far);
+    var B = 2 * far * near / (near - far);
+    var projection = [
+        f, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, A, -1,
+        0, 0, B - A * eyeZ, eyeZ
+    ];
+
+    // 模型：先绕 Y 转一点，再绕 X 倾斜一点，让平面看起来有透视
+    var model = new Matrix4()
+        .rotate(0.42, 0, 1, 0)
+        .rotate(-0.18, 1, 0, 0)
+        .value();
+
+    var projectionLocation = painter.getUniformLocation(shader.program, 'u_projection');
+    var modelLocation = painter.getUniformLocation(shader.program, 'u_model');
+    var textureLocation = painter.getUniformLocation(shader.program, 'u_tex');
+    painter.uniformMatrix4fv(projectionLocation, false, projection);
+    painter.uniformMatrix4fv(modelLocation, false, model);
+    painter.uniform1i(textureLocation, 0);
+
+    // 平面 4 个角，两个三角形；位置和 UV 交错存放
+    var plane = new Float32Array([
+        -1, -1, 0, 0, 0,
+        1, -1, 0, 1, 0,
+        1, 1, 0, 1, 1,
+        -1, -1, 0, 0, 0,
+        1, 1, 0, 1, 1,
+        -1, 1, 0, 0, 1
+    ]);
+    new Buffer(painter).use().write(plane)
+        .divide(painter.getAttribLocation(shader.program, 'a_position'), 3, 5, 0)
+        .divide(painter.getAttribLocation(shader.program, 'a_uv'), 2, 5, 3);
+
+    // CPU 拾取用投影 * 模型的合成矩阵；矩阵是列主序
+    var world = new Matrix4(model).multiply(projection).value();
+    var interaction = createWebGLInteraction(painter, {
+        projection: 'standard',
+        Shader: Shader,
+        Buffer: Buffer,
+        cursor: 'pointer'
+    }).add({
+        data: plane,
+        stride: 5,
+        offset: 0,
+        mode: 'triangles',
+        count: 6,
+        label: '纹理平面',
+    });
+    interaction.setMatrix(world);
+
+    painter.clearColor(0.96, 0.97, 0.99, 1);
+    var frame = function () {
+        painter.clear(painter.COLOR_BUFFER_BIT | painter.DEPTH_BUFFER_BIT);
+        painter.drawArrays(painter.TRIANGLES, 0, 6);
+        interaction.render();
+        requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+</script>

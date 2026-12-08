@@ -76,6 +76,7 @@ interface NewRawCanvasType {
 interface NewShaderType extends ShaderType {
     new(painter: WebGLRenderingContext): ShaderType
 }
+
 interface NewBufferType extends BufferType {
     new(painter: WebGLRenderingContext, isElement?: boolean): BufferType
 }

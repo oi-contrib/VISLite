@@ -1,0 +1,61 @@
+<header>
+    <span class="zh-content">SVG 画笔画不出东西 / 只显示最后一个图形</span>
+    <span class="en-content">SVG painter draws nothing (or only the last shape)</span>
+</header>
+<p>
+    <span class="zh-content">Canvas 是「有一张纸，随便画」；SVG 是「先创建节点，再往节点里写属性」。VISLite 的 SVG 画笔把这一点暴露出来了：<span class="special">appendBoard / appendEl</span> 负责建节点，后续的 <span class="special">fillRect / fillText / fillCircle</span> 都作用在「当前节点」上。</span>
+    <span class="en-content">Canvas is "one sheet, draw anywhere"; SVG is "create an element, then set attributes". The SVG painter exposes that: <span class="special">appendBoard / appendEl</span> creates the element, and later <span class="special">fillRect / fillText / fillCircle</span> act on the current one.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、每次绘制前都要先建节点</span>
+    <span class="en-content">1. Create an element per mark</span>
+</h2>
+<pre tag="javascript">
+import { SVG } from "vislite";
+
+var painter = new SVG(document.getElementById("mysvg"));
+
+// 错：没有当前节点，会报 "Need a &lt;path&gt; !" 或 "Currently, no node..."
+painter.fillRect(10, 10, 100, 40);
+
+// 对：一条矩形一个节点
+painter.appendBoard("rect").fillRect(10, 10, 100, 40);
+painter.appendBoard("text").fillText("销售额", 10, 80);
+painter.appendBoard("circle").fillCircle(200, 100, 30);
+</pre>
+<p>
+    <span class="zh-content"><span class="special">appendBoard</span> 支持 <span class="special">text / path / arc / circle / rect</span>，其中 <span class="special">rect</span> 与 <span class="special">arc</span> 内部都用 <span class="special">path</span> 实现；如果你要自己塞一个原生节点，用 <span class="special">appendEl("g")</span> 这类写法。</span>
+    <span class="en-content"><span class="special">appendBoard</span> accepts <span class="special">text / path / arc / circle / rect</span>; <span class="special">rect</span> and <span class="special">arc</span> are implemented as <span class="special">path</span>. For a raw node, use <span class="special">appendEl("g")</span>.</span>
+</p>
+
+<h2>
+    <span class="zh-content">二、只显示最后一个图形</span>
+    <span class="en-content">2. Only the last shape shows</span>
+</h2>
+<p>
+    <span class="zh-content">如果连续两次 <span class="special">fillRect</span> 而中间没有 <span class="special">appendBoard</span>，第二次会改写同一个 <span class="special">path</span>，于是只剩最后一个。这个现象和 Canvas「两个矩形都留下」的直觉正好相反。</span>
+    <span class="en-content">Two consecutive <span class="special">fillRect</span> calls without an <span class="special">appendBoard</span> between them rewrite the same <span class="special">path</span>, so only the last survives — the opposite of Canvas intuition.</span>
+</p>
+<pre tag="javascript">
+// 错：只留下第二个矩形
+painter.appendBoard("rect").fillRect(0, 0, 50, 50);
+painter.fillRect(100, 0, 50, 50);
+</pre>
+
+<h2>
+    <span class="zh-content">三、清屏与删除</span>
+    <span class="en-content">3. Clearing and removing</span>
+</h2>
+<p>
+    <span class="zh-content">SVG 画笔没有 <span class="special">clearRect</span>。两种做法：<span class="special">remove()</span> 删除当前节点；或者拿到根节点后清空子节点重画（<span class="special">painter.getEl()</span> 取当前节点，根 svg 在容器的第一个子节点）。</span>
+    <span class="en-content">There is no <span class="special">clearRect</span>. Either <span class="special">remove()</span> the current node, or clear the root's children and redraw (<span class="special">painter.getEl()</span> returns the current node; the root svg is the container's first child).</span>
+</p>
+<pre tag="javascript">
+// 单节点删除
+painter.appendBoard("rect").fillRect(0, 0, 20, 20).remove();
+
+// 整体重画
+var root = document.getElementById("mysvg").querySelector("svg");
+while (root.firstChild) root.removeChild(root.firstChild);
+</pre>

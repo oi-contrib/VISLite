@@ -21,7 +21,7 @@ export default interface CanvasType {
      * @param text 需要绘制的文字
      * @param x 绘制位置的x坐标
      * @param y 绘制位置的y坐标
-     * @param deg 可选，文字旋转角度
+     * @param deg 可选，文字旋转角度（弧度制）
      */
     fillText(text: any, x: number, y: number, deg?: number): this
 
@@ -30,7 +30,7 @@ export default interface CanvasType {
      * @param text 需要绘制的文字
      * @param x 绘制位置的x坐标
      * @param y 绘制位置的y坐标
-     * @param deg 可选，文字旋转角度
+     * @param deg 可选，文字旋转角度（弧度制）
      */
     strokeText(text: any, x: number, y: number, deg?: number): this
 
@@ -39,7 +39,7 @@ export default interface CanvasType {
      * @param text 需要绘制的文字
      * @param x 绘制位置的x坐标
      * @param y 绘制位置的y坐标
-     * @param deg 可选，文字旋转角度
+     * @param deg 可选，文字旋转角度（弧度制）
      */
     fullText(text: any, x: number, y: number, deg?: number): this
 
@@ -50,7 +50,7 @@ export default interface CanvasType {
      * @param y 绘制位置的y坐标
      * @param width 绘制区域的宽度，超出会自动换行
      * @param lineHeight 可选，行高倍数，默认1.2
-     * @param deg 可选，文字旋转角度
+     * @param deg 可选，文字旋转角度（弧度制）
      */
     fillTexts(contents: string, x: number, y: number, width: number, lineHeight?: number, deg?: number): number
 
@@ -61,7 +61,7 @@ export default interface CanvasType {
      * @param y 绘制位置的y坐标
      * @param width 绘制区域的宽度，超出会自动换行
      * @param lineHeight 可选，行高倍数，默认1.2
-     * @param deg 可选，文字旋转角度
+     * @param deg 可选，文字旋转角度（弧度制）
      */
     strokeTexts(contents: string, x: number, y: number, width: number, lineHeight?: number, deg?: number): number
 
@@ -72,7 +72,7 @@ export default interface CanvasType {
      * @param y 绘制位置的y坐标
      * @param width 绘制区域的宽度，超出会自动换行
      * @param lineHeight 可选，行高倍数，默认1.2
-     * @param deg 可选，文字旋转角度
+     * @param deg 可选，文字旋转角度（弧度制）
      */
     fullTexts(contents: string, x: number, y: number, width: number, lineHeight?: number, deg?: number): number
 
@@ -298,11 +298,13 @@ export default interface CanvasType {
 
     /**
      * 设置区域
+     * 最多支持 15625 个不同区域名，超出后抛错
      */
     setRegion(regionName: string | number): this
 
     /**
      * 获取区域
+     * 没有区域画布、坐标越界或读取失败时，Promise 解析为空字符串
      */
     getRegion(x: number, y: number): Promise<string>
 
@@ -371,19 +373,22 @@ export default interface CanvasType {
     getColor(x: number, y: number): string
 
     /**
-     * 渲染绘制（uniapp独有）
-     * @param reserve 是否保留当前画布上的内容
-     * @param callback 绘制完成后回调
+     * 刷新绘制（uni-app 独有）
+     * 当前实现返回一个已完成的 Promise，仅用于等待绘制时序。
+     * @param reserve 历史兼容参数，当前实现不会使用
+     * @param callback 历史兼容参数，当前实现不会调用
      */
     draw(reserve?: boolean, callback?: Function): Promise<any>
 
     /**
      * 绘制图片
+     * 图片加载失败时 Promise 同样会结束，不会一直挂起
      * @param img 需要绘制的图片
      * @param x
      * @param y
      * @param w
      * @param h
+     * @param isUniapp 可选，uni-app 下传入已加载的图片对象时设为 true，跳过 URL 异步加载
      */
     drawImage(img: CanvasImageSource | string, x: number, y: number, w: number, h: number, isUniapp?: boolean): Promise<any>
 
@@ -414,7 +419,7 @@ export default interface CanvasType {
 
     /**
      * 将画布顺时针旋转deg弧度
-     * @param deg
+     * @param deg 旋转角度（弧度制）
      */
     rotate(deg: number): this
 

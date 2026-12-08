@@ -1,0 +1,282 @@
+<header>
+    <span class="zh-content">WebGL 拾取与交互</span>
+    <span class="en-content">WebGL Picking and Interaction</span>
+</header>
+<p>
+    <span class="zh-content">WebGL 只认识顶点、三角形和缓冲区，并不知道“柱子 A”“散点 3”是什么。所谓“点击了谁”，本质是：把鼠标位置换算成画布坐标，再用某种办法找回那块像素背后对应的业务对象。VISLite 的 Renderer3D 选择的是 <span class="special">CPU 投影 + 屏幕三角形求交</span>，因为它足够精确，也不需要把画面改成一张 ID 图。</span>
+    <span class="en-content">WebGL knows vertices, triangles and buffers, not "bar A" or "point 3". Picking means converting the pointer into canvas coordinates and recovering the business object behind that pixel. VISLite's Renderer3D uses <span class="special">CPU projection plus screen-triangle intersection</span>: it is exact enough and avoids replacing the frame with an ID image.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、先统一坐标：屏幕、NDC、世界</span>
+    <span class="en-content">1. Unify the spaces: screen, NDC and world</span>
+</h2>
+<p>
+    <span class="zh-content">拾取最容易错的地方不是数学，而是坐标系。浏览器事件给的是 CSS 像素（左上角原点、Y 向下）；WebGL 的 NDC 是 <span class="special">-1 ~ 1</span>（中心原点、Y 向上）；模型坐标则由你自己的业务决定。三者之间只应该有一套换算。</span>
+    <span class="en-content">Most picking bugs are coordinate bugs, not maths bugs. Pointer events use CSS pixels (top-left origin, Y down); WebGL NDC is <span class="special">-1..1</span> (centre origin, Y up); model space is your own. Keep exactly one conversion path between them.</span>
+</p>
+<pre tag="javascript">
+var rect = canvas.getBoundingClientRect();
+
+// 指针 → 画布内部坐标。用 rect 的宽高做缩放，CSS 变换后也不会错位
+var x = (event.clientX - rect.left) * (W / rect.width);
+var y = (event.clientY - rect.top) * (H / rect.height);
+
+// NDC → 屏幕（左上角原点，Y 向下）
+var screenX = (ndcX + 1) * 0.5 * W;
+var screenY = (1 - ndcY) * 0.5 * H;
+</pre>
+<p>
+    <span class="zh-content">这里的 <span class="special">W/H</span> 用画布的 CSS 逻辑尺寸，不要乘 <span class="special">devicePixelRatio</span>。DPR 只影响画布背板分辨率，投影和鼠标都在同一套逻辑坐标里；一边乘、一边不乘，就会出现“鼠标偏一半”的经典问题。真正需要 DPR 的只有 <span class="special">readPixels</span> 这种直接访问背板像素的接口。</span>
+    <span class="en-content">Use the canvas's CSS logical size for <span class="special">W/H</span>, not <span class="special">devicePixelRatio</span>. DPR only affects the backing store; projection and pointers live in the same logical space. Scaling one side but not the other produces the classic "pointer offset by half" bug. Only APIs that read backing pixels, such as <span class="special">readPixels</span>, need DPR.</span>
+</p>
+
+<h2>
+    <span class="zh-content">二、三条路，先选对场景</span>
+    <span class="en-content">2. Three approaches, choose by scene</span>
+</h2>
+<h3>
+    <span class="zh-content">1. CPU 投影 + 三角形求交（推荐）</span>
+    <span class="en-content">1. CPU projection + triangle intersection (recommended)</span>
+</h3>
+<p>
+    <span class="zh-content">渲染时把每个图元的顶点用同一个 MVP 投到屏幕，缓存成屏幕三角形；点击时先做屏幕包围盒预筛，再用重心坐标判断点是否落在三角形内，并插值出 NDC 深度，最后取深度最小（离相机最近）的那个。Renderer3D 的内置柱体和三角网格走的就是这条路。</span>
+    <span class="en-content">Project every primitive with the same MVP used for rendering, cache screen triangles, then at click time reject with a screen AABB, test the point against each triangle using barycentric coordinates, interpolate NDC depth and keep the nearest hit. This is the path Renderer3D uses for its built-in boxes and meshes.</span>
+</p>
+<p>
+    <span class="zh-content">优点：精确、无额外 GPU 绘制、不受透明和抗锯齿影响；命中结果能拿到世界坐标，自己实现时还可以顺便记录三角形索引。缺点：三角形多了 CPU 会累，需要包围盒/网格分块预筛，或者把场景按区域分桶。导入的复杂模型如果只有世界包围盒，就只能在投影轮廓上做近似，不能假装是三角面精度。</span>
+    <span class="en-content">Pros: exact, no extra GPU pass, unaffected by transparency or antialiasing; the hit can return a world position, and a custom implementation can also record the triangle index. Cons: CPU cost grows with triangles, so pre-filter with bounds or spatial buckets. Imported models that only carry a world-space bound can only be approximated by their projected outline — do not present that as triangle accuracy.</span></p>
+
+<h3>
+    <span class="zh-content">2. GPU 颜色拾取（海量三角形时用）</span>
+    <span class="en-content">2. GPU colour picking (for heavy triangle counts)</span>
+</h3>
+<p>
+    <span class="zh-content">给每个对象分配一个唯一 ID，把 ID 编码成颜色画到离屏缓冲；鼠标位置读一个像素，再把颜色解码回 ID。它把“求交”交给 GPU，适合几十万三角形、蒙皮动画或复杂模型；代价是多一次绘制和一次同步读回，移动端要谨慎。</span>
+    <span class="en-content">Give each object a unique ID, encode it as a colour and draw into an offscreen buffer; read one pixel at the pointer and decode the ID. The GPU does the intersection, which suits hundreds of thousands of triangles, skinned meshes or complex models; the cost is an extra pass and a synchronous readback, so be careful on mobile.</span>
+</p>
+<pre tag="javascript">
+// 简化示意：正式项目建议用 FBO + RGBA8 纹理，而不是直接读默认帧缓冲
+gl.bindFramebuffer(gl.FRAMEBUFFER, pickFbo);
+gl.disable(gl.BLEND);
+gl.disable(gl.DITHER);              // 否则 ID 颜色可能被微调
+gl.enable(gl.DEPTH_TEST);
+gl.clearColor(0, 0, 0, 1);          // 0 号保留给背景
+gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+// 用 ID 着色器绘制：gl_FragColor = vec4(idColor, 1.0)
+drawSceneWithIdShader();
+
+var pixel = new Uint8Array(4);
+gl.readPixels(
+    Math.round(x * gl.drawingBufferWidth / canvas.clientWidth),
+    Math.round((canvas.clientHeight - y) * gl.drawingBufferHeight / canvas.clientHeight),
+    1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel
+);
+
+var id = pixel[0] + pixel[1] * 256 + pixel[2] * 65536;
+// 读完恢复 FBO / 状态，再正常绘制一帧
+</pre>
+<p>
+    <span class="zh-content">要点：ID 颜色必须 <span class="special">NEAREST</span>、无混合、无抗锯齿、无抖色；0 号留给背景；对象超过 1677 万时 24 位不够用。读回是同步操作，别在 <span class="special">pointermove</span> 里每帧读，改成节流或只在 <span class="special">pointerup</span> 读。</span>
+    <span class="en-content">Requirements: <span class="special">NEAREST</span> filtering, no blending, no antialiasing and no dithering; reserve 0 for background; 24 bits cover up to 16.7 million objects. Readback is synchronous, so throttle it or only read on <span class="special">pointerup</span> rather than every <span class="special">pointermove</span>.</span>
+</p>
+
+<h3>
+    <span class="zh-content">3. 解析法/包围盒（只适合简单图形）</span>
+    <span class="en-content">3. Analytic shapes / bounds (simple geometry only)</span>
+</h3>
+<p>
+    <span class="zh-content">圆形用圆心距，矩形用范围判断，柱体可以先判断投影轮廓。它们快，但遇到斜视角、相互遮挡、凹多边形就会出错。只适合散点、2D 图表或作为预筛，不能替代精确求交。</span>
+    <span class="en-content">Circles use centre distance, rectangles use range checks, boxes can use projected outlines. They are fast but fail on oblique views, occlusion and concave shapes. Use them for points, 2D charts or pre-filtering, not as a replacement for exact tests.</span>
+</p>
+
+<h2>
+    <span class="zh-content">三、CPU 拾取的完整推导</span>
+    <span class="en-content">3. The full CPU picking derivation</span>
+</h2>
+<p>
+    <span class="zh-content">顶点经过 MVP 后得到齐次坐标 <span class="special">(x, y, z, w)</span>，除以 <span class="special">w</span> 才是 NDC。下面的 <span class="special">project</span> 和顶点着色器里的 <span class="special">u_matrix * vec4(position, 1.0)</span> 必须使用同一个矩阵；只要差一次转置或一次模型变换，画面和点击就会对不上。</span>
+    <span class="en-content">After MVP a vertex is homogeneous <span class="special">(x, y, z, w)</span>; divide by <span class="special">w</span> to get NDC. The <span class="special">project</span> below must use exactly the same matrix as the vertex shader's <span class="special">u_matrix * vec4(position, 1.0)</span>; one transpose or one missing model transform and picking no longer matches the image.</span>
+</p>
+<pre tag="javascript">
+function project(x, y, z) {
+    var px = m[0] * x + m[4] * y + m[8] * z + m[12];
+    var py = m[1] * x + m[5] * y + m[9] * z + m[13];
+    var pz = m[2] * x + m[6] * y + m[10] * z + m[14];
+    var pw = m[3] * x + m[7] * y + m[11] * z + m[15];
+
+    if (pw <= 0) return null;              // 顶点在相机后面，直接排除
+
+    return {
+        x: (px / pw + 1) * 0.5 * W,
+        y: (1 - py / pw) * 0.5 * H,
+        z: pz / pw                           // NDC 深度，越小越近
+    };
+}
+</pre>
+<p>
+    <span class="zh-content">屏幕三角形求交用重心坐标。三个顶点 <span class="special">A/B/C</span>，点 <span class="special">P</span> 落在三角形内时，三个权重都在 0~1 之间且和为 1；深度也按同样的权重插值。这里允许极小负数，是为了避免相邻三角形公共边上的“针孔”。</span>
+    <span class="en-content">Use barycentric coordinates for the screen triangle. For vertices <span class="special">A/B/C</span> and point <span class="special">P</span>, all three weights lie in 0..1 and sum to 1 when inside; depth interpolates with the same weights. A tiny negative tolerance avoids pinholes along shared edges.</span>
+</p>
+<pre tag="javascript">
+function barycentric(p, a, b, c) {
+    var d = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
+    if (Math.abs(d) < 1e-9) return null;   // 退化三角形
+
+    var u = ((b.y - c.y) * (p.x - c.x) + (c.x - b.x) * (p.y - c.y)) / d;
+    var v = ((c.y - a.y) * (p.x - c.x) + (a.x - c.x) * (p.y - c.y)) / d;
+    var w = 1 - u - v;
+
+    if (u < -1e-4 || v < -1e-4 || w < -1e-4) return null;
+    return u * a.z + v * b.z + w * c.z;     // 该点的 NDC 深度
+}
+
+function pick(x, y) {
+    var best = null;
+    for (var i = 0; i < objects.length; i++) {
+        var o = objects[i];
+
+        // 1) 屏幕包围盒预筛
+        if (x < o.minX - 2 || x > o.maxX + 2 || y < o.minY - 2 || y > o.maxY + 2) continue;
+
+        // 2) 每个三角形精确求交
+        for (var t = 0; t < o.screenTriangles.length; t++) {
+            var depth = barycentric({ x: x, y: y }, o.screenTriangles[t][0], o.screenTriangles[t][1], o.screenTriangles[t][2]);
+            if (depth !== null && (best === null || depth < best.depth)) {
+                best = { object: o, depth: depth, point: [x, y, depth] };
+            }
+        }
+    }
+    return best;
+}
+</pre>
+<p>
+    <span class="zh-content">Renderer3D 还做了几件工程上的事：投影角点先取凸包，斜视角下比轴对齐包围盒更贴合；散点按屏幕圆心与 <span class="special">size / 2 + 2</span> 命中；折线按 5 像素距离命中并插值深度；退化三角形直接跳过。这些不是“锦上添花”，而是避免“点空”和“点错”的必要细节。</span>
+    <span class="en-content">Renderer3D adds practical details: project the corners and take a convex hull, which fits oblique views better than an AABB; points hit by screen centre and <span class="special">size / 2 + 2</span>; lines hit within 5 pixels and interpolate depth; degenerate triangles are skipped. These details prevent missed and false hits.</span>
+</p>
+
+<h2>
+    <span class="zh-content">四、业务对象怎么找回来</span>
+    <span class="en-content">4. Mapping pixels back to business objects</span>
+</h2>
+<p>
+    <span class="zh-content">拾取函数只应返回“几何身份”，业务身份要提前挂上去。例如每个对象保存 <span class="special">seriesIndex</span>、<span class="special">dataIndex</span> 和 <span class="special">userData</span>，命中后直接拿这些字段去查数据，而不是靠颜色或顶点下标猜。Renderer3D 的 <span class="special">hitTest</span> 返回结果里就包含这些字段和图元句柄。</span>
+    <span class="en-content">Picking should return geometric identity; attach business identity beforehand. Store <span class="special">seriesIndex</span>, <span class="special">dataIndex</span> and <span class="special">userData</span> on each object, then use them to look up data instead of guessing from colour or vertex index. Renderer3D's <span class="special">hitTest</span> returns these fields plus the primitive handle.</span>
+</p>
+<p>
+    <span class="zh-content">一个业务对象可能由多个三角形组成，所以命中三角形后要回到“对象”这一层，不要把 <span class="special">dataIndex</span> 绑在单个三角形上。</span>
+    <span class="en-content">One business object may consist of many triangles, so map a triangle hit back to the object; never attach <span class="special">dataIndex</span> to a single triangle.</span>
+</p>
+<pre tag="javascript">
+// 对外只暴露一个 hitTest，内部细节对业务透明
+var hit = renderer.hitTest(offsetX, offsetY);
+
+if (hit) {
+    console.log(hit.seriesIndex, hit.dataIndex, hit.userData);
+    // 例如：打开详情、联动高亮、记录埋点
+}
+</pre>
+<p>
+    <span class="zh-content">动画场景必须在 <span class="special">render()</span> 之后拾取：投影缓存使用的是当前帧的 MVP 和顶点。只改数据、还没重绘就拾取，拿到的是上一帧的位置；Renderer3D 在 <span class="special">update()</span> 时会主动清空拾取缓存，也是这个原因。</span>
+    <span class="en-content">Pick after <span class="special">render()</span> in animated scenes: the cache uses the current frame's MVP and vertices. Picking after a data update but before a redraw gives last frame's positions; Renderer3D clears its picking cache in <span class="special">update()</span> for exactly this reason.</span>
+</p>
+
+<h2>
+    <span class="zh-content">五、透明、隐藏和“看起来能点”</span>
+    <span class="en-content">5. Transparency, hiding and apparent clickability</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">CPU 拾取看的是几何三角形，不看片元颜色。带透明孔洞的 PNG 贴图，点在透明处仍可能命中整块矩形；需要按 alpha 命中的话，在 ID 着色器里 <span class="special">discard</span>，或在 CPU 端采样纹理 alpha（更贵）。</span>
+        <span class="en-content">CPU picking sees geometry, not fragment colour. A PNG with transparent holes can still be hit across the whole quad; for alpha-aware picking, <span class="special">discard</span> in the ID shader or sample the texture alpha on the CPU (more expensive).</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">opacity = 0</span> 只是画得看不见，几何通常还在，仍可能被点中；真正不想被点，应该从场景数据里移除，或在拾取阶段过滤 <span class="special">visible = false</span> 的对象。</span>
+        <span class="en-content"><span class="special">opacity = 0</span> makes it invisible but geometry often remains clickable; to disable picking, remove it from the scene data or filter <span class="special">visible = false</span> objects during picking.</span>
+    </li>
+    <li>
+        <span class="zh-content">坐标轴、辅助线、标注通常不应参与业务拾取。可以给它们打内部标记（如 <span class="special">userData.__axes</span>），在遍历时跳过。</span>
+        <span class="en-content">Axes, helpers and annotations usually should not participate. Tag them internally (e.g. <span class="special">userData.__axes</span>) and skip them during traversal.</span>
+    </li>
+    <li>
+        <span class="zh-content">重叠时只返回最近的一个。若业务需要“穿透点击”，按深度从近到远返回数组，而不是只保留最小深度。</span>
+        <span class="en-content">Return only the nearest hit by default. If click-through is required, return hits sorted near-to-far instead of keeping only the smallest depth.</span>
+    </li>
+</ul>
+
+<h2>
+    <span class="zh-content">六、交互细节：别只监听 click</span>
+    <span class="en-content">6. Interaction details: don't rely on click alone</span>
+</h2>
+<p>
+    <span class="zh-content">悬停要高亮、按下要反馈、触屏没有 hover，因此用 <span class="special">pointermove / pointerleave / pointerup</span> 更稳。悬停拾取用 <span class="special">requestAnimationFrame</span> 合并，避免一移动就重算整场景；点击才做最终确认。光标也要跟着变，<span class="special">pointer</span> 表示可点，<span class="special">default</span> 表示空白。</span>
+    <span class="en-content">Hover needs highlight, press needs feedback, and touch has no hover, so use <span class="special">pointermove / pointerleave / pointerup</span>. Coalesce hover picking with <span class="special">requestAnimationFrame</span> instead of recomputing the scene on every move; confirm on click. Change the cursor too: <span class="special">pointer</span> for a hit, <span class="special">default</span> for empty space.</span>
+</p>
+<pre tag="javascript">
+var pending = false;
+
+canvas.addEventListener('pointermove', function (event) {
+    if (pending) return;
+    pending = true;
+
+    requestAnimationFrame(function () {
+        pending = false;
+        var p = point(event);          // 先换算到画布逻辑坐标
+        hover = pick(p.x, p.y);
+        canvas.style.cursor = hover ? 'pointer' : 'default';
+        render();                     // 只改高亮，不动数据
+    });
+});
+</pre>
+
+<h2>
+    <span class="zh-content">七、完整例子：点击三张重叠的卡片</span>
+    <span class="en-content">7. Complete example: click three overlapping cards</span>
+</h2>
+<p>
+    <span class="zh-content">下面三张卡片都平行于屏幕，A 在左后、B 在右后、C 在前，中间故意重叠。点击重叠区域时，C 的 NDC 深度更小，会被优先选中；点击两侧露出的部分，则分别命中 A 和 B。代码只用了两个三角形/卡片，正好把“投影 → 包围盒 → 重心坐标 → 深度比较 → 业务 ID”完整串起来。</span>
+    <span class="en-content">Three screen-parallel cards overlap: A back-left, B back-right, C in front. In the overlap C has the smaller NDC depth and wins; clicking the exposed sides hits A or B. Each card is only two triangles, which keeps the full chain visible: projection → bounds → barycentric test → depth compare → business ID.</span>
+</p>
+<example tag="course/webgl-pick_1" height="390px"></example>
+<p>
+    <span class="zh-content">例子里的关键顺序是：先建立世界坐标下的四个角，再用同一个 <span class="special">u_matrix</span> 投到屏幕；绘制和拾取共用这份角点，绝不另写一套相机。悬停和选中只是改一个 <span class="special">u_highlight</span> uniform 重画，不修改缓冲区。真正接业务时，把 <span class="special">card.id</span> 换成 <span class="special">seriesIndex / dataIndex / userData</span> 即可。</span>
+    <span class="en-content">The key order: build four world-space corners, project them with the same <span class="special">u_matrix</span>, and share those corners between drawing and picking. Never maintain a second camera. Hover and selection only change a <span class="special">u_highlight</span> uniform and redraw; buffers stay untouched. In production, replace <span class="special">card.id</span> with <span class="special">seriesIndex / dataIndex / userData</span>.</span>
+</p>
+<pre tag="javascript">
+// objects 里每一项都带业务字段：{ name, id, screenTriangles, ... }
+var hit = pick(pointerX, pointerY);
+
+if (hit) {
+    status.innerText = "已选中：" + hit.object.name;   // 例如 "C · 前景"
+    highlightId = hit.object.id;
+} else {
+    status.innerText = "点击卡片试试";
+    highlightId = null;
+}
+
+render();   // 只改 u_highlight，不动顶点缓冲
+</pre>
+
+<h2>
+    <span class="zh-content">八、选型与排查</span>
+    <span class="en-content">8. Choosing and debugging</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">几万三角形以内、需要精确世界坐标、需要透明/隐藏规则可控：优先 CPU 投影。</span>
+        <span class="en-content">Up to tens of thousands of triangles, exact world positions, controllable transparency/visibility: prefer CPU projection.</span>
+    </li>
+    <li>
+        <span class="zh-content">几十万三角形、蒙皮动画、每次点击都要求像素级精确：用 GPU ID 拾取，并且用 FBO，不要读默认帧缓冲。</span>
+        <span class="en-content">Hundreds of thousands of triangles, skinned animation, pixel-exact every click: use GPU ID picking with an FBO, not the default framebuffer.</span>
+    </li>
+    <li>
+        <span class="zh-content">点不中：先看 <span class="special">project</span> 和顶点着色器是否同一个矩阵，再看 <span class="special">W/H</span> 与 DPR、再检查三角形绕序/退化、最后查包围盒是否把边界排除了。</span>
+        <span class="en-content">Missed hits: check that <span class="special">project</span> and the vertex shader share one matrix, then <span class="special">W/H</span> and DPR, triangle winding/degeneracy, and finally whether the bounds exclude edges.</span>
+    </li>
+    <li>
+        <span class="zh-content">点错：通常是深度没有插值、重叠时用了绘制顺序、或者隐藏对象仍参与拾取。用“深度最小”而不是“最后画的那个”。</span>
+        <span class="en-content">Wrong hits usually mean depth is not interpolated, draw order is used instead of depth, or hidden objects still participate. Choose the smallest depth, not the last drawn object.</span>
+    </li>
+</ul>

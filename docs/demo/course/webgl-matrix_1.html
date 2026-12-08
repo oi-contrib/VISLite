@@ -1,0 +1,61 @@
+<div id="mywebgl" style="width:300px;height:300px;outline:1px solid #e6ebf5;"></div>
+<script src="./tools/webgl/interaction.js"></script>
+<script type="module">
+    import { getWebGLContext, Shader, Buffer } from 'vislite';
+
+    var el = document.getElementById('mywebgl');
+    var painter = getWebGLContext(el, 1, 'aspectFit');
+
+    // 像素 → NDC：x 向右、y 向上
+    var toNdcX = function (px) { return px / 300 * 2 - 1; };
+    var toNdcY = function (py) { return 1 - py / 300 * 2; };
+
+    var vs = "attribute vec3 a_position;\n" +
+        "void main(){\n" +
+        "  gl_Position = vec4(a_position, 1.0);\n" +
+        "}";
+
+    var fs = "precision mediump float;\n" +
+        "uniform vec4 u_color;\n" +
+        "void main(){\n" +
+        "  gl_FragColor = u_color;\n" +
+        "}";
+
+    var shader = new Shader(painter).compile(vs, fs).use();
+
+    painter.uniform4f(painter.getUniformLocation(shader.program, 'u_color'), 0.33, 0.44, 0.78, 1);
+
+    var triangle = new Float32Array([
+        toNdcX(80), toNdcY(220), 0,
+        toNdcX(220), toNdcY(220), 0,
+        toNdcX(150), toNdcY(80), 0
+    ]);
+    new Buffer(painter).use().write(triangle)
+        .divide(painter.getAttribLocation(shader.program, 'a_position'), 3, 3, 0);
+
+    var interaction = createWebGLInteraction(painter, {
+        projection: 'standard',
+        Shader: Shader,
+        Buffer: Buffer,
+        cursor: 'pointer'
+    }).add({
+        data: triangle,
+        stride: 3,
+        offset: 0,
+        mode: 'triangles',
+        count: 3,
+        label: '像素坐标三角形',
+    });
+
+    interaction.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+    var frame = function () {
+        painter.clearColor(1, 1, 1, 1);
+        painter.clear(painter.COLOR_BUFFER_BIT | painter.DEPTH_BUFFER_BIT);
+        painter.uniform4f(painter.getUniformLocation(shader.program, 'u_color'), 0.33, 0.44, 0.78, 1);
+        painter.drawArrays(painter.TRIANGLES, 0, 3);
+        interaction.render();
+        requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+</script>

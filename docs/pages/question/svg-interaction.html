@@ -1,0 +1,58 @@
+<header>
+    <span class="zh-content">SVG 怎么做交互？没有 region 怎么办</span>
+    <span class="en-content">Interaction on SVG without regions</span>
+</header>
+<p>
+    <span class="zh-content">Canvas 靠「区域画布」反查命中，SVG 不需要这么做：每个图形本身就是 DOM 节点，事件直接落在具体节点上。但也因此少了 <span class="special">setRegion / getRegion / textWidth / clearRect</span> 这几样 Canvas 专属能力，写法要换一套。</span>
+    <span class="en-content">Canvas resolves hits through a second region canvas; SVG does not need it — every shape is a DOM node and events land on the node itself. But it lacks <span class="special">setRegion / getRegion / textWidth / clearRect</span>, so the approach changes.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、把数据挂到节点上，用 bind 监听</span>
+    <span class="en-content">1. Tag the node, bind the event</span>
+</h2>
+<pre tag="javascript">
+var painter = new SVG(document.getElementById("mysvg"));
+
+for (var i = 0; i &lt; data.length; i++) {
+    painter.appendBoard("circle")
+        .attr({ "data-index": i, "data-name": data[i].name })
+        .fillCircle(cx, cy, r);
+
+    // bind 作用在当前节点上，回调第二个参数就是该节点
+    painter.bind("click", function (event, target) {
+        var index = Number(target.getAttribute("data-index"));
+        highlight(index);
+    });
+}
+</pre>
+<p>
+    <span class="zh-content">注意 <span class="special">bind</span> 绑定的是「当前节点」，所以要在 <span class="special">appendBoard</span> 之后立刻绑定；换节点后旧的监听仍然留在旧节点上，不需要手动解绑，删除节点时监听会一起消失。</span>
+    <span class="en-content"><span class="special">bind</span> attaches to the current node, so call it right after <span class="special">appendBoard</span>. Old listeners stay on old nodes and disappear with them.</span>
+</p>
+
+<h2>
+    <span class="zh-content">二、没有 textWidth，图例怎么排版</span>
+    <span class="en-content">2. No textWidth: laying out a legend</span>
+</h2>
+<p>
+    <span class="zh-content">用 SVG 原生的 <span class="special">getBBox()</span> 测宽度，或按「中文字符约等于 1 个字宽、英文约 0.6 个字宽」估算。图例项少时，固定列宽最省事。</span>
+    <span class="en-content">Measure with native <span class="special">getBBox()</span>, or estimate (CJK ≈ one em, Latin ≈ 0.6 em). For a short legend, fixed column widths are simplest.</span>
+</p>
+<pre tag="javascript">
+painter.appendBoard("text").fillText("2026 年", 10, 20);
+var width = painter.getEl().getBBox().width;
+</pre>
+
+<h2>
+    <span class="zh-content">三、刷新：删节点，而不是清像素</span>
+    <span class="en-content">3. Refresh by removing nodes</span>
+</h2>
+<p>
+    <span class="zh-content">SVG 没有 <span class="special">clearRect</span>，动画只能「删掉旧节点 + 建新节点」。节点一多，频繁重建会明显掉帧，所以 SVG 更适合静态图或低频更新（比如切换分类），不适合逐帧动画。</span>
+    <span class="en-content">Without <span class="special">clearRect</span>, animation means "remove old nodes + create new ones". Rebuilding many nodes per frame drops frames, so SVG suits static or low-frequency updates, not per-frame animation.</span>
+</p>
+<div class="warn">
+    <span class="zh-content">温馨提示：SVG 更适合「结构清晰、可导出矢量」的场景；需要悬浮高亮、拖拽、逐帧动画时，用 Canvas 画笔会省事很多。</span>
+    <span class="en-content">Note: SVG shines for clean, vector-exportable structure; for hover highlight, dragging and per-frame animation, Canvas is far easier.</span>
+</div>

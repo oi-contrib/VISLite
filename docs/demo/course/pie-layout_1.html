@@ -1,0 +1,29 @@
+<div id="mycanvas" style="width:300px;height:300px;outline:1px solid #e6ebf5;"></div>
+<script type="module">
+    import { Canvas, PieLayout } from 'vislite';
+
+    var painter = new Canvas(document.getElementById('mycanvas'));
+
+    // 布局算好每块的起止角度和半径，这里只负责填色
+    var pie = new PieLayout({
+        name: function (item) { return item.name; },
+        value: function (item) { return item.value; }
+    }).setOption({
+        cx: 150, cy: 150, radius: [0, 100]
+    });
+
+    var result = pie.use([
+        { name: '搜索引擎', value: 1048 },
+        { name: '直接访问', value: 735 },
+        { name: '邮件营销', value: 580 }
+    ]);
+
+    var colors = ['#5470c6', '#91cc75', '#fac858'];
+
+    for (var i = 0; i < result.node.length; i++) {
+        var node = result.node[i];
+
+        painter.config({ fillStyle: colors[i] })
+            .fillArc(result.cx, result.cy, node.radius[0], node.radius[1], node.beginDeg, node.deg);
+    }
+</script>

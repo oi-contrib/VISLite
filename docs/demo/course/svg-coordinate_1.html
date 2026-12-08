@@ -1,0 +1,23 @@
+<div id="mysvg" style="width:320px;height:220px;outline:1px solid #e6ebf5;"></div>
+<script type="module">
+    import { SVG, ruler } from 'vislite';
+
+    var painter = new SVG(document.getElementById('mysvg'));
+    var ticks = ruler(200, 0, 4);
+
+    var left = 40, bottomY = 190, width = 240, height = 150;
+
+    // 值 → 像素，公式和 Canvas 一样
+    var y2px = function (value) {
+        return bottomY - value / ticks[ticks.length - 1] * height;
+    };
+
+    var data = [120, 200, 150];
+    var colors = ['#5470c6', '#91cc75', '#fac858'];
+
+    for (var i = 0; i < data.length; i++) {
+        painter.config({ fillStyle: colors[i] })
+            .appendBoard('rect')
+            .fillRect(left + i * 80 + 10, y2px(data[i]), 50, bottomY - y2px(data[i]));
+    }
+</script>

@@ -190,7 +190,7 @@ The painter has been carefully designed to be simpler to use and more powerful. 
 
 > Demo: [China Map](https://oi-contrib.github.io/VISLite/#/example/canvas/china)
 
-The painter not only designs regions for interaction, but also elegantly encapsulates native APIs with more user-friendly and intuitive interfaces (e.g., WebGL makes 3D development zero-threshold, SVG eliminates the need to memorize obscure attributes). It also automatically eliminates browser compatibility differences.
+The painter not only designs regions for interaction, but also elegantly encapsulates native APIs with more user-friendly and intuitive interfaces (e.g., WebGL provides low-level 3D drawing capabilities, SVG eliminates the need to memorize obscure attributes). It also automatically eliminates browser compatibility differences.
 
 ### 📱 Cross-platform Support
 

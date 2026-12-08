@@ -1,0 +1,70 @@
+<header>
+    <span class="zh-content">画布一片空白，什么都没画出来</span>
+    <span class="en-content">The canvas is blank</span>
+</header>
+<p>
+    <span class="zh-content">这是最常见的一类问题，通常不是绘制代码写错，而是画布本身没有尺寸、或者绘制发生在布局完成之前。按下面的顺序排查，一般三步内就能定位。</span>
+    <span class="en-content">This is the most common issue, and it is usually not wrong drawing code but a canvas without size, or drawing before layout. Follow the checklist below; three steps usually find it.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、先打印容器的宽高</span>
+    <span class="en-content">1. Log the container size</span>
+</h2>
+<pre tag="javascript">
+import { Canvas } from "vislite";
+
+var painter = new Canvas(document.getElementById("chart"));
+
+console.log(
+    document.getElementById("chart").clientWidth,
+    document.getElementById("chart").clientHeight
+);
+</pre>
+<p>
+    <span class="zh-content">如果打印出来是 <span class="special">0 0</span>，问题就在布局，而不是绘制。常见原因：父级用 flex/grid 但没有给出高度、容器被 <span class="special">display:none</span> 隐藏、或者只写了 <span class="special">height:100%</span> 而祖先元素没有确定高度。</span>
+    <span class="en-content">If it prints <span class="special">0 0</span>, the problem is layout, not drawing: a flex/grid parent without height, a hidden container, or <span class="special">height:100%</span> with no sized ancestor.</span>
+</p>
+
+<h2>
+    <span class="zh-content">二、初始化时机太早</span>
+    <span class="en-content">2. Initialised too early</span>
+</h2>
+<p>
+    <span class="zh-content">在组件挂载钩子里立刻创建画笔，有时容器还没完成布局（尤其是异步插入的弹窗、Tab 页）。把初始化推迟一帧更稳妥：</span>
+    <span class="en-content">Creating the painter inside a mount hook can run before layout finishes, especially in async dialogs and tabs. Defer one frame:</span>
+</p>
+<pre tag="javascript">
+requestAnimationFrame(function () {
+    painter = new Canvas(el);
+    render();
+});
+</pre>
+
+<h2>
+    <span class="zh-content">三、CSS 把画布尺寸压掉了</span>
+    <span class="en-content">3. CSS squeezing the canvas</span>
+</h2>
+<p>
+    <span class="zh-content">画布的像素尺寸由 <span class="special">width</span>/<span class="special">height</span> 属性决定，样式只负责显示尺寸。如果样式里写了固定的 <span class="special">width: 100%</span> 而容器又很窄，视觉上会被拉伸或压扁；若样式写了 <span class="special">width: 0</span>，则完全看不见。</span>
+    <span class="en-content">Canvas pixel size comes from the <span class="special">width</span>/<span class="special">height</span> attributes; CSS only controls display. A narrow container plus <span class="special">width:100%</span> stretches it, and <span class="special">width:0</span> hides it entirely.</span>
+</p>
+
+<h2>
+    <span class="zh-content">四、其他三个高频原因</span>
+    <span class="en-content">4. Three more frequent causes</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">颜色和背景同色：白底画白线，代码没错但看不见。</span>
+        <span class="en-content">Same colour as background: white lines on white look like nothing was drawn.</span>
+    </li>
+    <li>
+        <span class="zh-content">坐标算到了画布外：比如把 <span class="special">height</span> 当成正数，柱子的 y 变成了负数。</span>
+        <span class="en-content">Coordinates outside the canvas: treating a negative <span class="special">height</span> as positive puts bars above the top edge.</span>
+    </li>
+    <li>
+        <span class="zh-content">清屏在绘制之后：先画后清，等于没画。</span>
+        <span class="en-content">Clearing after drawing wipes the frame.</span>
+    </li>
+</ul>

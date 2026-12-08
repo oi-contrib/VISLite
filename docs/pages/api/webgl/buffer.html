@@ -61,22 +61,30 @@
 <h3>
     write
 </h3>
+<div class="version">
+    <span class="zh-content">0.3.0 新增；2.0.0 支持 usage 参数</span>
+    <span class="en-content">Added in 0.3.0; usage parameter supported since 2.0.0</span>
+</div>
 <p>
-    <span class="zh-content">写入数据，数据data类型可以是 Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array：</span>
-    <span class="en-content">Write data. Data type can be Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array:</span>
+    <span class="zh-content">写入数据，数据data类型可以是 Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array；usage 可选，默认 STATIC_DRAW，动态数据可传 DYNAMIC_DRAW：</span>
+    <span class="en-content">Write data. Data type can be Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array. usage is optional, defaults to STATIC_DRAW; pass DYNAMIC_DRAW for dynamic data:</span>
 </p>
 <pre tag="javascript">
-    buffer.write(data)
+    buffer.write(data, usage)
 </pre>
 <h3>
     divide
 </h3>
+<div class="version">
+    <span class="zh-content">0.3.0 新增；2.0.0 支持 type 和 normalized 参数</span>
+    <span class="en-content">Added in 0.3.0; type and normalized parameters supported since 2.0.0</span>
+</div>
 <p>
-    <span class="zh-content">分配使用</span>
-    <span class="en-content">Allocate for use</span>
+    <span class="zh-content">把缓冲区数据分配给着色器 attribute 变量：</span>
+    <span class="en-content">Assign buffer data to a shader attribute variable:</span>
 </p>
 <pre tag="javascript">
-    buffer.divide(location, size, stride, offset)
+    buffer.divide(location, size, stride, offset, type, normalized)
 </pre>
 <p>
     <span class="zh-content">其中参数解释如下：</span>
@@ -90,17 +98,55 @@
     </li>
     <li>
         size：number
-        <span class="zh-content">类型，表示一个数据的长度</span>
-        <span class="en-content">type, represents length of one data</span>
+        <span class="zh-content">类型，表示每个顶点的数据分量数</span>
+        <span class="en-content">type, number of components per vertex</span>
     </li>
     <li>
         stride：number
-        <span class="zh-content">类型，表示一组数据的长度(可能包含多组)</span>
-        <span class="en-content">type, represents length of one set of data (may contain multiple sets)</span>
+        <span class="zh-content">类型，表示每组数据的元素个数；内部会乘以 BYTES_PER_ELEMENT 得到字节跨度</span>
+        <span class="en-content">type, number of elements per set; internally multiplied by BYTES_PER_ELEMENT to get the byte stride</span>
     </li>
     <li>
         offset：number
-        <span class="zh-content">类型，表示读取位置偏移，可选，默认0</span>
-        <span class="en-content">type, represents read position offset, optional, default 0</span>
+        <span class="zh-content">类型，表示读取位置的元素偏移，可选，默认 0；内部会乘以 BYTES_PER_ELEMENT 得到字节偏移</span>
+        <span class="en-content">type, element offset for reading, optional, default 0; internally multiplied by BYTES_PER_ELEMENT to get the byte offset</span>
+    </li>
+    <li>
+        type：number
+        <span class="zh-content">类型，表示数据类型，可选，默认 FLOAT；需要和 write 写入的类型化数组保持一致</span>
+        <span class="en-content">type, data type, optional, default FLOAT; should match the typed array passed to write</span>
+    </li>
+    <li>
+        normalized：boolean
+        <span class="zh-content">类型，是否把非浮点数据归一化到 [0,1] 或 [-1,1]，可选，默认 false</span>
+        <span class="en-content">type, whether to normalize non-floating-point data to [0,1] or [-1,1], optional, default false</span>
     </li>
 </ol>
+<h3>
+    update
+</h3>
+<div class="version">
+    <span class="zh-content">2.0.0 新增</span>
+    <span class="en-content">Added in 2.0.0</span>
+</div>
+<p>
+    <span class="zh-content">更新缓冲区的部分数据，内部会先绑定当前缓冲区。offset 是字节偏移，可选，默认 0：</span>
+    <span class="en-content">Update part of the buffer data. The current buffer is bound internally first. offset is a byte offset, optional, default 0:</span>
+</p>
+<pre tag="javascript">
+    buffer.update(data, offset)
+</pre>
+<h3>
+    dispose
+</h3>
+<div class="version">
+    <span class="zh-content">2.0.0 新增</span>
+    <span class="en-content">Added in 2.0.0</span>
+</div>
+<p>
+    <span class="zh-content">释放缓冲区对象，通常在销毁渲染器或页面卸载时调用：</span>
+    <span class="en-content">Release the buffer object, usually when destroying a renderer or unmounting a page:</span>
+</p>
+<pre tag="javascript">
+    buffer.dispose()
+</pre>

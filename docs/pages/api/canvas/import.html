@@ -29,7 +29,7 @@ let painter = new Canvas(el, {
 
     // 数字类型，默认2，表示缩放倍率（v1.5.0开始支持）
     // number type, default 2, represents scale ratio
-    "scale": number
+    "scale": number,
 
     // Boolean类型，默认true，表示是否支持区域管理（v0.4.1开始支持）
     // boolean type, default true, whether to support region management
@@ -72,6 +72,13 @@ painter.bind(eventName, function(regionName, x, y){
 <pre tag="javascript">
 let painter = new Canvas(el, {}, width, height)
 </pre>
+<p>
+    <span class="zh-content">如果你已经持有画布对象（例如小程序通过选择器拿到的 canvas），不需要由 Canvas 创建和管理 DOM，可以使用 RawCanvas 直接包装。它保留全部绘制能力，传入 regionCanvas 时也保留区域能力，但不提供事件绑定、图片导出和销毁方法。详见</span>
+    <span class="en-content">If you already have a canvas object (for example, one obtained through a selector in a mini program) and do not want Canvas to create or manage the DOM, use RawCanvas to wrap it directly. It keeps all drawing capabilities and region capabilities when regionCanvas is provided, but does not provide event binding, image export, or destroy. See</span>
+    <button tag="canvas/rawCanvas" type="explain">RawCanvas</button>
+    <span class="zh-content">。</span>
+    <span class="en-content">.</span>
+</p>
 <h2>
     <span class="zh-content">uni-app</span>
     <span class="en-content">uni-app</span>
@@ -121,15 +128,15 @@ this.$refs.mycanvas.fetch().then(painter => {
     <span class="en-content">A special note: each time after all drawing is complete, you need to call the following method to refresh the canvas:</span>
 </p>
 <pre tag="javascript">
-painter.draw(reserve, callback)
+painter.draw()
 </pre>
 <div class="version">
-    <span class="zh-content">上述方法参数(reserve, callback) 0.4.1 新增</span>
-    <span class="en-content">Parameters (reserve, callback) added in 0.4.1</span>
+    <span class="zh-content">reserve、callback 参数 0.4.1 新增</span>
+    <span class="en-content">Parameters reserve and callback were added in 0.4.1</span>
 </div>
 <p>
-    <span class="zh-content">均为可选参数：reserve默认false，如果设置为true，则保留当前画布上的内容；callback是一个函数，表示绘制完成后回调。</span>
-    <span class="en-content">Both are optional: reserve defaults to false. If set to true, it preserves the current canvas content; callback is a function called after drawing completes.</span>
+    <span class="zh-content">当前实现中 reserve、callback 仅作为历史兼容参数保留，传入也不会改变绘制或触发回调；draw() 返回一个已完成的 Promise，用于等待绘制时序。</span>
+    <span class="en-content">In the current implementation, reserve and callback are kept only for backward compatibility and have no effect; draw() returns an already resolved Promise used to await drawing completion.</span>
 </p>
 <h3>
     <span class="zh-content">属性说明</span>

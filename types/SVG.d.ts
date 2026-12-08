@@ -52,7 +52,7 @@ export default interface SVGType {
      * @param text 需要绘制的文字
      * @param x 绘制位置的x坐标
      * @param y 绘制位置的y坐标
-     * @param deg 可选，文字旋转角度
+     * @param deg 可选，文字旋转角度（角度制）
      */
     fillText(text: any, x: number, y: number, deg?: number): this
 
@@ -61,7 +61,7 @@ export default interface SVGType {
      * @param text 需要绘制的文字
      * @param x 绘制位置的x坐标
      * @param y 绘制位置的y坐标
-     * @param deg 可选，文字旋转角度
+     * @param deg 可选，文字旋转角度（角度制）
      */
     strokeText(text: any, x: number, y: number, deg?: number): this
 
@@ -70,7 +70,7 @@ export default interface SVGType {
      * @param text 需要绘制的文字
      * @param x 绘制位置的x坐标
      * @param y 绘制位置的y坐标
-     * @param deg 可选，文字旋转角度
+     * @param deg 可选，文字旋转角度（角度制）
      */
     fullText(text: any, x: number, y: number, deg?: number): this
 
@@ -80,8 +80,8 @@ export default interface SVGType {
      * @param cy 圆弧的圆心y坐标
      * @param r1 圆弧的内半径
      * @param r2 圆弧的外半径
-     * @param beginDeg 开始弧度
-     * @param deg 跨越弧度
+     * @param beginDeg 开始角度（角度制）
+     * @param deg 跨越角度（角度制）
      */
     fillArc(cx: number, cy: number, r1: number, r2: number, beginDeg: number, deg: number): this
 
@@ -91,8 +91,8 @@ export default interface SVGType {
      * @param cy 圆弧的圆心y坐标
      * @param r1 圆弧的内半径
      * @param r2 圆弧的外半径
-     * @param beginDeg 开始弧度
-     * @param deg 跨越弧度
+     * @param beginDeg 开始角度（角度制）
+     * @param deg 跨越角度（角度制）
      */
     strokeArc(cx: number, cy: number, r1: number, r2: number, beginDeg: number, deg: number): this
 
@@ -102,8 +102,8 @@ export default interface SVGType {
      * @param cy 圆弧的圆心y坐标
      * @param r1 圆弧的内半径
      * @param r2 圆弧的外半径
-     * @param beginDeg 开始弧度
-     * @param deg 跨越弧度
+     * @param beginDeg 开始角度（角度制）
+     * @param deg 跨越角度（角度制）
      */
     fullArc(cx: number, cy: number, r1: number, r2: number, beginDeg: number, deg: number): this
 
@@ -179,7 +179,7 @@ export default interface SVGType {
     lineTo(x: number, y: number): this
 
     /**
-     * 以(cx, cy)为圆心，半径r，从弧度beginDeg开始，跨越弧度deg画弧，此时笔没有离开画布
+     * 以(cx, cy)为圆心，半径r，从角度beginDeg开始，跨越角度deg画弧，此时笔没有离开画布
      */
     arc(cx: number, cy: number, r: number, beginDeg: number, deg: number): this
 
@@ -204,12 +204,12 @@ export default interface SVGType {
     bezierCurveTo(cp1x: number, cp1y: number, cp2x: number, cp2y: number, x: number, y: number): this
 
     /**
-     * 保存当前的绘图状态
+     * 保存当前的变换状态
      */
     save(): this
 
     /**
-     * 恢复之前保存的绘图状态
+     * 恢复之前保存的变换状态
      */
     restore(): this
 
@@ -268,8 +268,8 @@ export default interface SVGType {
     translate(dx: number, dy: number): this
 
     /**
-     * 将画布顺时针旋转deg弧度
-     * @param deg
+     * 将画布顺时针旋转deg角度（角度制）
+     * @param deg 旋转角度（角度制）
      */
     rotate(deg: number): this
 

@@ -19,6 +19,46 @@ import _rotate from './rotate'
 import _scale from './scale'
 import _transform from './transform'
 
+// 透视投影矩阵（列主序）
+// fovy 为垂直视场角，单位为弧度
+const _perspective = function (fovy: number, aspect: number, near: number, far: number) {
+    const f = 1 / Math.tan(fovy * 0.5)
+    return [
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) / (near - far), -1,
+        0, 0, 2 * far * near / (near - far), 0
+    ]
+}
+
+// 视图矩阵（列主序）
+// 相机位于 eye，看向 center，up 为上方向
+const _lookAt = function (eye: number[], center: number[], up: number[]) {
+    let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2]
+    let len = Math.sqrt(zx * zx + zy * zy + zz * zz) || 1
+    zx /= len; zy /= len; zz /= len
+
+    let xx = up[1] * zz - up[2] * zy
+    let xy = up[2] * zx - up[0] * zz
+    let xz = up[0] * zy - up[1] * zx
+    len = Math.sqrt(xx * xx + xy * xy + xz * xz) || 1
+    xx /= len; xy /= len; xz /= len
+
+    const yx = zy * xz - zz * xy
+    const yy = zz * xx - zx * xz
+    const yz = zx * xy - zy * xx
+
+    return [
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+        -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+        1
+    ]
+}
+
 // 列主序存储的4x4矩阵
 
 const __initMatrix4 = [
@@ -59,6 +99,20 @@ class Matrix4 implements Matrix4Type {
     // 缩放
     scale(xTimes: number, yTimes: number, zTimes: number, cx: number = 0, cy: number = 0, cz: number = 0) {
         this.__matrix4 = _multiply(_scale(xTimes, yTimes, zTimes, cx, cy, cz), this.__matrix4)
+        return this
+    }
+
+    // 透视投影
+    // 和 move/rotate/scale 一样，左乘到当前矩阵
+    perspective(fovy: number, aspect: number, near: number, far: number) {
+        this.__matrix4 = _multiply(_perspective(fovy, aspect, near, far), this.__matrix4)
+        return this
+    }
+
+    // 视图变换
+    // 和 move/rotate/scale 一样，左乘到当前矩阵
+    lookAt(eye: number[], center: number[], up: number[]) {
+        this.__matrix4 = _multiply(_lookAt(eye, center, up), this.__matrix4)
         return this
     }
 

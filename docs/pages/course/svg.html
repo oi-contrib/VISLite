@@ -95,19 +95,18 @@ painter.config({
 </p>
 <div class="warn">
     <span
-        class="zh-content">温馨提示：和canvas相比，svg在不同浏览器之间的表现实在是差强人意，我们在磨平这些差异上进行了一些探索，初见成效；所以，不推荐你直接使用浏览器的原始DOM操作来修改画布svg中的节点，虽然我们为你暴露了这个api，以备不时之需。</span>
+        class="zh-content">温馨提示：和 Canvas 相比，SVG 在不同浏览器之间的表现差异较大，我们在磨平这些差异上做了一些探索；因此不推荐直接使用浏览器原生 DOM 操作修改 SVG 画布中的节点。相关 API 仍然暴露，仅供必要时使用。</span>
     <span class="en-content">Note: Compared to canvas, SVG performance varies across browsers. We've made some
         explorations to smooth these differences with initial success; so we don't recommend directly using the
         browser's native DOM operations to modify nodes in the SVG canvas, although we've exposed this API for emergency
         use.</span>
 </div>
 <p>
-    <span class="zh-content">不过，聪明的你一定发现，比如绘制文字，在绘制内容之前，多了</span>
-    <span class="en-content">However, you must have noticed that when drawing text, there's an extra</span>
+    <span class="zh-content">不过，绘制文字时会多出一句</span>
+    <span class="en-content">However, drawing text includes one extra call:</span>
     <span class="special">painter.appendBoard('text')</span>
-    <span class="zh-content">语句，这是什么东西，用来干什么的？别急，我们接下来将展开解释。</span>
-    <span class="en-content">statement before drawing. What is this and what does it do? Don't worry, we will explain it
-        next.</span>
+    <span class="zh-content">。它是什么、有什么用，下一节会展开说明。</span>
+    <span class="en-content">. What it is and why it exists is explained in the next section.</span>
 </p>
 <h2>
     <span class="zh-content">灵活的画笔</span>
@@ -146,23 +145,19 @@ painter.config({
     painter.fillText("我爱你，中国～", 50, 20);
 </pre>
 <p>
-    <span class="zh-content">这样使用起来更简单，不是吗？反正</span>
-    <span class="en-content">This would be simpler to use, right? After all,</span>
+    <span class="zh-content">这样写确实更简洁，但为什么没有直接合并？因为</span>
+    <span class="en-content">That would be simpler; why not merge them? Because</span>
     <span class="special">painter.fillText()</span>
-    <span class="zh-content">方法内部肯定知道需要添加一个text标签。</span>
-    <span class="en-content">must know internally that it needs to add a text tag.</span>
+    <span class="zh-content">内部虽然知道要创建 text 节点，但绘制过程还需要能定位并复用这个节点。</span>
+    <span class="en-content">knows how to create a text node, but the drawing flow still needs a way to locate and reuse it.</span>
 </p>
 <p>
-    <span
-        class="zh-content">哈哈哈，理想很丰满，现实～好像不合理。为什么？因为svg可以操作DOM，比如修改文字的时候，并不需要清空svg画布重绘，而只需要修改对应的text节点即可，而这，正是svg相比canvas优势所在，大概。</span>
-    <span class="en-content">Haha, ideal is full, but reality seems unreasonable. Why? Because SVG can manipulate DOM.
-        For example, when modifying text, you don't need to clear and redraw the entire SVG canvas; you only need to
-        modify the corresponding text node. This is roughly the advantage of SVG over canvas.</span>
+    <span class="zh-content">SVG 可以直接操作 DOM：修改文字时只需更新对应的 text 节点，不必清空整张画布重绘。这也是 SVG 相对 Canvas 的优势之一。</span>
+    <span class="en-content">SVG can manipulate the DOM directly: changing text only updates the corresponding text node instead of clearing and redrawing the whole canvas. This is one advantage of SVG over Canvas.</span>
 </p>
 <div class="warn">
-    <span class="zh-content">说是优势，其实也是缺点，毕竟DOM操作很消耗性能；当然，具体用svg还是canvas好，需要结合业务场景来判断。</span>
-    <span class="en-content">It's an advantage, but also a disadvantage, after all DOM operations consume performance;
-        of course, whether to use SVG or canvas depends on the business scenario.</span>
+    <span class="zh-content">但 DOM 操作也有性能成本。具体选 SVG 还是 Canvas，要结合节点数量、更新频率和交互方式来判断。</span>
+    <span class="en-content">However, DOM operations have a performance cost. Choosing SVG or Canvas depends on node count, update frequency and interaction style.</span>
 </div>
 <p>
     <span class="zh-content">所以，</span>
@@ -171,4 +166,67 @@ painter.config({
     <span class="zh-content">方法其实就是一个DOM操作，而为了更好的使用svg，我们提供了一组特殊的DOM操作方法。</span>
     <span class="en-content">method is actually a DOM operation. To better use SVG, we provide a set of special DOM
         operation methods.</span>
+</p><h2>
+    <span class="zh-content">三、一组「画笔风格」的 DOM 方法</span>
+    <span class="en-content">3. DOM helpers in painter style</span>
+</h2>
+<p>
+    <span class="zh-content"><span class="special">appendBoard</span> 会按内容类型建节点（<span class="special">text / path / arc / circle / rect</span>，其中 rect、arc 最终都是 path），建完就成为「当前节点」。在此之上还有四个方法，直接操作当前节点：</span>
+    <span class="en-content"><span class="special">appendBoard</span> creates a node by content type (<span class="special">text / path / arc / circle / rect</span>; rect and arc are paths). After that it becomes the current node, and four helpers operate on it:</span>
+</p>
+<pre tag="javascript">
+// 建一个自定义节点（例如分组）
+painter.appendEl("g");
+
+// 给当前节点写属性：data-*、class、style 都行
+painter.attr({ "data-index": 0, class: "bar" });
+
+// 切换当前节点，之后绘制作用在它上面
+painter.useEl(someNode);
+
+// 删除当前节点（连同它的事件）
+painter.remove();
+
+// 读当前节点
+var node = painter.getEl();
+</pre>
+<p>
+    <span class="zh-content">注意 <span class="special">bind(eventType, callback)</span> 绑定的是「当前节点」，回调参数是 <span class="special">(event, target)</span>；换节点后旧监听留在旧节点上，删节点时一起消失，不需要手动解绑。</span>
+    <span class="en-content"><span class="special">bind(eventType, callback)</span> attaches to the current node and calls back with <span class="special">(event, target)</span>. Switching nodes leaves old listeners on old nodes; removing a node removes them, so no manual unbind.</span>
+</p>
+
+<h2>
+    <span class="zh-content">四、和 Canvas 画笔的差异</span>
+    <span class="en-content">4. Differences from Canvas</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">没有 <span class="special">clearRect</span>：要刷新就删节点重建，或者拿到根 svg 清空子节点。</span>
+        <span class="en-content">No <span class="special">clearRect</span>: refresh by removing nodes, or clear the root svg's children.</span>
+    </li>
+    <li>
+        <span class="zh-content">没有 <span class="special">textWidth</span>：排版用原生 <span class="special">getBBox()</span> 测宽，或按字号估算。</span>
+        <span class="en-content">No <span class="special">textWidth</span>: measure with native <span class="special">getBBox()</span> or estimate from font size.</span>
+    </li>
+    <li>
+        <span class="zh-content">没有区域画布：每个图形就是 DOM 节点，直接用节点事件做交互。</span>
+        <span class="en-content">No region canvas: every shape is a DOM node, so use node events for interaction.</span>
+    </li>
+    <li>
+        <span class="zh-content">config 只包含 <span class="special">fillStyle / strokeStyle / lineWidth / lineDash / lineCap / lineJoin / textAlign / textBaseline / fontSize / fontFamily / rectRadius / arcStartCap / arcEndCap</span>；Canvas 的 <span class="special">opacity、shadowBlur、fontWeight</span> 不在其中。</span>
+        <span class="en-content">config only covers <span class="special">fillStyle / strokeStyle / lineWidth / lineDash / lineCap / lineJoin / textAlign / textBaseline / fontSize / fontFamily / rectRadius / arcStartCap / arcEndCap</span>; Canvas-only <span class="special">opacity, shadowBlur, fontWeight</span> are absent.</span>
+    </li>
+</ul>
+
+<h2>
+    <span class="zh-content">五、什么时候选 SVG</span>
+    <span class="en-content">5. When SVG is the right choice</span>
+</h2>
+<p>
+    <span class="zh-content">图元数量不多（几百个以内）、需要矢量导出、或者希望单个图形能独立改样式时，SVG 更省事；反过来，高频重绘、拖拽、逐帧动画这类场景，DOM 的增删成本会明显高于 Canvas。选中哪一种画笔，先看「更新频率」和「图元数量」，再看导出需求。</span>
+    <span class="en-content">SVG wins when there are few marks (a few hundred), when vector export matters, or when each shape must be restyled independently. Frequent redraws, dragging and per-frame animation cost far more in DOM than in Canvas. Decide by update frequency and mark count first, export needs second.</span>
+</p>
+<p>
+    <span class="zh-content">继续阅读：<a href="#/course/svg-coordinate">SVG 坐标系与刻度</a>、<a href="#/course/svg-interaction">SVG 交互与节点</a>、<a href="#/course/svg-animation">SVG 动画与更新</a>。</span>
+    <span class="en-content">Next: <a href="#/course/svg-coordinate">SVG Coordinate System</a>, <a href="#/course/svg-interaction">SVG Interaction</a>, <a href="#/course/svg-animation">SVG Animation</a>.</span>
 </p>

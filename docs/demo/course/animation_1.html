@@ -1,0 +1,19 @@
+<div id="mycanvas" style="width:320px;height:220px;outline:1px solid #e6ebf5;"></div>
+<script type="module">
+    import { Canvas, animation } from 'vislite';
+
+    var painter = new Canvas(document.getElementById('mycanvas'));
+    var data = [80, 140, 110];
+    var colors = ['#5470c6', '#91cc75', '#fac858'];
+
+    // 每帧按 deep（0 → 1）重画，柱子从下往上长出来
+    animation(function (deep) {
+        painter.clearRect(0, 0, 320, 220);
+
+        for (var i = 0; i < data.length; i++) {
+            var h = data[i] * deep;
+            painter.config({ fillStyle: colors[i] })
+                .fillRect(40 + i * 90, 190 - h, 50, h);
+        }
+    }, 700);
+</script>

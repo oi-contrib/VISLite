@@ -177,6 +177,14 @@ npm 对已发布版本不可覆盖、不可删除，所以每次真实发布前�
 - 官网文档（`docs/`）改动后需本地起静态服务确认页面能打开；命令类内容必须与 CLI 实际入口一致。
 - 本文（`docs/SOP.md`）与 `.github/CONTRIBUTING.md` 必须保持同步；发布机制变化时优先更新本文。
 
+### 8.1 示例与公共工具的组织方式
+
+- 示例一律「一个用例一个目录」：`docs/demo/example/<画笔>/<用例>/`，内含 `index.html` + `index.js` + 可选的 `index.css`；`index.html` 只放骨架与引用，绘制代码写在 `index.js` 里。
+- 公共工具按画笔分目录：`docs/tools/canvas/`、`docs/tools/svg/`、`docs/tools/webgl/`，与画笔无关的 DOM 工具放 `docs/tools/common/`。工具文件头必须写明「适用画笔 / 依赖哪些画笔能力」，不允许写“任意画笔通用”。
+- 示例通过相对路径引用公共工具（目录层级为 `../../../../tools/canvas/xxx.js`），**不复制副本**；文档站加载时会自动把工具脚本内联进源码面板与复制产物。
+- 页面里的 `<example tag="example/canvas/xxx">` 与示例目录同名，新增用例时只加目录和外壳页，tag 保持不变。
+- 源码面板由 `docs/js/menu.js` 渲染、`docs/js/tool.js` 的 `loadExampleSource` / `buildExampleBundle` 负责读取与合成；「复制」输出的是合成后的单文件 HTML（vislite 走 CDN，可脱离文档站独立打开）。改这块逻辑时两个函数要一起检查。
+
 ---
 
 ## 9. 禁止事项

@@ -1,0 +1,225 @@
+<header>
+    <span class="zh-content">WebGL 着色器与纹理</span>
+    <span class="en-content">WebGL Shaders and Textures</span>
+</header>
+<p>
+    <span class="zh-content">上一节解决了“坐标怎么摆”。这一节解决“颜色从哪来”：顶点着色器负责把顶点送到正确的位置，片元着色器负责给每个像素上色；纹理则是把一张图片（或一块画布）贴到这些像素上。</span>
+    <span class="en-content">The previous section covered positioning vertices. This section covers where colour comes from: the vertex shader places vertices, the fragment shader colours pixels, and a texture maps an image (or a canvas) onto those pixels.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、两个着色器，各管一段</span>
+    <span class="en-content">1. Two shaders, two stages</span>
+</h2>
+<p>
+    <span class="zh-content">WebGL 把一次绘制拆成很多顶点和很多片元。顶点着色器对“每个顶点”执行一次，必须给 <span class="special">gl_Position</span> 赋值；片元着色器对“每个可能成为像素的片元”执行一次，必须给 <span class="special">gl_FragColor</span> 赋值。</span>
+    <span class="en-content">WebGL splits a draw into vertices and fragments. The vertex shader runs once per vertex and must write <span class="special">gl_Position</span>; the fragment shader runs once per candidate pixel and must write <span class="special">gl_FragColor</span>.</span>
+</p>
+<pre tag="javascript">
+// 顶点着色器：位置、纹理坐标、投影矩阵与模型矩阵
+var vs = "attribute vec3 a_position;\n" +
+    "attribute vec2 a_uv;\n" +
+    "uniform mat4 u_projection;\n" +
+    "uniform mat4 u_model;\n" +
+    "varying vec2 v_uv;\n" +
+    "void main(){\n" +
+    "  gl_Position = u_projection * u_model * vec4(a_position, 1.0);\n" +
+    "  v_uv = a_uv;\n" +
+    "}";
+
+// 片元着色器：从纹理里取颜色
+var fs = "precision mediump float;\n" +
+    "uniform sampler2D u_tex;\n" +
+    "varying vec2 v_uv;\n" +
+    "void main(){\n" +
+    "  gl_FragColor = texture2D(u_tex, v_uv);\n" +
+    "}";
+</pre>
+<p>
+    <span class="zh-content">片元着色器里的 <span class="special">precision mediump float;</span> 不能省：不同 GPU 对精度的默认值不一样，省略后有些设备会直接编译失败。</span>
+    <span class="en-content">Do not omit <span class="special">precision mediump float;</span> in the fragment shader: default precision differs between GPUs, and some devices will fail to compile without it.</span>
+</p>
+
+<h2>
+    <span class="zh-content">二、attribute、uniform、varying 怎么传</span>
+    <span class="en-content">2. Passing attribute, uniform and varying</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content"><span class="special">attribute</span>：每个顶点可以不同，只能出现在顶点着色器里。用 <span class="special">Buffer</span> 写入，用 <span class="special">getAttribLocation</span> + <span class="special">divide</span> 连接。</span>
+        <span class="en-content"><span class="special">attribute</span>: per-vertex data, vertex shader only. Upload it with <span class="special">Buffer</span>, then connect it with <span class="special">getAttribLocation</span> and <span class="special">divide</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">uniform</span>：一次绘制内所有顶点/片元共享，比如矩阵、颜色、纹理采样器。用 <span class="special">getUniformLocation</span> 拿到位置后传值。</span>
+        <span class="en-content"><span class="special">uniform</span>: constant for the whole draw, such as a matrix, colour or texture sampler. Get its location with <span class="special">getUniformLocation</span>, then upload the value.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">varying</span>：从顶点着色器传给片元着色器，光栅化时会自动插值。两边的变量名和类型必须一致。</span>
+        <span class="en-content"><span class="special">varying</span>: passed from vertex to fragment shader and interpolated during rasterisation. Names and types must match on both sides.</span>
+    </li>
+</ul>
+<pre tag="javascript">
+import { Shader, Buffer, Texture, Matrix4 } from "vislite";
+
+var shader = new Shader(painter).compile(vs, fs).use();
+
+var positionLocation = painter.getAttribLocation(shader.program, 'a_position');
+var uvLocation = painter.getAttribLocation(shader.program, 'a_uv');
+var projectionLocation = painter.getUniformLocation(shader.program, 'u_projection');
+var modelLocation = painter.getUniformLocation(shader.program, 'u_model');
+var textureLocation = painter.getUniformLocation(shader.program, 'u_tex');
+
+painter.uniformMatrix4fv(projectionLocation, false, projection);
+painter.uniformMatrix4fv(modelLocation, false, model);
+painter.uniform1i(textureLocation, 0);</pre>
+<p>
+    <span class="zh-content">如果 uniform 在着色器里没有被真正使用，编译后可能被优化掉，<span class="special">getUniformLocation</span> 会返回 <span class="special">null</span>。这不是错误，但给 <span class="special">null</span> 传值没有意义，排查时可以先看这里。</span>
+    <span class="en-content">Unused uniforms may be optimised away, so <span class="special">getUniformLocation</span> can return <span class="special">null</span>. That is not an error, but uploading to <span class="special">null</span> does nothing; check this first when debugging.</span>
+</p>
+
+<h2>
+    <span class="zh-content">三、纹理：从图片到 GPU</span>
+    <span class="en-content">3. Textures: from image to GPU</span>
+</h2>
+<p>
+    <span class="zh-content">纹理可以来自 <span class="special">&lt;img&gt;</span>、<span class="special">&lt;canvas&gt;</span> 或 <span class="special">ImageBitmap</span>。图片必须加载完成后再上传，否则得到的是 0×0 纹理，采样结果通常是黑色。</span>
+    <span class="en-content">A texture can come from an <span class="special">&lt;img&gt;</span>, a <span class="special">&lt;canvas&gt;</span> or an <span class="special">ImageBitmap</span>. Upload only after the image is ready; uploading too early gives a 0×0 texture, which usually samples as black.</span>
+</p>
+<pre tag="javascript">
+// DOM 图片以左上角为第一行，纹理坐标 (0,0) 在左下角，所以先翻转 Y
+painter.pixelStorei(painter.UNPACK_FLIP_Y_WEBGL, true);
+
+// unit = 0，对应 TEXTURE0；内部还会设置 CLAMP_TO_EDGE 和 NEAREST
+var texture = new Texture(painter, '2d', 0).useImage(image);
+
+// 让片元着色器里的 u_tex 去读 0 号纹理单元
+painter.uniform1i(textureLocation, 0);
+</pre>
+<p>
+    <span class="zh-content">如果不想翻转图片，也可以把 UV 的 V 轴反过来写：左下角给 <span class="special">(0, 1)</span>、左上角给 <span class="special">(0, 0)</span>。两种做法选一种，别同时翻，否则会再倒一次。</span>
+    <span class="en-content">Instead of flipping the image, you can reverse V in the UVs: <span class="special">(0, 1)</span> at the bottom-left and <span class="special">(0, 0)</span> at the top-left. Pick one approach; doing both flips it twice.</span>
+</p>
+
+<h3>
+    <span class="zh-content">UV 与贴图方向</span>
+    <span class="en-content">UVs and orientation</span>
+</h3>
+<p>
+    <span class="zh-content">UV 是归一化坐标：左下 <span class="special">(0,0)</span>、右上 <span class="special">(1,1)</span>，和图片像素尺寸无关。一个平面四个角通常写成 <span class="special">(0,0) (1,0) (1,1) (0,1)</span>；同一份顶点坐标可以配不同 UV，用来做镜像、平铺或图集。</span>
+    <span class="en-content">UVs are normalised: <span class="special">(0,0)</span> bottom-left and <span class="special">(1,1)</span> top-right, independent of pixel size. A quad usually uses <span class="special">(0,0) (1,0) (1,1) (0,1)</span>; the same positions can carry different UVs for mirroring, tiling or atlases.</span>
+</p>
+<pre tag="javascript">
+// 位置和 UV 交错：x, y, z, u, v
+new Buffer(painter).use().write(new Float32Array([
+    -1, -1, 0, 0, 0,
+     1, -1, 0, 1, 0,
+     1,  1, 0, 1, 1,
+    -1, -1, 0, 0, 0,
+     1,  1, 0, 1, 1,
+    -1,  1, 0, 0, 1
+]))
+    .divide(positionLocation, 3, 5, 0)
+    .divide(uvLocation, 2, 5, 3);
+</pre>
+
+<h3>
+    <span class="zh-content">平铺、裁切和锯齿</span>
+    <span class="en-content">Tiling, clamping and aliasing</span>
+</h3>
+<ul>
+    <li>
+        <span class="zh-content"><span class="special">CLAMP_TO_EDGE</span>：UV 超出 0~1 时重复边缘像素，适合单张图；<span class="special">REPEAT</span> 才是平铺，但 WebGL 1 的 REPEAT 要求纹理宽高是 2 的幂。</span>
+        <span class="en-content"><span class="special">CLAMP_TO_EDGE</span> repeats edge pixels outside 0..1, good for a single image; <span class="special">REPEAT</span> tiles, but WebGL 1 requires power-of-two dimensions for REPEAT.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">NEAREST</span> 保留硬边，适合像素风和精确取色；<span class="special">LINEAR</span> 更平滑，但会混色。缩小很多时还需要 mipmap，否则会闪烁。</span>
+        <span class="en-content"><span class="special">NEAREST</span> keeps hard edges and is exact for colour lookup; <span class="special">LINEAR</span> is smoother but blends colours. Heavy minification also needs mipmaps to avoid shimmering.</span>
+    </li>
+    <li>
+        <span class="zh-content">图集不要把 UV 正好落在两张图的交界线上，留 1~2 像素的 inset，避免采样到隔壁。</span>
+        <span class="en-content">In an atlas, do not put UVs exactly on the boundary between two images; leave a 1–2 pixel inset to avoid bleeding.</span>
+    </li>
+    <li>
+        <span class="zh-content">透明 PNG 只上传 RGBA 还不够，绘制时还要开启混合：<span class="special">enable(BLEND)</span> 并设置 <span class="special">blendFunc(SRC_ALPHA, ONE_MINUS_SRC_ALPHA)</span>；不透明纹理则关掉混合，省一次读改写。</span>
+        <span class="en-content">Uploading RGBA is not enough for transparent PNGs: enable <span class="special">BLEND</span> with <span class="special">blendFunc(SRC_ALPHA, ONE_MINUS_SRC_ALPHA)</span>; for opaque textures, disable blending to avoid the extra read-modify-write.</span>
+    </li>
+</ul>
+
+<h3>
+    <span class="zh-content">纹理是“数据”，不只是“颜色”</span>
+    <span class="en-content">A texture is data, not just colour</span>
+</h3>
+<p>
+    <span class="zh-content">片元着色器拿到的不一定只是 RGB：法线、粗糙度、遮罩都可以塞进纹理通道。比如把法线存成 RGB，把粗糙度存进 A，就能用一张图控制光照。真正决定效果的是片元着色器怎么解释这些通道。</span>
+    <span class="en-content">The fragment shader does not have to read RGB only: normals, roughness and masks can live in texture channels. Store a normal in RGB and roughness in A, for example, to drive lighting from one image. The fragment shader decides what the channels mean.</span>
+</p>
+
+<h2>
+    <span class="zh-content">四、颜色不是“贴上去”就完了</span>
+    <span class="en-content">4. Colour is more than the texture</span>
+</h2>
+<p>
+    <span class="zh-content">纹理采样值和顶点颜色、光照、雾效是相乘/相加的关系。常见写法是 <span class="special">albedo * vertexColor * light</span>，最后再处理透明度。先确认每个因子都是 0~1，再调混合；顺序错了，画面会发灰或过曝。</span>
+    <span class="en-content">Texture samples combine with vertex colour, lighting and fog by multiplication/addition. A common order is <span class="special">albedo * vertexColor * light</span>, then alpha. Make sure each factor is in 0..1 before tuning blending; the wrong order looks washed out or overexposed.</span>
+</p>
+
+<h2>
+    <span class="zh-content">五、完整例子：一张带纹理的 3D 卡片</span>
+    <span class="en-content">5. Complete example: a textured 3D card</span>
+</h2>
+<p>
+    <span class="zh-content">下面的例子用一张程序生成的画布纹理，贴到一个绕 Y/X 轴轻微旋转的平面上。重点看三处：<span class="special">UNPACK_FLIP_Y_WEBGL</span>、交错存放的 UV、以及顶点着色器里的乘法顺序 <span class="special">u_projection * u_model * position</span>（先转模型，再做投影）。</span>
+    <span class="en-content">The example maps a generated canvas texture onto a plane rotated slightly around Y and X. Watch three things: <span class="special">UNPACK_FLIP_Y_WEBGL</span>, interleaved UVs, and the order <span class="special">u_projection * u_model * position</span> in the vertex shader (transform the model first, then project).</span>
+</p>
+<example tag="course/webgl-shader_1" height="380px"></example>
+<pre tag="javascript">
+// Matrix4 只负责模型变换
+var model = new Matrix4()
+    .rotate(0.42, 0, 1, 0)
+    .rotate(-0.18, 1, 0, 0)
+    .value();
+
+// 相机在 (0, 0, eyeZ)，朝 -Z 看；投影矩阵直接把这台相机算进去
+var eyeZ = 4;
+var f = 1 / Math.tan(Math.PI / 8);          // 45° 视场角
+var A = (100 + 0.1) / (0.1 - 100);
+var B = 2 * 100 * 0.1 / (0.1 - 100);
+
+// 列主序 4×4：z′ = A(z − eyeZ) + B，w′ = −(z − eyeZ)
+var projection = [
+    f, 0, 0, 0,
+    0, f, 0, 0,
+    0, 0, A, -1,
+    0, 0, B - A * eyeZ, eyeZ
+];
+
+painter.uniformMatrix4fv(projectionLocation, false, projection);
+painter.uniformMatrix4fv(modelLocation, false, model);
+</pre>
+
+<h2>
+    <span class="zh-content">六、排查清单</span>
+    <span class="en-content">6. Troubleshooting checklist</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">整张图是黑的：图片没加载完、纹理没绑定、<span class="special">uniform1i</span> 没设成正确的纹理单元，或 UV 全落在 0 附近。</span>
+        <span class="en-content">All black: image not ready, texture not bound, <span class="special">uniform1i</span> pointing at the wrong unit, or all UVs near zero.</span>
+    </li>
+    <li>
+        <span class="zh-content">上下颠倒：图片上传时翻了一次，UV 又翻了一次；只保留一种翻转。</span>
+        <span class="en-content">Upside down: the upload and the UVs both flip; keep only one.</span>
+    </li>
+    <li>
+        <span class="zh-content">纹理被拉伸或压扁：UV 和顶点比例不一致，或平面宽高比与图片不同。</span>
+        <span class="en-content">Stretched: UV proportions do not match the vertices, or the quad aspect ratio differs from the image.</span>
+    </li>
+    <li>
+        <span class="zh-content">边缘出现细线/花边：图集没有留 inset，或相邻图使用了 <span class="special">LINEAR</span> 且 UV 正好压在边界。</span>
+        <span class="en-content">Seams or fringes: no atlas inset, or <span class="special">LINEAR</span> sampling right on an atlas boundary.</span>
+    </li>
+    <li>
+        <span class="zh-content">纹理不显示但颜色正常：<span class="special">sampler2D</span> 默认是 0，若只传了颜色而没启用纹理单元，采样器可能读不到数据；显式设置 <span class="special">uniform1i(..., 0)</span> 更稳。</span>
+        <span class="en-content">Colour works but texture does not: <span class="special">sampler2D</span> defaults to unit 0, but if the texture unit is not active the sampler may read nothing; set <span class="special">uniform1i(..., 0)</span> explicitly.</span>
+    </li>
+</ul>

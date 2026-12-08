@@ -1,3 +1,13 @@
+/**
+ * 公共工具：极坐标刻度尺
+ * --------------------------------------------------------
+ * 适用画笔：Canvas。用来画圆形刻度、刻度值和文字。
+ * 只负责这一组刻度元素，不负责饼图 / 仪表盘本身。
+ *
+ * 用法见同目录的 drawPolarRuler.md。
+ */
+(function () {
+
 var initConfig = function (init, data) {
     for (var key in data)
         try {
@@ -112,3 +122,5 @@ window.drawPolarRuler = function (painter, rotate, config) {
 
     }
 };
+
+})();

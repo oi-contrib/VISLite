@@ -14,18 +14,35 @@ export default interface BufferType {
     /**
      * 向缓冲区写入数据
      * @param data 具体的数据内容，支持多种类型数组
+     * @param usage 缓冲区用途，可选，默认 STATIC_DRAW
      * @returns 返回当前实例，支持链式调用
      */
-    write(data: Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array): this
+    write(data: Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array, usage?: number): this
 
     /**
      * 分配缓冲区数据到着色器变量
      * @param location 着色器变量位置
      * @param size 每个顶点的数据分量数
-     * @param stride 每组数据的总字节数
-     * @param offset 数据偏移量（字节）
+     * @param stride 每组数据的元素个数（内部会乘以 BYTES_PER_ELEMENT）
+     * @param offset 数据偏移的元素个数（内部会乘以 BYTES_PER_ELEMENT）
+     * @param type 数据类型，可选，默认 FLOAT
+     * @param normalized 是否归一化，可选，默认 false
      * @returns 返回当前实例，支持链式调用
      */
-    divide(location: number, size: number, stride: number, offset?: number): this
+    divide(location: number, size: number, stride: number, offset?: number, type?: number, normalized?: boolean): this
+
+    /**
+     * 更新缓冲区部分数据
+     * @param data 具体的数据内容
+     * @param offset 字节偏移，可选，默认 0
+     * @returns 返回当前实例，支持链式调用
+     */
+    update(data: Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array, offset?: number): this
+
+    /**
+     * 释放缓冲区
+     * @returns 返回当前实例，支持链式调用
+     */
+    dispose(): this
 
 }

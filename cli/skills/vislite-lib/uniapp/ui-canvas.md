@@ -51,9 +51,7 @@ onLoad() {
             canvas.height = 150 * dpr;
             ctx.scale(dpr, dpr);
 
-            this.painter = new RawCanvas({
-                getContext() { return ctx; }
-            });
+            this.painter = new RawCanvas(canvas, null, {}, dpr);
         });
 }
 ```

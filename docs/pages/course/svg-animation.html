@@ -1,0 +1,72 @@
+<header>
+    <span class="zh-content">SVG 动画与更新</span>
+    <span class="en-content">SVG Animation and Updates</span>
+</header>
+<p>
+    <span class="zh-content">SVG 没有 <span class="special">clearRect</span>，所以 Canvas 那套「每帧清屏重画」在 SVG 上会变成「每帧删节点再建节点」。图元少时无所谓，图元一多就是灾难，动画策略要按图元数量分两种。</span>
+    <span class="en-content">SVG has no <span class="special">clearRect</span>, so Canvas's "clear and redraw every frame" becomes "remove and recreate every frame". Fine for a few marks, disastrous for many — choose the strategy by mark count.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、少量图元：整图重建</span>
+    <span class="en-content">1. Few marks: rebuild</span>
+</h2>
+<pre tag="javascript">
+import { SVG, animation } from "vislite";
+
+var stop = animation(function (deep) {
+
+    // 清空根 svg 的所有子节点
+    var root = document.getElementById("mysvg").querySelector("svg");
+    while (root.firstChild) root.removeChild(root.firstChild);
+
+    // 按 deep 重画
+    render(deep);
+
+}, 600);
+</pre>
+
+<h2>
+    <span class="zh-content">二、定量图元：留着节点改属性</span>
+    <span class="en-content">2. Fixed marks: mutate attributes</span>
+</h2>
+<p>
+    <span class="zh-content">折线、进度条这类「图元数量固定、只有形状变化」的场景，创建一次节点，之后每帧用 <span class="special">attr</span> 改 <span class="special">d</span>、<span class="special">x</span>、<span class="special">width</span> 等属性，就没有增删成本。</span>
+    <span class="en-content">For lines and progress bars, where the number of marks is fixed and only their geometry changes, create the nodes once and mutate <span class="special">d</span>, <span class="special">x</span>, <span class="special">width</span> each frame.</span>
+</p>
+<pre tag="javascript">
+// 只建一次路径节点
+var lineNode = painter.appendBoard("path").getEl();
+
+// 每帧只改 d
+animation(function (deep) {
+    var d = "M" + points.map(function (p, i) {
+        return (i ? "L" : "") + p[0] + " " + p[1] * deep;
+    }).join(" ");
+
+    painter.useEl(lineNode).attr({ d: d });
+}, 600);
+</pre>
+<p>
+    <span class="zh-content">最简单的版本：节点只建一次，动画里只改一个半径属性。</span>
+    <span class="en-content">The simplest version: create the node once, animate one radius attribute.</span>
+</p>
+<example tag="course/svg-animation_1" height="300px"></example>
+
+<h2>
+    <span class="zh-content">三、能交给 CSS 的就别逐帧算</span>
+    <span class="en-content">3. Let CSS handle it</span>
+</h2>
+<p>
+    <span class="zh-content">位移、缩放、透明度这类效果可以直接写在节点的 <span class="special">style</span> 上，加 <span class="special">transition</span> 由浏览器补间，不需要 <span class="special">animation</span> 逐帧调用。但 <span class="special">d</span>、<span class="special">r</span> 这类几何属性不在 CSS 过渡范围，只能自己算。</span>
+    <span class="en-content">Translation, scale and opacity can live in the node's <span class="special">style</span> with a CSS <span class="special">transition</span>, no per-frame callback needed. Geometry attributes such as <span class="special">d</span> and <span class="special">r</span> are not CSS-transitionable and must be computed.</span>
+</p>
+
+<h2>
+    <span class="zh-content">四、什么时候别用 SVG 做动画</span>
+    <span class="en-content">4. When not to animate SVG</span>
+</h2>
+<p>
+    <span class="zh-content">高频（60fps）且图元上百时，DOM 的属性写入和样式重算会拖垮帧率；这类场景换 Canvas 或 WebGL。SVG 的动画更适合「状态切换」——分类切换、展开收起、悬浮高亮，一秒钟内的少数几次过渡。</span>
+    <span class="en-content">At 60fps with hundreds of marks, DOM writes and style recalculation kill the frame rate; switch to Canvas or WebGL. SVG suits state transitions — category switches, expand/collapse, hover — a few transitions per second.</span>
+</p>

@@ -71,6 +71,39 @@ function initEnglishStatus() {
 // 需要无导航显示的模块
 var NoFixedViews = ['example'];
 
+// 渲染「用例」首页：隐藏文档目录树，展示示例库卡片墙
+function showExampleHome() {
+    var docEl = document.getElementById('content');
+    var menuEl = document.getElementById('menu');
+    var fixedEl = document.getElementById('fixed');
+
+    document.body.setAttribute('example-home', 'yes');
+    document.body.setAttribute('menu-status', 'hidden');
+    menuVisibility = 'hidden';
+
+    document.getElementById('menu-inner').innerHTML = '';
+    menuEl.setAttribute('fullview', 'no');
+
+    fixedEl.style.display = 'none';
+    fixedEl.innerHTML = '';
+
+    docEl.style.display = '';
+    docEl.scrollTop = 0;
+
+    window.location.href = '#/example';
+
+    fetchData('./pages/example/home.html').then(function (res) {
+        docEl.innerHTML = res;
+        if (typeof window.renderExampleGallery === 'function') {
+            window.renderExampleGallery(docEl);
+        }
+    }).catch(function (err) {
+        console.error('用例首页读取失败', err);
+        docEl.innerHTML = '<div style="padding:40px;color:#64748b;">用例首页加载失败，请刷新重试。</div>';
+    });
+}
+
+
 // 控制菜单显示隐藏
 var menuVisibility = "hidden";
 function toggleMenu() {
@@ -99,6 +132,9 @@ function changeNav(_navName, isInit) {
 
     clickHidden = false;
 
+    // 离开「用例首页」时恢复文档目录树布局
+    document.body.removeAttribute('example-home');
+
     if (isInit) {
         window.__router[0] = _navName;
     } else {
@@ -114,6 +150,12 @@ function changeNav(_navName, isInit) {
     document.getElementById('nav-' + navName).setAttribute('active', 'yes');
     var mobileEl = document.getElementById('mnav-' + navName);
     if (mobileEl) mobileEl.setAttribute('active', 'yes');
+
+    // 「用例」首页改成独立示例库；旧的 /example/<tag> 详情路由保持原样
+    if (_navName === 'example' && !window.__router[1]) {
+        showExampleHome();
+        return;
+    }
 
     fetchData("./pages/" + navName + "/index.html").then(function (res) {
         window.location.href = "#/" + _navName;
@@ -233,7 +275,12 @@ function changeNav(_navName, isInit) {
 
                                             exampleEls[index].replaceWith(exampleEl);
 
-                                            fetchData("./demo/" + examplePath + ".html").then(function (data) {
+                                            loadExampleSource(examplePath).then(function (source) {
+
+                                                // 运行用单文件：开发环境引用本地 lib，线上引用 CDN
+                                                // 复制用单文件：固定引用 CDN，脱离文档站也能独立运行
+                                                var runBundle = buildExampleBundle(source, window.needCache, false);
+                                                var copyBundle = buildExampleBundle(source, true, true);
 
                                                 // 运行区域
                                                 var exampleViewEl = document.createElement("iframe");
@@ -241,7 +288,7 @@ function changeNav(_navName, isInit) {
 
                                                 exampleViewEl.style.height = exampleRunHeight;
 
-                                                var exampleCodeEl, exampleCopyEl, exampleRunEl;
+                                                var exampleFilesEl, exampleCopyEl, exampleRunEl;
 
                                                 // 打开/关闭 按钮
                                                 var exampleToggleEl = document.createElement("div");
@@ -255,14 +302,14 @@ function changeNav(_navName, isInit) {
                                                     if (exampleIsOpen) {
                                                         exampleToggleEl.innerText = "查看源码";
 
-                                                        exampleCodeEl.style.display = 'none';
+                                                        exampleFilesEl.style.display = 'none';
                                                         exampleCopyEl.style.display = 'none';
                                                         exampleRunEl.style.display = 'none';
 
                                                     } else {
                                                         exampleToggleEl.innerText = "隐藏源码";
 
-                                                        exampleCodeEl.style.display = 'block';
+                                                        exampleFilesEl.style.display = 'flex';
                                                         exampleCopyEl.style.display = 'block';
                                                         exampleRunEl.style.display = 'block';
 
@@ -270,26 +317,145 @@ function changeNav(_navName, isInit) {
                                                     exampleIsOpen = !exampleIsOpen;
                                                 });
 
-                                                // 代码区域
-                                                exampleCodeEl = document.createElement("textarea");
-                                                exampleEl.appendChild(exampleCodeEl);
+                                                // 源码面板：左侧文件目录 + 右侧代码
+                                                exampleFilesEl = document.createElement("div");
+                                                exampleFilesEl.setAttribute("class", "example-files");
+                                                exampleEl.appendChild(exampleFilesEl);
 
-                                                exampleCodeEl.setAttribute("spellcheck", false);
-                                                exampleCodeEl.style.resize = "none";
-                                                exampleCodeEl.value = data;
+                                                var fileListEl = document.createElement("div");
+                                                fileListEl.setAttribute("class", "example-file-list");
+                                                exampleFilesEl.appendChild(fileListEl);
 
-                                                // 复制按钮
+                                                var codeWrapEl = document.createElement("div");
+                                                codeWrapEl.setAttribute("class", "example-code");
+                                                exampleFilesEl.appendChild(codeWrapEl);
+
+                                                var codeHeadEl = document.createElement("div");
+                                                codeHeadEl.setAttribute("class", "example-code-head");
+                                                codeWrapEl.appendChild(codeHeadEl);
+
+                                                var codeNameEl = document.createElement("span");
+                                                codeNameEl.setAttribute("class", "example-code-name");
+                                                codeHeadEl.appendChild(codeNameEl);
+
+                                                var codeHintEl = document.createElement("span");
+                                                codeHintEl.setAttribute("class", "example-code-hint");
+                                                codeHeadEl.appendChild(codeHintEl);
+
+                                                var codeScrollEl = document.createElement("div");
+                                                codeScrollEl.setAttribute("class", "example-code-scroll");
+                                                codeWrapEl.appendChild(codeScrollEl);
+
+                                                var gutterEl = document.createElement("div");
+                                                gutterEl.setAttribute("class", "example-code-gutter");
+                                                codeScrollEl.appendChild(gutterEl);
+
+                                                var codeBodyEl = document.createElement("div");
+                                                codeBodyEl.setAttribute("class", "example-code-holder");
+                                                codeScrollEl.appendChild(codeBodyEl);
+
+                                                var fileItemEls = [];
+
+                                                var langName = function (lang) {
+                                                    return { html: "HTML", css: "CSS" }[lang] || "JavaScript";
+                                                };
+
+                                                var showFile = function (fileIndex) {
+                                                    var file = source.files[fileIndex], i, numbers = [];
+
+                                                    for (i = 0; i < fileItemEls.length; i++) {
+                                                        fileItemEls[i].className = i === fileIndex ? "example-file-item active" : "example-file-item";
+                                                    }
+
+                                                    var lines = file.code.split("\n").length;
+
+                                                    codeNameEl.innerText = file.name;
+                                                    codeHintEl.innerText = langName(file.lang) + " · " + lines + " 行" +
+                                                        (file.role === "tool" ? " · 公共工具（" + file.dir + "）" : "");
+
+                                                    for (i = 1; i <= lines; i++) numbers.push(i);
+                                                    gutterEl.innerText = numbers.join("\n");
+
+                                                    // 用文档站已有的着色器上色
+                                                    codeBodyEl.innerHTML = "";
+
+                                                    var preEl = document.createElement("pre");
+                                                    preEl.setAttribute("tag", file.lang === "css" ? "css" : (file.lang === "html" ? "html" : "javascript"));
+                                                    preEl.textContent = file.code;
+                                                    codeBodyEl.appendChild(preEl);
+
+                                                    if (window.pageby && typeof pageby.shader === "function") {
+                                                        pageby.shader(codeBodyEl);
+                                                    }
+
+                                                    // 着色结果自带一个复制按钮，这里去掉（外层已有“复制”）
+                                                    var coloredEl = codeBodyEl.querySelector(".pageby-pre");
+                                                    if (coloredEl) {
+                                                        var shaderCopyEl = coloredEl.querySelector(".copy-icon");
+                                                        if (shaderCopyEl && shaderCopyEl.parentNode) {
+                                                            shaderCopyEl.parentNode.removeChild(shaderCopyEl);
+                                                        }
+
+                                                        coloredEl.style.padding = "12px 16px";
+                                                        coloredEl.style.fontSize = "12.5px";
+                                                        coloredEl.style.lineHeight = "20px";
+                                                        coloredEl.style.fontFamily = "var(--font-mono)";
+                                                        coloredEl.style.overflow = "visible";
+                                                        coloredEl.style.background = "transparent";
+                                                    }
+
+                                                    codeScrollEl.scrollTop = 0;
+                                                    codeScrollEl.scrollLeft = 0;
+                                                };
+
+                                                source.files.forEach(function (file, fileIndex) {
+                                                    var itemEl = document.createElement("div");
+                                                    itemEl.setAttribute("class", "example-file-item");
+
+                                                    var nameEl = document.createElement("span");
+                                                    nameEl.setAttribute("class", "example-file-name");
+                                                    nameEl.innerText = file.name;
+                                                    itemEl.appendChild(nameEl);
+
+                                                    var badgeEl = document.createElement("span");
+                                                    badgeEl.setAttribute("class", "example-file-badge");
+                                                    badgeEl.innerText = file.role === "tool" ? "公共" : langName(file.lang);
+                                                    itemEl.appendChild(badgeEl);
+
+                                                    itemEl.addEventListener("click", function () {
+                                                        showFile(fileIndex);
+                                                    });
+
+                                                    fileListEl.appendChild(itemEl);
+                                                    fileItemEls.push(itemEl);
+                                                });
+
+                                                // 只有一个文件时，左侧目录没有意义，隐藏它把宽度让给代码
+                                                if (source.files.length === 1) {
+                                                    exampleFilesEl.className = "example-files single";
+                                                    fileListEl.style.display = "none";
+                                                }
+
+                                                // 默认打开 index.js
+                                                var defaultIndex = 0;
+                                                for (var fi = 0; fi < source.files.length; fi++) {
+                                                    if (source.files[fi].name === "index.js") defaultIndex = fi;
+                                                }
+                                                showFile(defaultIndex);
+
+                                                // 复制按钮：整份示例复制为可独立运行的单文件 HTML
                                                 exampleCopyEl = document.createElement("button");
                                                 exampleEl.appendChild(exampleCopyEl);
 
                                                 exampleCopyEl.setAttribute('class', 'copy-btn');
                                                 exampleCopyEl.innerText = "复制";
+                                                exampleCopyEl.title = "复制整份示例：合成一个可直接打开的 HTML，vislite 走 CDN";
 
                                                 exampleCopyEl.style.top = exampleRunHeight;
 
                                                 exampleCopyEl.addEventListener("click", function () {
                                                     var textareaEl = document.createElement('textarea');
-                                                    textareaEl.innerHTML = exampleCodeEl.value;
+                                                    textareaEl.value = copyBundle;
 
                                                     document.body.appendChild(textareaEl);
                                                     textareaEl.select();
@@ -329,7 +495,7 @@ function changeNav(_navName, isInit) {
                                                 exampleRunEl.addEventListener("click", function () {
                                                     var iframeDocument = exampleViewEl.contentWindow.document;
                                                     iframeDocument.open();
-                                                    iframeDocument.write(compilerImport(exampleCodeEl.value, window.needCache));
+                                                    iframeDocument.write(runBundle);
                                                     iframeDocument.close();
                                                 });
 

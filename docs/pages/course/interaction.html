@@ -1,0 +1,175 @@
+<header>
+    <span class="zh-content">交互与区域</span>
+    <span class="en-content">Interaction &amp; Regions</span>
+</header>
+<div class="warn">
+    <span class="zh-content">适用范围：本篇以 Canvas 画笔为例（区域画布 + <span class="special">getRegion</span>）。SVG 用节点事件（<a href="#/course/svg-interaction">SVG 交互与节点</a>），WebGL 没有区域画布，用拾取（<a href="#/course/webgl-pick">WebGL 拾取与交互</a>）。</span>
+    <span class="en-content">Scope: this page uses the Canvas painter (region canvas + <span class="special">getRegion</span>). SVG uses node events (<a href="#/course/svg-interaction">SVG Interaction</a>); WebGL has no region canvas and uses picking (<a href="#/course/webgl-pick">WebGL Picking</a>).</span>
+</div>
+<p>
+    <span class="zh-content">Canvas 是一张位图，它不会记住「你画了一根柱子在哪里」。所有悬浮高亮、点击选中、图例显隐，都得自己建立「鼠标位置 → 图形」的对应关系。VISLite 提供两种做法：<span class="special">区域（region）</span>和<span class="special">坐标反算</span>。</span>
+    <span class="en-content">A canvas is a bitmap; it does not remember where a bar was. Hover highlight, click selection and legend toggles all need a "pointer → shape" mapping. VISLite offers two approaches: <span class="special">regions</span> and <span class="special">inverse math</span>.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、区域模型：给每块图形发一张身份证</span>
+    <span class="en-content">1. Regions: an ID for every shape</span>
+</h2>
+<p>
+    <span class="zh-content">画笔在背后多维护了一张「区域画布」。每次绘制时，如果你登记了名字，这个图形占据的像素就被写上名字；鼠标移过来时，读一个像素就能知道命中了谁。</span>
+    <span class="en-content">The painter keeps a second "region canvas". When you tag a shape with a name, the pixels it covers are stamped with that name; on pointer move, reading a single pixel tells you what was hit.</span>
+</p>
+<pre tag="javascript">
+// 登记区域：名字 + 绘制动作
+painter.setRegion("bar-2", function () {
+    painter.fillRect(x, y, w, h);
+});
+
+// 读取鼠标位置上的区域名（异步）
+painter.getRegion(event.offsetX, event.offsetY).then(function (name) {
+    console.log(name);  // "bar-2" 或者 null
+});
+</pre>
+<p>
+    <span class="zh-content">区域名不只是「编号」，它还可以<span class="special">承载数据</span>。比如堆叠图里把系列、分类都塞进名字：</span>
+    <span class="en-content">A region name is not just an ID; it can <span class="special">carry data</span>. In a stacked chart, encode series and category into it:</span>
+</p>
+<pre tag="javascript">
+painter.setRegion("seg-" + j + "-" + i, function () {
+    painter.fillRect(rect.x, top, rect.width, h);
+});
+
+// 命中后拆开
+var parts = name.split("-");
+var seriesIndex = Number(parts[1]);
+var categoryIndex = Number(parts[2]);
+</pre>
+<div class="warn">
+    <span class="zh-content">温馨提示：同一张画布上不同区域名的数量上限是 15625 个。按「系列 × 分类」命名通常在几百个量级，完全够用；但不要用「每次重绘都递增」的编号当名字，那样很快就会撞到上限。</span>
+    <span class="en-content">Note: a canvas supports up to 15625 distinct region names. Series × category naming stays in the hundreds; just never use a per-frame incrementing counter as the name.</span>
+</div>
+
+<h2>
+    <span class="zh-content">二、重绘与区域的配合</span>
+    <span class="en-content">2. Redraw and regions</span>
+</h2>
+<p>
+    <span class="zh-content"><span class="special">clearRect</span> 会同时清掉可视画布和区域画布上对应的像素。所以「先清屏、再重画」是安全顺序，动画的每一帧都要重新登记区域，不要指望上一帧的区域还在。</span>
+    <span class="en-content"><span class="special">clearRect</span> clears the matching pixels on both canvases, so "clear, then redraw" is the safe order. Every animation frame must re-register regions; do not rely on the previous frame's.</span>
+</p>
+<pre tag="javascript">
+function render() {
+    painter.clearRect(0, 0, width, height);   // 可视区 + 区域一起清
+
+    drawGrid();
+    drawBars();       // 内部用 setRegion 登记
+
+    requestAnimationFrame(render);
+}
+</pre>
+
+<h2>
+    <span class="zh-content">三、坐标反算：不建区域也能命中</span>
+    <span class="en-content">3. Inverse math: hit without regions</span>
+</h2>
+<p>
+    <span class="zh-content">对于「按 x 找最近的分类」这类需求，直接算比建区域更轻。十字准星就是典型：鼠标的 x 落在哪个格子，就把竖直虚线画在那个格子的中点。</span>
+    <span class="en-content">For "nearest category by x", math is lighter than regions. A crosshair is the classic case: the slot under the pointer decides where the vertical guide goes.</span>
+</p>
+<pre tag="javascript">
+var index = Math.round((event.offsetX - left) / width * (n - 1));
+if (index &lt; 0 || index &gt;= n) return;   // 落在绘图区外
+
+var x = left + index * (width / (n - 1));
+</pre>
+<p>
+    <span class="zh-content">两种做法各有取舍：区域适合「形状不规则、互相重叠」（饼图扇区、地图区块）；坐标反算适合「有明确几何规律」（折线、柱状、热力网格）。</span>
+    <span class="en-content">Trade-off: regions suit irregular, overlapping shapes (pie slices, map areas); inverse math suits regular geometry (lines, bars, heatmap grids).</span>
+</p>
+
+<h2>
+    <span class="zh-content">四、事件绑定与销毁</span>
+    <span class="en-content">4. Binding and cleanup</span>
+</h2>
+<pre tag="javascript">
+painter.bind("mousemove", function (event) {
+    painter.getRegion(event.offsetX, event.offsetY).then(function (name) {
+        if (name === hover) return;
+        hover = name;
+        render();
+    });
+});
+
+// 页面卸载、组件销毁时一定要解绑
+painter.off("mousemove");
+painter.destroy();
+</pre>
+<p>
+    <span class="zh-content">高频事件（mousemove、resize）建议套一层节流，VISLite 内置了 <span class="special">throttle(fn, wait)</span>：</span>
+    <span class="en-content">Throttle high-frequency events; VISLite ships <span class="special">throttle(fn, wait)</span>:</span>
+</p>
+<pre tag="javascript">
+import { throttle } from "vislite";
+
+window.addEventListener("resize", throttle(function () {
+    rebuild();
+}, 200));
+</pre>
+
+<h2>
+    <span class="zh-content">五、提示框的三个细节</span>
+    <span class="en-content">5. Three details of a tooltip</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">内容：用 HTML 而不是再画一层 Canvas，排版和换行都省事。</span>
+        <span class="en-content">Content: use HTML instead of another canvas layer; layout and wrapping come free.</span>
+    </li>
+    <li>
+        <span class="zh-content">位置：跟随鼠标要留偏移（12px 左右），否则会压住指针本身。</span>
+        <span class="en-content">Position: offset the tooltip (around 12px) or it covers the pointer.</span>
+    </li>
+    <li>
+        <span class="zh-content">翻转：靠近右边缘时改为向左展开，靠近下边缘时改为向上展开，否则会被裁掉。</span>
+        <span class="en-content">Flip: expand leftwards near the right edge and upwards near the bottom edge, otherwise it gets clipped.</span>
+    </li>
+</ul>
+<div class="warn">
+    <span class="zh-content">温馨提示：本文档示例里的提示框逻辑已抽成 <span class="special">docs/tools/common/tooltip.js</span>（纯 DOM，不挑画笔），图例命中测试在 <span class="special">docs/tools/canvas/legend.js</span>（依赖 Canvas 的 textWidth），查看源码时会自动内联，复制即可复用。</span>
+    <span class="en-content">Note: tooltip logic lives in <span class="special">docs/tools/common/tooltip.js</span> (pure DOM, painter-agnostic) and legend hit-testing in <span class="special">docs/tools/canvas/legend.js</span> (needs Canvas textWidth); both are inlined into copied source.</span>
+</div>
+
+<h2>
+    <span class="zh-content">六、两个完整示例</span>
+    <span class="en-content">6. Two full examples</span>
+</h2>
+<p>
+    <span class="zh-content">第一个是「区域 + 图例显隐」：每一段色块都有区域名，点击图例切换系列时用动画过渡高度。</span>
+    <span class="en-content">The first combines regions with legend toggling: every segment has a region name, and hiding a series animates its height away.</span>
+</p>
+<example tag="example/canvas/bar-stack" height="500px"></example>
+<p>
+    <span class="zh-content">第二个是「坐标反算 + 十字准星」：不建任何区域，靠鼠标 x 反推最近的分类，同时高亮两条线上的点。</span>
+    <span class="en-content">The second uses inverse math with a crosshair: no regions at all; the pointer's x picks the nearest category and highlights points on both lines.</span>
+</p>
+<example tag="example/canvas/line-crosshair" height="480px"></example>
+
+<h2>
+    <span class="zh-content">七、常见问题</span>
+    <span class="en-content">7. Common pitfalls</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">忘了 <span class="special">await</span> / <span class="special">.then</span>：<span class="special">getRegion</span> 返回 Promise，直接当字符串用永远是 undefined。</span>
+        <span class="en-content">Forgetting <span class="special">await</span>: <span class="special">getRegion</span> returns a Promise, so using it as a string yields undefined.</span>
+    </li>
+    <li>
+        <span class="zh-content">区域登记在 <span class="special">clip</span> 之外：裁剪只影响绘制，不影响区域登记，两者要写在同一个绘制流程里才会一致。</span>
+        <span class="en-content">Regions registered outside a clip: clipping affects drawing only, so keep both in the same drawing flow.</span>
+    </li>
+    <li>
+        <span class="zh-content">动画过程中频繁重建画笔：重建会丢失区域和事件，尽量复用同一个画笔，只重设几何。</span>
+        <span class="en-content">Recreating the painter mid-animation loses regions and listeners; reuse it and only recompute geometry.</span>
+    </li>
+</ul>
+

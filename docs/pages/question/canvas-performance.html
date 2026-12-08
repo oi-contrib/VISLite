@@ -1,0 +1,77 @@
+<header>
+    <span class="zh-content">图元一多就卡，动画掉帧</span>
+    <span class="en-content">Slow rendering with many marks</span>
+</header>
+<p>
+    <span class="zh-content">Canvas 的成本几乎全在「每帧重画」上：VISLite 不做离屏缓存，所以每帧画多少图元、多少文字、多少阴影，直接决定帧率。下面几项是按收益排序的排查顺序。</span>
+    <span class="en-content">Canvas cost is almost entirely per-frame redraw. VISLite keeps no offscreen cache, so the number of marks, texts and shadows per frame decides the frame rate. Check these in order of payoff.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、别在每帧里重建对象</span>
+    <span class="en-content">1. Do not rebuild objects per frame</span>
+</h2>
+<pre tag="javascript">
+// 差：每帧新建画笔和布局，区域、事件、缓存全部重来
+function render() {
+    var painter = new Canvas(el);
+    var bar = new BarLayout().setOption(box).use(data);
+    // ...
+}
+
+// 好：画笔与布局只建一次，每帧只重算几何
+var painter = new Canvas(el).config({ scale: 2 });
+function render() {
+    painter.clearRect(0, 0, width, height);
+    bar.use(data);        // 数据变了再调用
+    drawBars();
+}
+</pre>
+
+<h2>
+    <span class="zh-content">二、三个最贵的操作</span>
+    <span class="en-content">2. The three expensive operations</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content"><span class="special">shadowBlur</span>：每个带阴影的图元都要单独做一次模糊。悬浮高亮才加阴影，静止状态把 <span class="special">shadowBlur</span> 设回 0。</span>
+        <span class="en-content"><span class="special">shadowBlur</span>: every shadowed mark triggers a blur pass. Only enable it on hover and reset to 0 otherwise.</span>
+    </li>
+    <li>
+        <span class="zh-content">大量 <span class="special">fillText</span>：文字排版本身就慢，坐标轴标签、数据标签能合成就合成，不要每帧重复计算 <span class="special">textWidth</span>。</span>
+        <span class="en-content">Many <span class="special">fillText</span> calls: text layout is slow. Cache <span class="special">textWidth</span> results instead of measuring every frame.</span>
+    </li>
+    <li>
+        <span class="zh-content">区域画布：开启 <span class="special">region</span> 时每个图元要额外写一遍区域像素，并限制最多 15625 个区域名。不需要交互的静态图可以 <span class="special">new Canvas(el, { region: false })</span>。</span>
+        <span class="en-content">Region canvas: with <span class="special">region</span> enabled, every mark writes a second canvas and names are capped at 15625. Static charts can pass <span class="special">new Canvas(el, { region: false })</span>.</span>
+    </li>
+</ul>
+
+<h2>
+    <span class="zh-content">三、事件要节流</span>
+    <span class="en-content">3. Throttle events</span>
+</h2>
+<p>
+    <span class="zh-content"><span class="special">getRegion</span> 是异步的（内部要读像素），在 <span class="special">mousemove</span> 里无节制调用会堆积一串 Promise。用内置的 <span class="special">throttle</span> 包一层，并且用「命中结果没变就直接返回」提前退出。</span>
+    <span class="en-content"><span class="special">getRegion</span> is async (it reads pixels); unthrottled calls on <span class="special">mousemove</span> pile up promises. Wrap with <span class="special">throttle</span>, and return early when the hit result is unchanged.</span>
+</p>
+<pre tag="javascript">
+import { throttle } from "vislite";
+
+painter.bind("mousemove", throttle(function (event) {
+    painter.getRegion(event.offsetX, event.offsetY).then(function (name) {
+        if (name === hover) return;
+        hover = name;
+        render();
+    });
+}, 60));
+</pre>
+
+<h2>
+    <span class="zh-content">四、画布本身太大</span>
+    <span class="en-content">4. Canvas too large</span>
+</h2>
+<p>
+    <span class="zh-content"><span class="special">scale: 2</span> 意味着像素量是 CSS 尺寸的 4 倍。一个 1600×900 的容器已经是 3200×1800 的填充面积，再叠加全屏渐变就会明显变慢。全屏展示时可以按 1.5 或 1 倍渲染，用视觉损失换帧率。</span>
+    <span class="en-content"><span class="special">scale: 2</span> means four times the pixels of the CSS size. A 1600×900 container already fills 3200×1800; adding a full-size gradient gets slow. For full-screen charts, render at 1.5× or 1× to trade sharpness for frame rate.</span>
+</p>

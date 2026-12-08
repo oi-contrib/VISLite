@@ -1,0 +1,72 @@
+<header>
+    <span class="zh-content">通用Canvas画布</span>
+    <span class="en-content">RawCanvas</span>
+</header>
+<h2>
+    <span class="zh-content">引入</span>
+    <span class="en-content">Import</span>
+</h2>
+<pre tag="javascript">
+import { RawCanvas } from "vislite"
+</pre>
+<p>
+    <span class="zh-content">RawCanvas 用于包装一个已经存在的画布对象，不会创建 DOM、不会自动设置画布尺寸，也不管理画布的挂载与销毁。它适合小程序、uni-app 等已经通过选择器或组件拿到 canvas / 2D 上下文的场景。</span>
+    <span class="en-content">RawCanvas wraps an existing canvas object. It does not create DOM, resize the canvas, or manage mounting and destruction. It is intended for mini programs and uni-app, where the canvas or 2D context is already obtained through a selector or component.</span>
+</p>
+<h2>
+    <span class="zh-content">语法</span>
+    <span class="en-content">Syntax</span>
+</h2>
+<pre tag="javascript">
+let painter = new RawCanvas(canvas, regionCanvas, options, scaleSize)
+</pre>
+<ul>
+    <li>
+        <span class="zh-content">canvas：必填，实际画布对象，或一个提供 getContext 方法的对象；</span>
+        <span class="en-content">canvas: required, an actual canvas object or an object providing a getContext method;</span>
+    </li>
+    <li>
+        <span class="zh-content">regionCanvas：可选，用于区域命中的第二块画布。不传时 getRegion 的 Promise 始终解析为空字符串；</span>
+        <span class="en-content">regionCanvas: optional, the second canvas used for region hit testing. If omitted, the Promise from getRegion always resolves to an empty string;</span>
+    </li>
+    <li>
+        <span class="zh-content">options：可选，Canvas 2D 上下文选项，支持 willReadFrequently、alpha；</span>
+        <span class="en-content">options: optional Canvas 2D context options, supporting willReadFrequently and alpha;</span>
+    </li>
+    <li>
+        <span class="zh-content">scaleSize：可选，物理像素与逻辑坐标的换算倍率，默认 1。</span>
+        <span class="en-content">scaleSize: optional ratio between physical pixels and logical coordinates, default 1.</span>
+    </li>
+</ul>
+<h2>
+    <span class="zh-content">uni-app 示例</span>
+    <span class="en-content">uni-app Example</span>
+</h2>
+<pre tag="javascript">
+uni.createSelectorQuery()
+    .select('#canvas')
+    .node()
+    .exec((res) => {
+        const canvas = res[0].node
+        const ctx = canvas.getContext('2d')
+        const dpr = uni.getSystemInfoSync().pixelRatio
+
+        canvas.width = 300 * dpr
+        canvas.height = 150 * dpr
+        ctx.scale(dpr, dpr)
+
+        let painter = new RawCanvas(canvas, null, {}, dpr)
+    })
+</pre>
+<h2>
+    <span class="zh-content">能力范围</span>
+    <span class="en-content">Capabilities</span>
+</h2>
+<p>
+    <span class="zh-content">RawCanvas 和 Canvas 的类似，同样有绘制、配置、区域和扩展方法，包括 config、reset、setRegion、getRegion、clearRegion、draw、drawImage、install 等。</span>
+    <span class="en-content">RawCanvas is similar to Canvas, with drawing, configuration, area, and extension methods, including config, reset, setRegion, getRegion, clearRegion, draw, drawImage, install, and so on.</span>
+</p>
+<div class="warn">
+    <span class="zh-content">RawCanvas 没有 bind、off、destroy 和 toDataURL：事件绑定与图片导出需要由宿主环境自行处理。它的 draw 方法返回一个已完成的 Promise，仅用于兼容 uni-app 的刷新调用。</span>
+    <span class="en-content">RawCanvas has no bind, off, destroy or toDataURL: event binding and image export must be handled by the host environment. Its draw method returns an already resolved Promise, only for compatibility with uni-app refresh calls.</span>
+</div>

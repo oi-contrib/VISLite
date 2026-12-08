@@ -1,0 +1,72 @@
+<header>
+    <span class="zh-content">3D 图形比例被拉伸 / 变形</span>
+    <span class="en-content">3D shapes look stretched</span>
+</header>
+<p>
+    <span class="zh-content">WebGL 的可视范围是 -1 ~ 1 的正方形。容器不是正方形时，图形就会被横向或纵向拉长。VISLite 在 <span class="special">getWebGLContext</span> 里提供了 <span class="special">mode</span> 参数来处理这件事。</span>
+    <span class="en-content">The WebGL viewport is a square from -1 to 1. A non-square container stretches the picture. <span class="special">getWebGLContext</span> takes a <span class="special">mode</span> argument for this.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、三种适配模式</span>
+    <span class="en-content">1. Three fit modes</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content"><span class="special">scaleToFill</span>（默认）：铺满容器，比例会变。</span>
+        <span class="en-content"><span class="special">scaleToFill</span> (default): fills the container, ratio changes.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">aspectFit</span>：完整显示，留边。</span>
+        <span class="en-content"><span class="special">aspectFit</span>: shows everything, letterboxed.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">aspectFill</span>：铺满并裁掉溢出部分。</span>
+        <span class="en-content"><span class="special">aspectFill</span>: fills and crops overflow.</span>
+    </li>
+</ul>
+<pre tag="javascript">
+// 想要「圆一直是圆」，用 aspectFit
+var painter = getWebGLContext(el, 1, "aspectFit");
+</pre>
+
+<h2>
+    <span class="zh-content">二、相机矩阵自己算的时候</span>
+    <span class="en-content">2. When you build the camera matrix</span>
+</h2>
+<p>
+    <span class="zh-content">用 <span class="special">Matrix4</span> 拼透视矩阵时，宽高比要写成画布的实际宽高比，否则模型会被压扁。透视矩阵的宽高比项与视口模式是两件事：模式负责把 NDC 映射到容器，矩阵负责相机本身。</span>
+    <span class="en-content">When building a perspective matrix with <span class="special">Matrix4</span>, pass the canvas aspect ratio or the model gets squashed. The matrix and the viewport mode are independent: the mode maps NDC to the container, the matrix defines the camera.</span>
+</p>
+<pre tag="javascript">
+import { Matrix4 } from "vislite";
+
+var aspect = el.clientWidth / el.clientHeight;
+
+// 注意：fovy 是弧度，不是角度（45° 要写成 Math.PI / 4）
+var m = new Matrix4()
+    .perspective(Math.PI / 4, aspect, 0.1, 100)
+    .lookAt([0, 0, 3], [0, 0, 0], [0, 1, 0]);
+</pre>
+<p>
+    <span class="zh-content"><span class="special">lookAt</span> 的三个参数都是数组：相机位置、看向的点、上方向。<span class="special">rotate</span> 的角度同样是弧度。</span>
+    <span class="en-content">All three <span class="special">lookAt</span> arguments are arrays: eye, center, up. <span class="special">rotate</span> also takes radians.</span>
+</p>
+
+<h2>
+    <span class="zh-content">三、旋转方向看着别扭</span>
+    <span class="en-content">3. Rotation looks wrong</span>
+</h2>
+<p>
+    <span class="zh-content">WebGL 的 NDC 是右手系、Y 轴朝上，Canvas 的坐标是 Y 轴朝下。同一组角度在两者里旋转方向相反，需要给角度取负，或者把 <span class="special">lookAt</span> 的 up 向量换成 (0, -1, 0)。</span>
+    <span class="en-content">NDC is right-handed with +Y up, Canvas has +Y down. The same angles rotate in opposite directions; negate the angle or flip the up vector to (0, -1, 0).</span>
+</p>
+
+<h2>
+    <span class="zh-content">四、层次穿插错乱</span>
+    <span class="en-content">4. Wrong occlusions</span>
+</h2>
+<p>
+    <span class="zh-content">深度测试由 VISLite 自动开启（<span class="special">DEPTH_TEST</span> + <span class="special">depthFunc(LEQUAL)</span>），前提是每帧清了 <span class="special">DEPTH_BUFFER_BIT</span>。半透明物体不写深度，叠加顺序就成为决定因素，需要按从远到近的顺序绘制。</span>
+    <span class="en-content">VISLite enables depth testing (<span class="special">DEPTH_TEST</span> + <span class="special">depthFunc(LEQUAL)</span>), provided you clear <span class="special">DEPTH_BUFFER_BIT</span> each frame. Transparent objects do not write depth, so draw them back-to-front.</span>
+</p>

@@ -1,0 +1,34 @@
+<div id="mysvg" style="width:300px;height:200px;outline:1px solid #e6ebf5;"></div>
+<script type="module">
+    import { SVG } from 'vislite';
+
+    var painter = new SVG(document.getElementById('mysvg'));
+
+    var colors = ['#5470c6', '#91cc75', '#fac858'];
+    var nodes = [];
+
+    for (var i = 0; i < 3; i++) {
+
+        // 建节点、写数据、绑事件，要在同一轮里完成
+        var node = painter.config({ fillStyle: colors[i] })
+            .appendBoard('circle')
+            .fillCircle(80 + i * 70, 90, 24)
+            .getEl();
+
+        nodes.push(node);
+
+        painter.bind('click', function (event, target) {
+            var index = nodes.indexOf(target);
+
+            for (var j = 0; j < nodes.length; j++) {
+                painter.useEl(nodes[j]).attr({
+                    fill: j === index ? '#3357cf' : colors[j]
+                });
+            }
+        });
+    }
+
+    painter.config({ fillStyle: '#1f2d3d', fontSize: 12, textAlign: 'center' })
+        .appendBoard('text')
+        .fillText('点击任意圆点试试', 150, 170);
+</script>

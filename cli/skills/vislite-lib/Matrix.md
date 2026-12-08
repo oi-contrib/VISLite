@@ -2,6 +2,8 @@
 
 Matrix4 提供 4x4 矩阵变换能力，用于复杂的图形变换。
 
+> v2.0.0 新增 `perspective` 透视投影和 `lookAt` 视图矩阵，可以直接组合相机矩阵。
+
 ## 引入
 
 ```js
@@ -106,6 +108,52 @@ var values = matrix.value();
 
 ```js
 matrix.setValue([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+```
+
+## 相机矩阵（2.0.0 新增）
+
+`perspective` 和 `lookAt` 与 `move`、`rotate`、`scale` 一样，都是左乘到当前矩阵，并返回当前实例，支持链式调用。
+
+### perspective 透视投影
+
+```js
+matrix.perspective(fovy, aspect, near, far);
+```
+
+参数说明：
+- **fovy**: 垂直视场角，单位为**弧度**
+- **aspect**: 视口宽高比
+- **near**: 近裁剪面距离
+- **far**: 远裁剪面距离
+
+```js
+// 50 度视场角，4:3 视口
+matrix.perspective(50 * Math.PI / 180, 4 / 3, 0.1, 100);
+```
+
+### lookAt 视图矩阵
+
+```js
+matrix.lookAt(eye, center, up);
+```
+
+参数说明：
+- **eye**: 相机位置，例如 `[0, 0, 5]`
+- **center**: 观察目标，例如 `[0, 0, 0]`
+- **up**: 上方向向量，例如 `[0, 1, 0]`
+
+```js
+matrix.lookAt([0, 0, 5], [0, 0, 0], [0, 1, 0]);
+```
+
+### 组合 MVP 矩阵
+
+```js
+var mvp = new Matrix4()
+    .lookAt([0, 0, 5], [0, 0, 0], [0, 1, 0])
+    .perspective(50 * Math.PI / 180, 4 / 3, 0.1, 100);
+
+var [x, y, z, w] = mvp.use(1, 0, 0);
 ```
 
 ## 使用示例

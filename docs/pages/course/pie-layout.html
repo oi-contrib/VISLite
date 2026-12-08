@@ -1,0 +1,105 @@
+<header>
+    <span class="zh-content">饼图布局 PieLayout</span>
+    <span class="en-content">Pie Layout</span>
+</header>
+<p>
+    <span class="zh-content"><span class="special">PieLayout</span> 负责三件事：按数值切角度、给出内外半径（决定是饼图、环形还是玫瑰）、算好每块的标签引导线。它同样不画。</span>
+    <span class="en-content"><span class="special">PieLayout</span> splits angles by value, returns inner/outer radii (pie, doughnut or rose) and computes label leader lines. It does not draw either.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、数据与配置</span>
+    <span class="en-content">1. Data and options</span>
+</h2>
+<pre tag="javascript">
+import { PieLayout, Canvas } from "vislite";
+
+var pie = new PieLayout({
+    name: function (item) { return item.name; },
+    value: function (item) { return item.value; }
+}).setOption({
+    cx: 400, cy: 300,
+    radius: [60, 160],   // 内半径 > 0 就是环形
+    duration: 200
+});
+
+var result = pie.use([
+    { name: "搜索引擎", value: 1048 },
+    { name: "直接访问", value: 735 },
+    { name: "邮件营销", value: 580 }
+]);
+</pre>
+
+<h2>
+    <span class="zh-content">二、结果结构</span>
+    <span class="en-content">2. Result shape</span>
+</h2>
+<p>
+    <span class="zh-content">每个 <span class="special">node[i]</span> 给出 <span class="special">beginDeg、deg、radius、isHover</span> 和 <span class="special">label</span>；标签部分包含三段折线 <span class="special">line</span>、文字位置 <span class="special">position</span> 与对齐方式 <span class="special">align</span>，照着画就行。</span>
+    <span class="en-content">Every <span class="special">node[i]</span> carries <span class="special">beginDeg, deg, radius, isHover</span> and <span class="special">label</span>; the label holds the three-segment <span class="special">line</span>, text <span class="special">position</span> and <span class="special">align</span>.</span>
+</p>
+<pre tag="javascript">
+var painter = new Canvas(document.getElementById("content"));
+
+for (var i = 0; i &lt; result.node.length; i++) {
+    var node = result.node[i];
+
+    painter.config({ fillStyle: colors[i] })
+        .fillArc(result.cx, result.cy, node.radius[0], node.radius[1], node.beginDeg, node.deg);
+
+    // 引导线
+    painter.config({ strokeStyle: colors[i], lineWidth: 1 })
+        .beginPath()
+        .moveTo(node.label.line[0][0], node.label.line[0][1])
+        .lineTo(node.label.line[1][0], node.label.line[1][1])
+        .lineTo(node.label.line[2][0], node.label.line[2][1])
+        .stroke();
+
+    painter.config({
+        fillStyle: "#1f2d3d", textAlign: node.label.align
+    }).fillText(node.name, node.label.position[0], node.label.position[1]);
+}
+</pre>
+<p>
+    <span class="zh-content">去掉标签和交互，只画扇形就是一个最小可运行示例：</span>
+    <span class="en-content">Remove labels and interaction and you get a minimal runnable example:</span>
+</p>
+<example tag="course/pie-layout_1" height="340px"></example>
+
+<h2>
+    <span class="zh-content">三、悬浮：交给布局算</span>
+    <span class="en-content">3. Hover handled by the layout</span>
+</h2>
+<pre tag="javascript">
+pie.bind(data, function (result) {
+    render(result);            // 每次悬浮状态变化都会回调
+});
+
+// 鼠标命中后告诉布局，它会把当前块外扩、其它块略缩
+painter.getRegion(x, y).then(function (name) {
+    pie.setHover(name ? Number(name.replace("pie-", "")) : -1);
+});
+</pre>
+<p>
+    <span class="zh-content">外扩比例由布局内置（外半径约 1.05 倍、内半径略缩），所以悬浮时不需要自己再改 <span class="special">radius</span>；但区域登记仍是你自己的事。</span>
+    <span class="en-content">The layout applies its own hover scale (outer ≈1.05×, inner slightly reduced), so do not modify <span class="special">radius</span> yourself; regions are still your responsibility.</span>
+</p>
+
+<h2>
+    <span class="zh-content">四、饼图 / 环形 / 玫瑰</span>
+    <span class="en-content">4. Pie, doughnut, rose</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content"><span class="special">radius: [0, R]</span> → 饼图；<span class="special">[r, R]</span> → 环形，中心可以放总量。</span>
+        <span class="en-content"><span class="special">radius: [0, R]</span> → pie; <span class="special">[r, R]</span> → doughnut with room for a total.</span>
+    </li>
+    <li>
+        <span class="zh-content">玫瑰图不是改配置能做到的：它要求「角度相等、半径按值变化」，需要按 <span class="special">node[i].deg</span> 自己算半径，或用示例里的写法。</span>
+        <span class="en-content">Rose charts are not an option: they need equal angles with value-based radii, computed from <span class="special">node[i].deg</span> or following the example.</span>
+    </li>
+    <li>
+        <span class="zh-content">标签拥挤时只画引导线不画文字，把文字交给悬浮提示；或按 <span class="special">node.deg</span> 小于阈值时跳过。</span>
+        <span class="en-content">When labels crowd, draw only the leader lines and move text into the tooltip, or skip labels below an angle threshold.</span>
+    </li>
+</ul>

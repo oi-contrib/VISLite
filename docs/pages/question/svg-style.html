@@ -1,0 +1,66 @@
+<header>
+    <span class="zh-content">SVG 的颜色、圆角、文字不生效</span>
+    <span class="en-content">SVG styles not applied</span>
+</header>
+<p>
+    <span class="zh-content">SVG 画笔的配置项是 Canvas 那一套名字的子集，但最终会翻译成 SVG 属性。名字写对、时机写对，样式才会落在节点上。</span>
+    <span class="en-content">The SVG painter accepts a subset of the Canvas config names and translates them into SVG attributes. Both the name and the timing must be right.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、可用的配置项</span>
+    <span class="en-content">1. Supported keys</span>
+</h2>
+<p>
+    <span class="zh-content">常用的是 <span class="special">fillStyle / strokeStyle / lineWidth / lineDash / lineCap / lineJoin / textAlign / textBaseline / fontSize / fontFamily / rectRadius / arcStartCap / arcEndCap</span>。<span class="special">opacity</span>、<span class="special">shadowBlur</span> 这类只属于 Canvas 的项，SVG 画笔不支持，写了也不会生效。</span>
+    <span class="en-content">Common keys: <span class="special">fillStyle / strokeStyle / lineWidth / lineDash / lineCap / lineJoin / textAlign / textBaseline / fontSize / fontFamily / rectRadius / arcStartCap / arcEndCap</span>. Canvas-only keys such as <span class="special">opacity</span> and <span class="special">shadowBlur</span> are not supported.</span>
+</p>
+<pre tag="javascript">
+painter.config({
+    fillStyle: "#5470c6",
+    strokeStyle: "#3357cf",
+    lineWidth: 2,
+    lineDash: [6, 4],
+    rectRadius: [6],
+    fontSize: 14,
+    textAlign: "center"
+});
+</pre>
+
+<h2>
+    <span class="zh-content">二、配置只管「之后画的节点」</span>
+    <span class="en-content">2. Config affects later nodes only</span>
+</h2>
+<p>
+    <span class="zh-content">SVG 的属性在绘制时就写进节点了，之后再改 <span class="special">config</span> 不会回头修改已经画好的图形。想改旧图形，用 <span class="special">useEl(node)</span> 切过去再重画，或直接改节点属性。</span>
+    <span class="en-content">Attributes are written at draw time; later <span class="special">config</span> calls do not touch existing nodes. To restyle an old shape, switch with <span class="special">useEl(node)</span> and redraw, or mutate the node directly.</span>
+</p>
+
+<h2>
+    <span class="zh-content">三、圆角与负宽高</span>
+    <span class="en-content">3. Rounded corners and negative sizes</span>
+</h2>
+<p>
+    <span class="zh-content"><span class="special">rectRadius</span> 在 SVG 上同样生效（不足四位会循环补齐）。宽或高为负数时，SVG 内部会自动纠正，所以你不需要像 Canvas 那样先取反。</span>
+    <span class="en-content"><span class="special">rectRadius</span> works on SVG too (short arrays cycle). Negative width/height are corrected internally, so you do not need to flip signs as with Canvas.</span>
+</p>
+
+<h2>
+    <span class="zh-content">四、渐变与文字对齐</span>
+    <span class="en-content">4. Gradients and text alignment</span>
+</h2>
+<pre tag="javascript">
+// 渐变：生成后取 value()，再作为 fillStyle
+var gradient = painter.createLinearGradient(0, 0, 0, 100)
+    .setColor(0, "#a7c4ff")
+    .setColor(1, "#4a70d8")
+    .value();
+
+painter.config({ fillStyle: gradient, rectRadius: [4] })
+    .appendBoard("rect")
+    .fillRect(10, 10, 120, 100);
+</pre>
+<p>
+    <span class="zh-content">文字对齐靠 <span class="special">textAlign</span> 映射到 <span class="special">text-anchor</span>，垂直方向靠 <span class="special">textBaseline</span> 换算成 <span class="special">dy</span>。旋转用 <span class="special">fillText(text, x, y, deg)</span> 的第四个参数。</span>
+    <span class="en-content"><span class="special">textAlign</span> maps to <span class="special">text-anchor</span>, and <span class="special">textBaseline</span> becomes <span class="special">dy</span>. Rotate with the fourth argument of <span class="special">fillText(text, x, y, deg)</span>.</span>
+</p>

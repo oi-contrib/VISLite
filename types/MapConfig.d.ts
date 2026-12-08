@@ -21,7 +21,7 @@ export default interface MapConfigType {
     left?: number
 
     /**
-     * 地图左上角枞坐标
+     * 地图左上角纵坐标
      */
     top?: number
 

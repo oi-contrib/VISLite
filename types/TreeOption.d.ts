@@ -3,16 +3,19 @@ export type treeDirectionType = "LR" | "RL" | "TB" | "BT"
 
 export default interface TreeOptionType {
 
+    /** 闭合子树中隐藏结点的横向偏移，默认 0 */
     offsetX?: number
+
+    /** 闭合子树中隐藏结点的纵向偏移，默认 0 */
     offsetY?: number
 
     /**
-     * 树图类型
+     * 树图类型，默认 plain
      */
     type?: treeType
 
     /**
-     * 设置成矩形树图（rect）时有效，表示树图方向
+     * 设置成矩形树图（rect）时有效，表示树图方向，默认 LR
      */
     direction?: treeDirectionType
 
@@ -42,7 +45,7 @@ export default interface TreeOptionType {
     radius?: number
 
     /**
-     * 切换时长
+     * 切换时长，默认 500ms
      */
     duration?: number
 

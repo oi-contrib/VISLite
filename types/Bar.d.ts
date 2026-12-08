@@ -1,9 +1,9 @@
-interface categoryAxios {
+interface categoryAxis {
     type: "category"
     data: Array<string>
 }
 
-interface valueAxios {
+interface valueAxis {
     type: "value"
     data: Array<number>
 }
@@ -38,12 +38,12 @@ export interface BarResultType {
         /**
          * x坐标轴
          */
-        xAxis: categoryAxios | valueAxios
+        xAxis: categoryAxis | valueAxis
 
         /**
          * y坐标轴
          */
-        yAxis: categoryAxios | valueAxios
+        yAxis: categoryAxis | valueAxis
     }
 
     /**

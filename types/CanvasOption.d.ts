@@ -1,6 +1,9 @@
-import CanvasOptsType from "./CanvasOpts"
+export default interface CanvasOptionType {
 
-export default interface CanvasOptionType extends CanvasOptsType {
+    /**
+     * 是否减少读取画布数据的频率，默认false
+     */
+    willReadFrequently?: boolean
 
     /**
      * 缩放倍率，默认2

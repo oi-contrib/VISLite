@@ -1,0 +1,66 @@
+<div class="example-home">
+    <div class="ex-shell">
+        <div class="ex-layout">
+            <aside class="ex-side" id="ex-filters">
+                <div class="ex-side-title">
+                    <span class="zh-content">筛选</span>
+                    <span class="en-content">Filter</span>
+                </div>
+                <div class="ex-filter-group" id="ex-group-filters"></div>
+                <div class="ex-filter-group" id="ex-type-filters"></div>
+                <div class="ex-side-note">
+                    <span class="zh-content">筛选结果会记住，返回时自动恢复。</span>
+                    <span class="en-content">Your filter is remembered when you come back.</span>
+                </div>
+            </aside>
+
+            <section class="ex-main">
+                <div class="ex-list-head">
+                    <div>
+                        <h2 id="ex-result-title"></h2>
+                        <span class="ex-result-sub">
+                            <b id="ex-result-count">100</b>
+                            <span class="zh-content">个结果</span>
+                            <span class="en-content">results</span>
+                        </span>
+                    </div>
+                    <div class="ex-view-note">
+                        <span class="ex-live-dot"></span>
+                        <span class="zh-content">缩略图为真实渲染</span>
+                        <span class="en-content">Thumbnails are real renders</span>
+                    </div>
+                </div>
+
+                <div class="ex-grid" id="ex-grid">
+                    <div class="ex-skeleton"></div>
+                    <div class="ex-skeleton"></div>
+                    <div class="ex-skeleton"></div>
+                    <div class="ex-skeleton"></div>
+                    <div class="ex-skeleton"></div>
+                    <div class="ex-skeleton"></div>
+                </div>
+
+                <div class="ex-empty" id="ex-empty" hidden>
+                    <div class="ex-empty-icon">⌁</div>
+                    <h3>
+                        <span class="zh-content">没有匹配的示例</span>
+                        <span class="en-content">No examples found</span>
+                    </h3>
+                    <p>
+                        <span class="zh-content">换一个筛选条件，或者查看全部示例。</span>
+                        <span class="en-content">Try another filter, or view all examples.</span>
+                    </p>
+                    <button type="button" onclick="window.resetExampleFilter && window.resetExampleFilter()">
+                        <span class="zh-content">查看全部</span>
+                        <span class="en-content">View all</span>
+                    </button>
+                </div>
+
+                <div class="ex-foot">
+                    <span class="zh-content">每个示例都包含可直接运行的完整源码。示例持续补充中。</span>
+                    <span class="en-content">Every example ships with runnable source. More are on the way.</span>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>

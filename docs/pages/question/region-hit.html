@@ -1,0 +1,69 @@
+<header>
+    <span class="zh-content">区域命中不了？先看名字对不对</span>
+    <span class="en-content">Region not hit? Check the name first</span>
+</header>
+<p>
+    <span class="zh-content">区域（region）是 VISLite 做交互的核心：绘制时登记名字，鼠标移动时读回名字。<span class="special">getRegion</span> 拿不到预期结果，九成是下面几个原因。</span>
+    <span class="en-content">Regions power interaction in VISLite: tag a name while drawing, read it back on pointer move. When <span class="special">getRegion</span> returns the wrong thing, it is almost always one of these.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、返回值是 Promise，不是字符串</span>
+    <span class="en-content">1. It returns a Promise</span>
+</h2>
+<pre tag="javascript">
+// 错误：直接比较，永远 false
+if (painter.getRegion(x, y) === "bar-1") { /* ... */ }
+
+// 正确
+painter.getRegion(x, y).then(function (name) {
+    if (name === "bar-1") { /* ... */ }
+});
+</pre>
+
+<h2>
+    <span class="zh-content">二、区域名被覆盖或写错</span>
+    <span class="en-content">2. Names overwritten or mistyped</span>
+</h2>
+<p>
+    <span class="zh-content">同一张画布上，区域名是<span class="special">唯一</span>的。后画的区域会覆盖先画的同名区域；如果你在循环里忘了拼上索引，所有柱子都会叫同一个名字，读回来自然都是最后一根。</span>
+    <span class="en-content">Region names are <span class="special">unique</span> per canvas. Later draws overwrite earlier ones with the same name; forgetting the index in a loop makes every bar share a name, so you always get the last one.</span>
+</p>
+<pre tag="javascript">
+painter.setRegion("bar-" + i, function () {
+    painter.fillRect(x, y, w, h);
+});
+</pre>
+
+<h2>
+    <span class="zh-content">三、上限 15625 个名字</span>
+    <span class="en-content">3. The 15625-name ceiling</span>
+</h2>
+<p>
+    <span class="zh-content">一张画布最多支持 15625 个不同的区域名。正常的「系列 × 分类」组合远达不到这个量级，但两种写法会踩线：</span>
+    <span class="en-content">A canvas supports at most 15625 distinct region names. Normal series × category naming is far below that, but two patterns hit the ceiling:</span>
+</p>
+<ul>
+    <li>
+        <span class="zh-content">用自增计数器命名（<span class="special">"r-" + counter++</span>），动画跑几分钟就溢出。</span>
+        <span class="en-content">Auto-increment counters (<span class="special">"r-" + counter++</span>) overflow within minutes of animation.</span>
+    </li>
+    <li>
+        <span class="zh-content">把数值拼进名字（<span class="special">"v-" + value</span>），数值一变就是新名字，同样会溢出。</span>
+        <span class="en-content">Encoding values into names (<span class="special">"v-" + value</span>) creates a new name per change and overflows the same way.</span>
+    </li>
+</ul>
+<p>
+    <span class="zh-content">正确做法是只把<span class="special">稳定的维度</span>（系列索引、分类索引）放进名字，数值通过名字反查数据数组获得。</span>
+    <span class="en-content">Keep only <span class="special">stable dimensions</span> (series index, category index) in the name and look values up in the data array.</span>
+</p>
+
+<h2>
+    <span class="zh-content">四、区域没跟着重绘更新</span>
+    <span class="en-content">4. Regions not refreshed</span>
+</h2>
+<p>
+    <span class="zh-content"><span class="special">clearRect</span> 会同时清掉可视区和区域区。若你只清了可视区（比如用了原生 <span class="special">getContext</span> 直接清），区域画布还留着旧形状，鼠标就会命中「上一帧的位置」。</span>
+    <span class="en-content"><span class="special">clearRect</span> clears both canvases. If you clear only the visible one (e.g. via the raw <span class="special">getContext</span>), the region canvas keeps stale shapes and the pointer hits last frame's geometry.</span>
+</p>
+

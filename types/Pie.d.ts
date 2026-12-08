@@ -16,12 +16,12 @@ export interface PieResultItemType {
     beginDeg: number
 
     /**
-     * 结束弧度
+     * 跨越弧度
      */
     deg: number
 
     /**
-     * 半径
+     * 内外半径
      */
     radius: Array<number>
 
@@ -58,7 +58,7 @@ export interface PieResultType {
     cy: number
 
     /**
-     * 半径
+     * 内外半径
      */
     radius: Array<number>
 

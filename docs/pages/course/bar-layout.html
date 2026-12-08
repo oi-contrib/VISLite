@@ -1,0 +1,81 @@
+<header>
+    <span class="zh-content">柱状布局 BarLayout</span>
+    <span class="en-content">Bar Layout</span>
+</header>
+<p>
+    <span class="zh-content"><span class="special">BarLayout</span> 只做一件事：把「分类 + 数值」算成「刻度 + 每根柱子的矩形」。它不负责画，画什么颜色、要不要圆角、加不加阴影都由你决定，所以同一份布局结果可以交给 Canvas、SVG 或 WebGL。</span>
+    <span class="en-content"><span class="special">BarLayout</span> does one thing: turn categories and values into ticks plus one rectangle per bar. It does not draw, so the same result can feed Canvas, SVG or WebGL.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、单系列</span>
+    <span class="en-content">1. Single series</span>
+</h2>
+<pre tag="javascript">
+import { BarLayout } from "vislite";
+
+var bar = new BarLayout().setOption({
+    x: 64, y: 468, width: 700, height: 320
+}).use({
+    category: ["1月", "2月", "3月"],
+    data: [120, 200, 150]
+});
+
+// 刻度：直接喂给坐标轴工具
+bar.coordinate.xAxis;   // { type: "category", data: [...] }
+bar.coordinate.yAxis;   // { type: "value", data: [0, 50, ...] }
+
+// 柱子：bar.node[0].bar[i] = { value, x, y, width, height }
+</pre>
+
+<h2>
+    <span class="zh-content">二、堆叠：数据换一种形状</span>
+    <span class="en-content">2. Stacked: a different data shape</span>
+</h2>
+<pre tag="javascript">
+bar.use({
+    category: ["Q1", "Q2", "Q3", "Q4"],
+    value: [
+        { name: "手机", data: [620, 720, 780, 820] },
+        { name: "平板", data: [420, 620, 720, 780] }
+    ]
+});
+</pre>
+<p>
+    <span class="zh-content">堆叠时刻度必须按「每组合计」求解，而不是单个系列的最大值；否则最右边那根会冲出绘图区。若自己算刻度，先求和再 <span class="special">ruler</span>。</span>
+    <span class="en-content">Stacked ticks must come from per-category totals, not a single series' max, or the tallest bar overflows. Sum first, then call <span class="special">ruler</span>.</span>
+</p>
+
+<h2>
+    <span class="zh-content">三、负高度：先取反再画</span>
+    <span class="en-content">3. Negative height</span>
+</h2>
+<p>
+    <span class="zh-content">布局以左下角为原点、向上生长，所以返回的 <span class="special">height</span> 是负数。做圆角、渐变、堆叠偏移时都要先换算成「顶部 + 正高度」。</span>
+    <span class="en-content">The layout grows upward from the bottom-left corner, so <span class="special">height</span> is negative. Convert to "top + positive height" before rounding corners, gradients or stacking offsets.</span>
+</p>
+<pre tag="javascript">
+var rect = bar.node[0].bar[0];
+
+var top = rect.y + rect.height;
+var h = -rect.height;
+
+painter.config({ fillStyle: "#5470c6", rectRadius: [3, 3, 0, 0] })
+    .fillRect(rect.x, top, rect.width, h);
+</pre>
+
+<h2>
+    <span class="zh-content">四、横向排行与动画</span>
+    <span class="en-content">4. Horizontal bars and animation</span>
+</h2>
+<p>
+    <span class="zh-content"><span class="special">category: "yAxis"</span> 把分类放到纵轴，得到横向排行榜；<span class="special">bind(data, renderBack)</span> 会在数据或悬浮状态变化时回调，<span class="special">doUpdate()</span> 可以主动触发一次重算。悬浮高亮仍需自己登记区域。</span>
+    <span class="en-content"><span class="special">category: "yAxis"</span> puts categories on the vertical axis for ranking bars. <span class="special">bind(data, renderBack)</span> calls back when data or hover changes, and <span class="special">doUpdate()</span> forces a recompute. Hover highlight still needs your own regions.</span>
+</p>
+<pre tag="javascript">
+new BarLayout().setOption({
+    x: 60, y: 420, width: 640, height: 300, category: "yAxis"
+}).bind(data, function (bar) {
+    render(bar);              // bar.node[0].bar[i]
+});
+</pre>

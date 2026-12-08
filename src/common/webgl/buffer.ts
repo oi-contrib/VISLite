@@ -63,16 +63,32 @@ class BufferObject {
     }
 
     // 写入数据
-    write(data: Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array) {
-        writeBuffer(this.__painter, data, this.__isElement, this.__painter.STATIC_DRAW)
+    // usage默认STATIC_DRAW，动态数据可传DYNAMIC_DRAW
+    write(data: Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array, usage: number = this.__painter.STATIC_DRAW) {
+        writeBuffer(this.__painter, data, this.__isElement, usage)
         this.__fsize = data.BYTES_PER_ELEMENT
         return this
     }
 
     // 分配使用
     // 第2～4位参数分别表示：一个完整数据的长度、一组数据的长度、读取位置偏移
-    divide(location: number, size: number, stride: number, offset: number = 0) {
-        useBuffer(this.__painter, location, size, this.__painter.FLOAT, stride * this.__fsize, offset * this.__fsize, false)
+    // type默认FLOAT，normalized默认false
+    divide(location: number, size: number, stride: number, offset: number = 0, type: number = this.__painter.FLOAT, normalized: boolean = false) {
+        useBuffer(this.__painter, location, size, type, stride * this.__fsize, offset * this.__fsize, normalized)
+        return this
+    }
+
+    // 更新缓冲区部分数据
+    // offset为字节偏移
+    update(data: Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array, offset: number = 0) {
+        this.use()
+        this.__painter.bufferSubData(this.__type, offset, data)
+        return this
+    }
+
+    // 释放缓冲区
+    dispose() {
+        this.__painter.deleteBuffer(this.__buffer)
         return this
     }
 }

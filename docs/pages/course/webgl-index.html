@@ -7,8 +7,8 @@
     <span class="en-content">Non-indexed Writing</span>
 </h2>
 <p>
-    <span class="zh-content">比如我们现在想绘制两个三角形，怎么办？肯定是设置六个点，然后前三个点和后三个点分别连成一个三角形，就像这样：</span>
-    <span class="en-content">For example, if we want to draw two triangles, what should we do? We definitely set six points, then the first three points and the last three points form a triangle respectively, like this:</span>
+    <span class="zh-content">比如现在想绘制两个三角形，最直接的办法是写六个顶点：前三个组成第一个三角形，后三个组成第二个，就像这样：</span>
+    <span class="en-content">To draw two triangles, the simplest approach is to write six vertices: the first three form one triangle and the last three form the other.</span>
 </p>
 <example tag="course/webgl-index_1" height="340px"></example>
 <p>
@@ -16,8 +16,8 @@
     <span class="en-content">The specific code explanation is similar to the previous section, so we won't repeat it here.</span>
 </p>
 <p>
-    <span class="zh-content">聪明的你肯定可以发现，第二个点和第四个点一样，第三个点和第五个点一样，其实这里还好，只重复了两个点，如果使用三角形拼接立方体，其实立方体就八个点，如果按照上面的写法，就需要设置三十六个点，太浪费了，怎么办？</span>
-    <span class="en-content">Smart you must have noticed that the second point is the same as the fourth point, and the third point is the same as the fifth point. Actually it's okay here, only two points are repeated. If we use triangles to assemble a cube, the cube only has 8 points, but following the above method, we would need 36 points, which is too wasteful. What to do?</span>
+    <span class="zh-content">你可能已经发现，第二个三角形里有 2 个顶点和前面完全一样：如果拼一个立方体，只有 8 个角，却要写 36 个顶点，重复太多。索引缓冲区就是用来解决这个问题的。</span>
+    <span class="en-content">You may notice that two vertices of the second triangle are identical to earlier ones. A cube has only 8 corners but would need 36 vertices this way. Index buffers solve that waste.</span>
 </p>
 <h2>
     <span class="zh-content">使用索引</span>
@@ -40,8 +40,8 @@ var buffer = new Buffer(painter).use().write(new Float32Array([
 ]));
 </pre>
 <p>
-    <span class="zh-content">没有重复的点一共四个，第四和第五个点和前面的重复了，删除掉。</span>
-    <span class="en-content">There are four non-repeated points. The fourth and fifth points are duplicates of the previous ones, so we delete them.</span>
+    <span class="zh-content">去重以后只剩 4 个顶点：左下、右下、右上、左上。</span>
+    <span class="en-content">After deduplication there are only four vertices: bottom-left, bottom-right, top-right and top-left.</span>
 </p>
 <h3>
     <span class="zh-content">定义点</span>
@@ -59,8 +59,12 @@ new Buffer(painter, true).use()
     ]));
 </pre>
 <p>
-    <span class="zh-content">前面的三个数据表示一个点，这里不同，这里一个数据表示一个点，比如第一个点值是0，就表示前面设置的普通点中的第一个点作为这里的第一个点，以此类推。</span>
-    <span class="en-content">The previous three data represent one point, but here it's different. Here one data represents one point. For example, the first point value is 0, which means the first point of the previously set ordinary points is used as the first point here, and so on.</span>
+    <span class="zh-content">这里用 <span class="special">Uint8Array</span>，索引最大只能到 255；顶点超过 256 个时改用 <span class="special">Uint16Array</span>，并相应把 <span class="special">drawElements</span> 的类型换成 <span class="special">UNSIGNED_SHORT</span>。类型不匹配时画面会直接消失。</span>
+    <span class="en-content">With <span class="special">Uint8Array</span> indices max out at 255. Beyond 256 vertices use <span class="special">Uint16Array</span> and pass <span class="special">UNSIGNED_SHORT</span> to <span class="special">drawElements</span>. A mismatched type makes the geometry disappear.</span>
+</p>
+<p>
+    <span class="zh-content">顶点缓冲区里每 3 个数字表示一个顶点；索引缓冲区里每 1 个数字表示一个顶点编号。比如第一个索引是 0，表示取普通顶点里的第 1 个，后面的数字以此类推。</span>
+    <span class="en-content">In the vertex buffer every three numbers form a vertex; in the index buffer every single number is a vertex number. Index 0 means the first vertex, and so on.</span>
 </p>
 <h2>
     <span class="zh-content">绘制</span>

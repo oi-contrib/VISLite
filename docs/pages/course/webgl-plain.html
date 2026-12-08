@@ -34,8 +34,8 @@ var painter = getWebGLContext(document.getElementById('mywebgl'));
     <span class="en-content">.</span>
 </p>
 <div class="warn">
-    <span class="zh-content">简单的理解：着色器是一种独立在GPU中，仅将输入处理后再输出的程序，此处的着色器，其采用</span>
-    <span class="en-content">Simply put: A shader is a program that runs independently on the GPU and only processes inputs before outputting. This shader uses</span>
+    <span class="zh-content">简单的理解：着色器是运行在 GPU 上的程序，接收输入并产生输出。这里的着色器采用</span>
+    <span class="en-content">Simply put: a shader is a program that runs on the GPU, receives inputs and produces outputs. This shader uses</span>
     <span class="special">GLSL ES</span>
     <span class="zh-content">语言编写的，和C语言非常类似（如果你对此感兴趣，可以</span>
     <span class="en-content">language, which is very similar to C language (if you are interested, you can</span>
@@ -51,8 +51,8 @@ var painter = getWebGLContext(document.getElementById('mywebgl'));
     <span class="en-content">Define Shader Program</span>
 </h2>
 <p>
-    <span class="zh-content">描述点的位置（或大小）的称为顶点着色器，描述点的色彩的称为片段着色器。下面先来看看这里的具体代码：</span>
-    <span class="en-content">The shader that describes the position (or size) of points is called vertex shader, and the shader that describes the color of points is called fragment shader. Let's first look at the specific code here:</span>
+    <span class="zh-content">描述点的位置（或大小）的称为顶点着色器，描述每个片元最终颜色的称为片元着色器（fragment shader）。下面先来看看这里的具体代码：</span>
+    <span class="en-content">The shader that describes the position (or size) of vertices is the vertex shader; the one that computes the final colour of each fragment is the fragment shader. Let's look at the code:</span>
 </p>
 <h3>
     <span class="zh-content">顶点着色器</span>
@@ -216,12 +216,21 @@ buffer.divide(location, 3, 3, 0);
     <span class="en-content">First, the first parameter of divide method represents the location of the variable to be assigned, the second parameter represents the length of one variable. The point position is xyz, so it's 3 (considering homogeneous length it can also be 4, which is why the data type is vec4).</span>
 </p>
 <p>
-    <span class="zh-content">那第三个参数为什么也是3？在只给一个变量分配的时候，这个参数基本和第二个参数一致，而如果有多个变量就不一样了，你可以简单的理解这个表示所有变量长度和。</span>
-    <span class="en-content">Why is the third parameter also 3? When only one variable is assigned, this parameter is basically the same as the second parameter. If there are multiple variables, it's different. You can simply understand this as the sum of all variable lengths.</span>
+    <span class="zh-content">那第三个参数为什么也是 3？它是“步长”：从当前顶点的第一个数，到下一个顶点的第一个数，中间隔了几个 float。只给一个变量分配时通常等于第二个参数；如果有 position(3) + uv(2) 交错存放，步长就是 5。</span>
+    <span class="en-content">Why is the third parameter also 3? It is the stride: how many floats from the first value of one vertex to the first value of the next. With a single attribute it usually equals the second parameter; for interleaved position(3) + uv(2), the stride is 5.</span>
 </p>
 <p>
     <span class="zh-content">最后一个参数表示分配偏移，如果只有一个参数，基本就是0，而如果有多个，比如三个参数，长度分别是3、2、3，那么基本上给这三个变量分配的时候最后一个参数分别应该是0、3、5。</span>
-    <span class="en-content">The last parameter represents the allocation offset. If there is only one parameter, it's basically 0. If there are multiple, for example three parameters with lengths 3, 2, 3, then when assigning to these three variables, the last parameter should be 0, 3, 5 respectively.</span>
+    <span class="en-content">The last parameter is the byte offset. With one attribute it is usually 0. With several, for lengths 3, 2, 3, the offsets are 0, 3 and 5.</span>
+</p>
+<pre tag="javascript">
+// 位置(3) + UV(2) 交错：每个顶点 5 个 float
+buffer.divide(positionLocation, 3, 5, 0);
+buffer.divide(uvLocation, 2, 5, 3);
+</pre>
+<p>
+    <span class="zh-content">把 stride 和 offset 都按“float 个数”来理解，而不是字节数，是这套 API 和原生 <span class="special">vertexAttribPointer</span> 最容易混淆的地方。</span>
+    <span class="en-content">Think of stride and offset in floats, not bytes; this is the easiest place to confuse this API with raw <span class="special">vertexAttribPointer</span>.</span>
 </p>
 <h2>
     <span class="zh-content">绘制</span>

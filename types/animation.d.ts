@@ -14,7 +14,7 @@ interface animationType {
     /**
      * 执行动画
      * @param doback 动画执行函数，接收一个0-1之间的进度值
-     * @param duration 动画持续时间（毫秒），可选，默认为500ms
+     * @param duration 动画持续时间（毫秒），可选，默认为400ms
      * @param callback 动画完成后的回调函数，可选
      * @returns 返回一个函数，调用该函数可提前结束动画
      */

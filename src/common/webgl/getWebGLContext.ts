@@ -1,8 +1,7 @@
 import type { WebGLmodeType } from "../../../types/getWebGLContext"
 
-interface OptsType {
-    preserveDrawingBuffer?: boolean
-}
+type OptsType = WebGLContextAttributes
+
 export default function (canvas: HTMLCanvasElement, scale: number, opts: OptsType = {}, mode: WebGLmodeType = "scaleToFill") {
     const names = ["experimental-webgl", "webkit-3d", "moz-webgl"]
     let painter = canvas.getContext("webgl", opts) as WebGL2RenderingContext

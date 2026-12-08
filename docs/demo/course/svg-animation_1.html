@@ -1,0 +1,16 @@
+<div id="mysvg" style="width:300px;height:200px;outline:1px solid #e6ebf5;"></div>
+<script type="module">
+    import { SVG, animation } from 'vislite';
+
+    var painter = new SVG(document.getElementById('mysvg'));
+
+    // 只创建一次节点，之后每帧只改 r
+    var circle = painter.config({ fillStyle: '#5470c6' })
+        .appendBoard('circle')
+        .fillCircle(150, 100, 12)
+        .getEl();
+
+    animation(function (deep) {
+        painter.useEl(circle).attr({ r: 12 + 48 * deep });
+    }, 800);
+</script>

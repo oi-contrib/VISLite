@@ -1,0 +1,99 @@
+<header>
+    <span class="zh-content">动画与数据更新</span>
+    <span class="en-content">Animation and Data Updates</span>
+</header>
+<div class="warn">
+    <span class="zh-content">适用范围：本篇讲 Canvas 的重绘式动画。SVG 的动画是「改属性或增删节点」，WebGL 是「重写缓冲区 + 重设 uniform」，分别见 <a href="#/course/svg-animation">SVG 动画与更新</a>、<a href="#/course/webgl-animation">WebGL 动画与缓冲更新</a>。</span>
+    <span class="en-content">Scope: this page covers Canvas redraw-based animation. SVG animates by changing attributes or adding/removing nodes, while WebGL rewrites buffers and uniforms — see <a href="#/course/svg-animation">SVG Animation</a> and <a href="#/course/webgl-animation">WebGL Animation</a>.</span>
+</div>
+<p>
+    <span class="zh-content">VISLite 的 Canvas 画笔不保存场景：画布上只有像素，没有「第 3 根柱子」这样的对象。所以任何变化——入场、悬浮、切换数据——都只能走同一个流程：<span class="special">清屏 → 按最新状态重画一帧</span>。动画要做的，只是让「最新状态」在几十帧里连续变化。</span>
+    <span class="en-content">The Canvas painter keeps no scene graph: a canvas holds pixels, not "the third bar". Every change — entrance, hover, data switch — uses one loop: <span class="special">clear, then redraw one frame from the latest state</span>. Animation simply varies that latest state across many frames.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、animation：把 0 到 1 的进度交给你</span>
+    <span class="en-content">1. animation gives you a 0→1 progress</span>
+</h2>
+<pre tag="javascript">
+import { animation } from "vislite";
+
+// doback 会被连续调用，deep 从 0 增长到 1
+var stop = animation(function (deep) {
+    render(deep);
+}, 600);
+</pre>
+<p>
+    <span class="zh-content"><span class="special">animation</span> 返回一个 <span class="special">stop</span> 函数，调用它会立刻中断这次动画。第三个参数是结束回调，适合在动画结束后再显示提示框、放开交互。</span>
+    <span class="en-content"><span class="special">animation</span> returns a <span class="special">stop</span> function; call it to interrupt. The third argument is an end callback, handy for enabling tooltips or interaction afterwards.</span>
+</p>
+<p>
+    <span class="zh-content">进度值直接当系数用最省事：柱子的高度、饼图的半径、折线的高度都可以写成 <span class="special">target * deep</span>。想要先快后慢，就对 <span class="special">deep</span> 再做一次缓动，例如 <span class="special">1 - Math.pow(1 - deep, 3)</span>。</span>
+    <span class="en-content">Use the value as a multiplier: bar height, pie radius and line height can all be <span class="special">target * deep</span>. For ease-out, transform it again, e.g. <span class="special">1 - Math.pow(1 - deep, 3)</span>.</span>
+</p>
+<p>
+    <span class="zh-content">下面是一个可直接运行的最小示例：三根柱子随 <span class="special">deep</span> 一起长高。</span>
+    <span class="en-content">A minimal runnable example: three bars grow with <span class="special">deep</span>.</span>
+</p>
+<example tag="course/animation_1" height="320px"></example>
+
+<h2>
+    <span class="zh-content">二、数据更新：只换数据，不换画笔</span>
+    <span class="en-content">2. Swap data, keep the painter</span>
+</h2>
+<pre tag="javascript">
+var painter = new Canvas(content);
+var data = [120, 180, 90, 220];
+var stop = null;
+
+var render = function (deep) {
+    painter.clearRect(0, 0, width, height);
+
+    for (var i = 0; i &lt; data.length; i++) {
+        painter.config({ fillStyle: colors[i] })
+            .fillRect(x(i), base - data[i] * deep, barWidth, data[i] * deep);
+    }
+};
+
+// 页面加载：入场
+stop = animation(render, 600);
+
+// 换一批数据：先停掉旧动画，再从 0 重新长出来
+var update = function (next) {
+    if (stop) stop();
+    data = next;
+    stop = animation(render, 500);
+};
+</pre>
+<div class="warn">
+    <span class="zh-content">常见错误：每次更新都 <span class="special">new Canvas(content)</span>。这会在容器里叠出一张新画布，旧画布还在下面，区域记录也会重新初始化，悬浮、点击随之失灵。画笔只建一次，变化都交给 <span class="special">render</span>。</span>
+    <span class="en-content">Common mistake: calling <span class="special">new Canvas(content)</span> on every update. That stacks a new canvas over the old one, resets regions, and breaks hover/click. Create the painter once and let <span class="special">render</span> handle changes.</span>
+</div>
+
+<h2>
+    <span class="zh-content">三、动画期间别让交互抢戏</span>
+    <span class="en-content">3. Keep interaction out of the way</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">动画中图形位置一直在动，这时的 <span class="special">getRegion</span> 命中结果没有意义。用一个 <span class="special">isAnimating</span> 标记，动画期间直接忽略 <span class="special">mousemove</span>。</span>
+        <span class="en-content">Positions move during animation, so <span class="special">getRegion</span> hits are meaningless. Guard <span class="special">mousemove</span> with an <span class="special">isAnimating</span> flag.</span>
+    </li>
+    <li>
+        <span class="zh-content">同一条数据反复触发切换时，先 <span class="special">stop()</span> 再开新动画，否则多个动画会同时改 <span class="special">deep</span>，画面抖动。</span>
+        <span class="en-content">Repeated switches should <span class="special">stop()</span> the previous animation, or several animations fight over <span class="special">deep</span> and the chart jitters.</span>
+    </li>
+    <li>
+        <span class="zh-content">动画结束那一帧务必按 <span class="special">deep = 1</span> 再画一次，避免浮点误差让最后一个像素差一点。</span>
+        <span class="en-content">Redraw once with <span class="special">deep = 1</span> when the animation ends so rounding never leaves the last frame slightly off.</span>
+    </li>
+</ul>
+
+<h2>
+    <span class="zh-content">四、什么时候不该做动画</span>
+    <span class="en-content">4. When not to animate</span>
+</h2>
+<p>
+    <span class="zh-content">数据量大（几千个图元）、或者每帧都要画阴影和文字时，逐帧重画的成本很高。这类场景优先保证「切换即到位」，只对容器尺寸变化、悬浮高亮做短动画；实时数据流则用固定间隔重绘，不要每来一个点就起一个动画。</span>
+    <span class="en-content">With thousands of marks, or shadows and text every frame, per-frame redraw is expensive. Prefer instant switches, animate only resize and hover, and for streaming data redraw on a fixed interval instead of starting an animation per point.</span>
+</p>

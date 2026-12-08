@@ -2,6 +2,8 @@
 
 BarLayout 用于绘制柱状图/条形图。
 
+> v2.0.0 新增过渡插值和 `doUpdate` 动画更新，`unbind` 会停止进行中的过渡；同时修复全负数据极值归零、所有值相同时除零 NaN、过渡期间不刷新等问题。
+
 ## 引入
 
 ```js
@@ -23,7 +25,7 @@ barLayout.setOption({
     width: 400,         // 宽度
     height: 300,        // 高度
     category: 'xAxis',  // 分类轴：xAxis|yAxis
-    duration: 200       // 动画时长(ms)
+    duration: 200       // 动画时长(ms)，2.0.0 起用于 doUpdate 的过渡插值
 });
 ```
 
@@ -78,6 +80,22 @@ var bar = barLayout.use(data);
         }
     ]
 }
+```
+
+## bind 绑定渲染
+
+`bind` 会立即按当前数据计算一次并调用渲染回调，后续 `doUpdate` 会在此基础上做过渡更新。
+
+```js
+barLayout.bind(data, function(bar) {
+    // 在这里根据 bar 绘制柱状图
+});
+
+// 数据变化后，主动触发一次带过渡的更新
+barLayout.doUpdate();
+
+// 解绑：停止进行中的过渡动画并清空内部引用
+barLayout.unbind();
 ```
 
 ## 使用示例

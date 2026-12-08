@@ -1,0 +1,86 @@
+<header>
+    <span class="zh-content">SVG 坐标系与刻度</span>
+    <span class="en-content">SVG Coordinate System &amp; Scale</span>
+</header>
+<div class="warn">
+    <span class="zh-content">适用范围：SVG 画笔。它没有 <span class="special">textWidth</span> 和区域画布，但坐标映射的数学与 Canvas 完全一致，可以直接复用 <span class="special">ruler</span>。</span>
+    <span class="en-content">Scope: the SVG painter. It has no <span class="special">textWidth</span> and no region canvas, but the coordinate math matches Canvas, so <span class="special">ruler</span> works unchanged.</span>
+</div>
+
+<h2>
+    <span class="zh-content">一、刻度与映射</span>
+    <span class="en-content">1. Ticks and mapping</span>
+</h2>
+<pre tag="javascript">
+import { SVG, ruler } from "vislite";
+
+var painter = new SVG(document.getElementById("mysvg"));
+
+var ticks = ruler(312, 0, 5);   // [0, 50, ..., 350]
+
+var left = 60, right = 20, top = 40, bottom = 40;
+var width = el.clientWidth - left - right;
+var height = el.clientHeight - top - bottom;
+var bottomY = top + height;
+
+// 值 → 像素（SVG 的 y 轴同样向下，公式和 Canvas 一样）
+var y2px = function (value) {
+    return bottomY - (value - ticks[0]) / (ticks[ticks.length - 1] - ticks[0]) * height;
+};
+</pre>
+<p>
+    <span class="zh-content">用这套映射画三根柱子，就是最小示例：</span>
+    <span class="en-content">Three bars using this mapping make a minimal example:</span>
+</p>
+<example tag="course/svg-coordinate_1" height="320px"></example>
+
+<h2>
+    <span class="zh-content">二、一条线一个节点</span>
+    <span class="en-content">2. One node per line</span>
+</h2>
+<p>
+    <span class="zh-content">SVG 没有「一根笔画多条线」的路径复用直觉：每次 <span class="special">appendBoard("path")</span> 之后，后续 <span class="special">moveTo / lineTo</span> 都写进这一个节点，再画下一条要重新 append。</span>
+    <span class="en-content">SVG has no reusable stroke: each <span class="special">appendBoard("path")</span> owns the following <span class="special">moveTo / lineTo</span> calls, so start a new node for the next line.</span>
+</p>
+<pre tag="javascript">
+// 横向网格线
+for (var i = 0; i &lt; ticks.length; i++) {
+    painter.config({ strokeStyle: "#e8edf6", lineWidth: 1 })
+        .appendBoard("path")
+        .beginPath()
+        .moveTo(left, y2px(ticks[i]))
+        .lineTo(left + width, y2px(ticks[i]))
+        .stroke();
+}
+</pre>
+
+<h2>
+    <span class="zh-content">三、文字对齐与宽度</span>
+    <span class="en-content">3. Text alignment and width</span>
+</h2>
+<p>
+    <span class="zh-content">刻度文字用 <span class="special">textAlign</span>（映射到 <span class="special">text-anchor</span>）：Y 轴右对齐、X 轴居中。需要精确宽度时用原生 <span class="special">getBBox()</span>，它必须在节点已经插入并绘制之后调用。</span>
+    <span class="en-content">Use <span class="special">textAlign</span> (mapped to <span class="special">text-anchor</span>): right for Y labels, center for X labels. For exact width use native <span class="special">getBBox()</span> after the node is in the DOM.</span>
+</p>
+<pre tag="javascript">
+painter.config({ textAlign: "center", textBaseline: "middle", fontSize: 12 })
+    .appendBoard("text")
+    .fillText("1月", left + (i + 0.5) * width / n, bottomY + 18);
+
+var labelWidth = painter.getEl().getBBox().width;
+</pre>
+
+<h2>
+    <span class="zh-content">四、两个坑</span>
+    <span class="en-content">4. Two pitfalls</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content"><span class="special">viewBox</span> 在首次创建时就固定成容器尺寸，窗口变化后不会自动更新，需要重建画布。</span>
+        <span class="en-content"><span class="special">viewBox</span> is fixed at creation from the container size and does not follow resizes; rebuild the painter.</span>
+    </li>
+    <li>
+        <span class="zh-content">分类轴取每格中点 <span class="special">left + (i + 0.5) * width / n</span>，否则文字和柱子会错开半格。</span>
+        <span class="en-content">Category positions use the slot centre <span class="special">left + (i + 0.5) * width / n</span>, or labels drift half a slot.</span>
+    </li>
+</ul>

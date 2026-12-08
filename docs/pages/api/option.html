@@ -11,8 +11,8 @@
     <span class="en-content">Added in 1.2.0</span>
 </div>
 <p>
-    <span class="zh-content">初始化配置：</span>
-    <span class="en-content">Initialize options:</span>
+    <span class="zh-content">初始化配置：把用户配置浅合并到默认配置中，并返回默认配置对象（会修改传入的 defaultOption）：</span>
+    <span class="en-content">Initialize options: shallow-merge the user options into the default options and return the default object (defaultOption is modified):</span>
 </p>
 <pre tag="javascript">
 import { initOption } from "vislite"
@@ -28,13 +28,13 @@ let option = initOption(setOption, defaultOption)
     <span class="en-content">Added in 1.2.0</span>
 </div>
 <p>
-    <span class="zh-content">合并配置：</span>
-    <span class="en-content">Merge options:</span>
+    <span class="zh-content">合并配置：递归合并嵌套对象，并返回旧配置对象（会修改传入的 oldOption）：</span>
+    <span class="en-content">Merge options: recursively merge nested objects and return the old object (oldOption is modified):</span>
 </p>
 <pre tag="javascript">
 import { mergeOption } from "vislite"
 
 // 会把新配置合并到旧配置中（会修改旧配置）
-// v.12.0 新增返回option
+// 返回合并后的旧配置对象（v1.2.0 起明确作为返回值）
 let option = mergeOption(oldOption, newOption)
 </pre>

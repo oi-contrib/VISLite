@@ -1,0 +1,70 @@
+<header>
+    <span class="zh-content">SVG 交互与节点</span>
+    <span class="en-content">SVG Interaction and Nodes</span>
+</header>
+<p>
+    <span class="zh-content">SVG 的每个图形都是真实 DOM 节点，所以交互不需要「区域画布」：事件直接落在节点上，改样式也直接改节点。代价是没有 <span class="special">getRegion</span>，也没法像 Canvas 那样一次读一个像素判断命中。</span>
+    <span class="en-content">Every SVG shape is a real DOM node, so interaction needs no region canvas: events land on the node and styles are changed on the node. The trade-off is no <span class="special">getRegion</span> and no one-pixel hit test.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、把数据写在节点上</span>
+    <span class="en-content">1. Keep data on the node</span>
+</h2>
+<pre tag="javascript">
+for (var i = 0; i &lt; data.length; i++) {
+    painter.appendBoard("circle")
+        .attr({ "data-index": i, "data-name": data[i].name })
+        .fillCircle(cx, cy, r);
+
+    painter.bind("click", function (event, target) {
+        var index = Number(target.getAttribute("data-index"));
+        select(index);
+    });
+}
+</pre>
+<p>
+    <span class="zh-content"><span class="special">attr</span> 只写当前节点，<span class="special">bind</span> 也只绑当前节点，所以「建节点 → attr → bind」要在同一个循环里连着写。</span>
+    <span class="en-content"><span class="special">attr</span> and <span class="special">bind</span> act on the current node, so create → attr → bind must stay in the same iteration.</span>
+</p>
+<p>
+    <span class="zh-content">下面三个圆点，点击哪一个就把哪一个换成深色：</span>
+    <span class="en-content">Click any of the three dots and it turns dark:</span>
+</p>
+<example tag="course/svg-interaction_1" height="300px"></example>
+
+<h2>
+    <span class="zh-content">二、高亮：改节点，不是重画</span>
+    <span class="en-content">2. Highlight by restyling</span>
+</h2>
+<p>
+    <span class="zh-content">Canvas 的 <span class="special">config</span> 只影响之后绘制的图形，SVG 也一样；想改已经画好的节点，保存节点引用后用 <span class="special">attr</span> 改，或重新 <span class="special">useEl</span> 再画。</span>
+    <span class="en-content"><span class="special">config</span> affects later shapes only, same as Canvas. To restyle an existing node, keep a reference and use <span class="special">attr</span>, or switch with <span class="special">useEl</span> and redraw.</span>
+</p>
+<pre tag="javascript">
+var node = painter.getEl();
+
+// 悬浮时换填充色（直接写属性）
+painter.useEl(node).attr({ fill: "#3357cf" });
+
+// 取消悬浮
+painter.useEl(node).attr({ fill: "#5470c6" });
+</pre>
+
+<h2>
+    <span class="zh-content">三、删除与批量清理</span>
+    <span class="en-content">3. Removing nodes</span>
+</h2>
+<p>
+    <span class="zh-content"><span class="special">remove()</span> 删除当前节点，监听一并消失；整图刷新则拿到根 svg 清空子节点再重画。注意根节点清理后，画笔的「当前节点」也要重新 append 才有意义。</span>
+    <span class="en-content"><span class="special">remove()</span> deletes the current node and its listeners. For a full refresh, clear the root svg's children and redraw; after that the painter has no current node until you append again.</span>
+</p>
+
+<h2>
+    <span class="zh-content">四、图例命中</span>
+    <span class="en-content">4. Legend hit testing</span>
+</h2>
+<p>
+    <span class="zh-content">SVG 没有 <span class="special">textWidth</span>，图例不能直接复用 Canvas 的 <span class="special">drawLegend</span>。两种做法：把每个图例项做成独立节点并 <span class="special">bind</span>，或者自己记录文字矩形、在 <span class="special">mousemove</span> 里做矩形包含判断。</span>
+    <span class="en-content">Without <span class="special">textWidth</span>, Canvas's <span class="special">drawLegend</span> cannot be reused. Either make each legend item a node and <span class="special">bind</span> it, or record label rects and test containment on <span class="special">mousemove</span>.</span>
+</p>

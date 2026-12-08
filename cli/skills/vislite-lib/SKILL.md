@@ -30,14 +30,14 @@ npx @vislite/cli skills --copy ./skills
 ### 画笔 (Brushes)
 
 #### 跨平台 Canvas（H5 / 微信 / 支付宝 / uni-app）
-- [Canvas.md](Canvas.md) - 统一 API，初始化方式因平台而异
+- [Canvas.md](Canvas.md) - 统一 API，初始化方式因平台而异；包含 RawCanvas 底层画布
 - [minialipay/ui-canvas.md](minialipay/ui-canvas.md) - 支付宝小程序 Canvas 组件
 - [miniprogram/ui-canvas.md](miniprogram/ui-canvas.md) - 微信小程序 Canvas 组件
 - [uniapp/ui-canvas.md](uniapp/ui-canvas.md) - uni-app 跨平台使用指南
 
 #### H5 专用画笔
 - [SVG.md](SVG.md) - SVG 矢量图形绘制（仅 H5）
-- [WebGL.md](WebGL.md) - WebGL 3D 图形渲染（仅 H5）
+- [WebGL.md](WebGL.md) - WebGL 底层渲染能力（仅 H5）
 
 ### 布局算法 (Layouts)
 
@@ -182,7 +182,7 @@ import {
 
 - 创建跨平台图表（柱状图、饼图、树图）
 - 地图可视化（墨卡托/等角斜方位投影）
-- 画布/SVG/WebGL 图形绑制
+- 画布/SVG/WebGL 图形绘制
 - 数据可视化算法应用
 - 矩阵变换与插值计算
 - 小程序/uni-app 多端开发

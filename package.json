@@ -1,6 +1,6 @@
 {
   "name": "vislite",
-  "version": "2.0.0-next.2",
+  "version": "2.0.0",
   "description": "灵活、快速、简单的数据可视化交互式跨端前端库",
   "main": "./lib/index.umd.min.js",
   "module": "./lib/index.es.js",
@@ -30,7 +30,6 @@
     "install:miniprogram": "npm --prefix test/miniprogram install",
     "dev": "webpack serve --config ./build/webpack.config.js",
     "build": "npm run sync:version && oipage-cli disk -d ./lib && node ./build/pkg.js",
-    "test:ci": "karma start ./build/karma.config.js --single-run",
     "test:unit": "npm run test --workspace @vislite/unit-test",
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"src/**/*.ts\" \"package/**/*.ts\" --fix",

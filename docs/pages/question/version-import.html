@@ -1,0 +1,61 @@
+<header>
+    <span class="zh-content">引入方式与版本不一致</span>
+    <span class="en-content">Import paths and version mismatches</span>
+</header>
+<p>
+    <span class="zh-content">VISLite 有两种产物：按模块拆分的 ESM（<span class="special">lib/Canvas/index.es.js</span> 这样）和一份打包好的 UMD（<span class="special">lib/index.umd.js</span>）。它们对应两种引入方式，混用就会出现「本地好的、线上报错」。</span>
+    <span class="en-content">VISLite ships two builds: per-module ESM (<span class="special">lib/Canvas/index.es.js</span>) and a bundled UMD (<span class="special">lib/index.umd.js</span>). They map to two import styles; mixing them causes "works locally, fails online".</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、ESM 按需引入</span>
+    <span class="en-content">1. ESM, module by module</span>
+</h2>
+<pre tag="html">
+&lt;script type="module"&gt;
+    import { Canvas, animation } from "vislite";
+&lt;/script&gt;
+</pre>
+<p>
+    <span class="zh-content">打包器会把 <span class="special">vislite</span> 解析到 <span class="special">lib/&lt;模块&gt;/index.es.js</span>，按需加载。直接写相对路径时（比如离线环境），路径要写到模块目录，不能只写到 <span class="special">lib/</span>。</span>
+    <span class="en-content">Bundlers resolve <span class="special">vislite</span> to <span class="special">lib/&lt;module&gt;/index.es.js</span>. With relative paths (offline setups), point at the module directory, not just <span class="special">lib/</span>.</span>
+</p>
+
+<h2>
+    <span class="zh-content">二、UMD 全量引入</span>
+    <span class="en-content">2. UMD, everything at once</span>
+</h2>
+<pre tag="html">
+&lt;script src="../lib/index.umd.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+    var painter = new VISLite.Canvas(document.getElementById("content"));
+&lt;/script&gt;
+</pre>
+<p>
+    <span class="zh-content">UMD 会把所有能力挂到全局 <span class="special">VISLite</span> 上，适合没有构建流程的页面。它不能和 ESM 的 <span class="special">import</span> 混在同一个页面里，否则会出现两份实现、两套缓存键。</span>
+    <span class="en-content">UMD exposes everything on the global <span class="special">VISLite</span>, ideal for pages without a build step. Do not mix it with ESM <span class="special">import</span> on the same page: two implementations and two cache keys.</span>
+</p>
+
+<h2>
+    <span class="zh-content">三、CDN 版本要写死</span>
+    <span class="en-content">3. Pin the CDN version</span>
+</h2>
+<p>
+    <span class="zh-content">写成 <span class="special">vislite@latest</span> 时，今天能跑、下个版本可能因为重命名而报错。固定版本号（例如 <span class="special">vislite@2.0.0-next.3</span>），升级时再手动改。浏览器缓存也会留住旧版本，排查「改了代码没生效」时先强刷。</span>
+    <span class="en-content"><span class="special">vislite@latest</span> can break after a release renames something. Pin a version (e.g. <span class="special">vislite@2.0.0-next.3</span>) and bump it deliberately. Browser cache also keeps old builds, so hard-refresh when changes seem ignored.</span>
+</p>
+
+<h2>
+    <span class="zh-content">四、本地 lib 与 CDN 的差异</span>
+    <span class="en-content">4. Local lib vs CDN</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">本地 <span class="special">lib/</span> 是仓库当前代码构建的产物，可能比 npm 上的版本新（也可能是旧的），报错时先确认两边版本号一致。</span>
+        <span class="en-content">The local <span class="special">lib/</span> is built from the current checkout and may be newer or older than npm. Confirm both versions match before debugging.</span>
+    </li>
+    <li>
+        <span class="zh-content">文档站的示例面板为了「复制即可运行」，复制产物固定走 CDN；本地预览则走 <span class="special">../lib/</span>。所以「本地预览正常、复制出去空白」通常是 CDN 版本对不上，而不是代码问题。</span>
+        <span class="en-content">Doc examples use the CDN in the copied file and <span class="special">../lib/</span> in local preview. "Preview works, copy is blank" usually means the CDN version differs, not a code bug.</span>
+    </li>
+</ul>

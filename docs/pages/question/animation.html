@@ -1,0 +1,80 @@
+<header>
+    <span class="zh-content">数据变了，图表却不动 / 动一下就乱</span>
+    <span class="en-content">Data changed but the chart does not</span>
+</header>
+<p>
+    <span class="zh-content">画笔是「即时绘制」的：它不保存你画过什么。所以「更新数据」在 VISLite 里的含义永远是「重算几何 + 清屏 + 重新画一遍」。搞清楚这一点，绝大多数刷新问题都会消失。</span>
+    <span class="en-content">The painter draws immediately and remembers nothing. "Updating data" therefore always means "recompute geometry, clear, redraw". Once you internalise that, most refresh bugs disappear.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、改完数据要主动重绘</span>
+    <span class="en-content">1. Redraw yourself</span>
+</h2>
+<pre tag="javascript">
+var data = [120, 200, 150];
+
+function render() {
+    painter.clearRect(0, 0, width, height);
+
+    var bar = new BarLayout().setOption({
+        x: 64, y: 468, width: 700, height: 320
+    }).use({ category: ["1月", "2月", "3月"], data: data });
+
+    drawBars(bar);
+}
+
+// 数据变了，就再画一次
+data[1] = 260;
+render();
+</pre>
+<p>
+    <span class="zh-content">不要指望「改数组」会自动触发重绘，浏览器不知道你在改什么。</span>
+    <span class="en-content">Mutating the array does not trigger a redraw; the browser cannot know what changed.</span>
+</p>
+
+<h2>
+    <span class="zh-content">二、动画是自己维护的时间轴</span>
+    <span class="en-content">2. Animation is your own timeline</span>
+</h2>
+<p>
+    <span class="zh-content">VISLite 不做补间，图表动画通常是自己维护一个进度值，每帧用进度插值出中间几何再重绘。<span class="special">line-race</span> 示例就是这样：时间轴推进 → 截断数据 → 重画。</span>
+    <span class="en-content">VISLite does not tween for you. Chart animation usually means keeping a progress value, interpolating intermediate geometry each frame, and redrawing. The <span class="special">line-race</span> example works exactly like that.</span>
+</p>
+<pre tag="javascript">
+var startTime = null;
+
+function tick(now) {
+    if (startTime === null) startTime = now;
+
+    var t = Math.min((now - startTime) / 600, 1);   // 0 → 1
+    render(t);                                     // 用 t 插值
+
+    if (t &lt; 1) requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</pre>
+<div class="warn">
+    <span class="zh-content">温馨提示：动画每帧都要重新登记区域，否则会命中上一帧的旧形状；同时避免在每帧里 <span class="special">new Canvas</span>，重建会丢掉区域和事件监听。</span>
+    <span class="en-content">Note: re-register regions every frame, and never <span class="special">new Canvas</span> inside the loop, which drops regions and listeners.</span>
+</div>
+
+<h2>
+    <span class="zh-content">三、残留与闪烁</span>
+    <span class="en-content">3. Ghosts and flicker</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">旧图形残留：漏了 <span class="special">clearRect</span>，或者只清了部分区域。</span>
+        <span class="en-content">Ghosts: missing <span class="special">clearRect</span>, or clearing only part of the canvas.</span>
+    </li>
+    <li>
+        <span class="zh-content">闪烁：先清屏再一次性画完，不要「清一块、画一块」交替进行。</span>
+        <span class="en-content">Flicker: clear once, then draw everything, rather than alternating clear and draw.</span>
+    </li>
+    <li>
+        <span class="zh-content">尺寸变化后错位：重建画笔并重算所有几何，不要只改样式。</span>
+        <span class="en-content">Misalignment after resize: recreate the painter and recompute geometry.</span>
+    </li>
+</ul>
+

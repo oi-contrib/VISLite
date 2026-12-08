@@ -1,0 +1,20 @@
+body {
+        margin: 0;
+    }
+
+    .content {
+        width: 100vw;
+        height: 100vh;
+    }
+
+    .tips {
+        position: fixed;
+        width: 400px;
+        line-height: 30px;
+        background-color: rgb(0, 0, 0);
+        color: white;
+        text-align: center;
+        font-size: 12px;
+        left: 0;
+        top: 0;
+    }

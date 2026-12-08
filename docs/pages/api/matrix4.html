@@ -102,8 +102,8 @@ let matrix4 = new Matrix4(initMatrix4)
 </pre>
 <h4>rotate</h4>
 <p>
-    <span class="zh-content">围绕射线(a1, b1, c1) -> (a2, b2, c2)旋转deg度（方向由右手法则确定）：</span>
-    <span class="en-content">Rotate deg degrees around the ray from (a1, b1, c1) to (a2, b2, c2) (direction determined by the right-hand rule):</span>
+    <span class="zh-content">围绕射线(a1, b1, c1) -> (a2, b2, c2)旋转 deg 弧度（方向由右手法则确定）：</span>
+    <span class="en-content">Rotate deg radians around the ray from (a1, b1, c1) to (a2, b2, c2) (direction determined by the right-hand rule):</span>
 </p>
 <pre tag="javascript">
     matrix4.rotate(deg, a1, b1, c1, a2, b2, c2)
@@ -122,3 +122,42 @@ let matrix4 = new Matrix4(initMatrix4)
         <span class="en-content">Three values are set (fewer than six are considered three values), meaning rotation around a ray starting from the origin.</span>
     </li>
 </ol>
+<h3>
+    <span class="zh-content">相机矩阵</span>
+    <span class="en-content">Camera Matrices</span>
+</h3>
+<div class="version">
+    <span class="zh-content">2.0.0 新增</span>
+    <span class="en-content">Added in 2.0.0</span>
+</div>
+<p>
+    <span class="zh-content">perspective 和 lookAt 和 move、rotate、scale 一样，都是左乘到当前矩阵，并返回当前实例，支持链式调用。</span>
+    <span class="en-content">Like move, rotate and scale, perspective and lookAt left-multiply the current matrix and return the current instance for chaining.</span>
+</p>
+<h4>perspective</h4>
+<p>
+    <span class="zh-content">生成透视投影矩阵。fovy 是垂直视场角，单位为弧度；aspect 是视口宽高比；near 和 far 分别是近裁剪面和远裁剪面距离：</span>
+    <span class="en-content">Build a perspective projection matrix. fovy is the vertical field of view in radians; aspect is the viewport aspect ratio; near and far are the near and far clipping distances:</span>
+</p>
+<pre tag="javascript">
+    matrix4.perspective(fovy, aspect, near, far)
+</pre>
+<h4>lookAt</h4>
+<p>
+    <span class="zh-content">生成视图矩阵。eye 是相机位置，center 是观察目标，up 是上方向向量：</span>
+    <span class="en-content">Build a view matrix. eye is the camera position, center is the look-at target, and up is the up vector:</span>
+</p>
+<pre tag="javascript">
+    matrix4.lookAt(eye, center, up)
+</pre>
+<p>
+    <span class="zh-content">例如组合成 MVP 矩阵时，可以先 lookAt 再 perspective：</span>
+    <span class="en-content">For example, to build an MVP matrix, call lookAt before perspective:</span>
+</p>
+<pre tag="javascript">
+    const mvp = new Matrix4()
+        .setValue()
+        .lookAt([0, 0, 5], [0, 0, 0], [0, 1, 0])
+        .perspective(50 * Math.PI / 180, 4 / 3, 0.1, 100)
+        .value()
+</pre>

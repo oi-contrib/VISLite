@@ -50,6 +50,6 @@ export default interface SVGConfigType {
     /** 圆弧结束端闭合方式，默认"butt"直线闭合（还有"round"圆帽闭合,"-round"反圆帽闭合） */
     arcEndCap?: arcCapType
 
-    /** 矩形圆角半径 */
+    /** 矩形圆角半径，按[左上, 右上, 右下, 左下]排列；不足四个时循环取值 */
     rectRadius?: Array<number>
 }

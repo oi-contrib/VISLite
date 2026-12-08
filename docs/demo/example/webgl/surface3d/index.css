@@ -1,0 +1,29 @@
+body {
+    margin: 0;
+}
+
+.content {
+    width: 100vw;
+    height: 100vh;
+    background: #fff;
+}
+
+.head {
+    position: absolute;
+    left: 36px;
+    top: 24px;
+    pointer-events: none;
+}
+
+.head h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2d3d;
+}
+
+.head p {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: #8c98a8;
+}

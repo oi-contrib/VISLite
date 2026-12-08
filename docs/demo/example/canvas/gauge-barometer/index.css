@@ -1,0 +1,9 @@
+body {
+        margin: 0;
+    }
+
+    .content {
+        width: 500px;
+        height: 500px;
+        margin: calc(50vh - 250px) auto;
+    }

@@ -1,0 +1,60 @@
+body {
+        margin: 0;
+    }
+
+    .content {
+        width: 100vw;
+        height: 100vh;
+    }
+
+    .view {
+        position: relative;
+    }
+
+    .tooltip {
+        position: absolute;
+        transition-duration: 300ms;
+        transition-timing-function: linear;
+        transition-property: left top;
+        pointer-events: none;
+    }
+
+    .tooltip>div {
+        box-shadow: rgb(0 0 0 / 20%) 1px 2px 10px;
+        border-style: solid;
+        background-color: rgb(255, 255, 255);
+        border-width: 1px;
+        border-radius: 4px;
+        color: rgb(102, 102, 102);
+        font: 14px / 21px sans-serif;
+        padding: 10px;
+        text-align: left;
+    }
+
+    .tooltip>div>label {
+        font-size: 14px;
+        color: #666;
+        font-weight: 400;
+        line-height: 1;
+        display: block;
+    }
+
+    .tooltip>div>i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        vertical-align: middle;
+        margin: 0 5px;
+    }
+
+    .tooltip>div>span {
+        font-size: 14px;
+        color: #666;
+        font-weight: 400;
+    }
+
+    .tooltip>div>span:last-child {
+        padding-left: 30px;
+        font-weight: 900;
+    }

@@ -121,8 +121,8 @@ treeLayout.bind(data, function (tree) {
     <span class="en-content">So when drawing, you just need to add these checks. Everything else remains the same.</span>
 </p>
 <p>
-    <span class="zh-content">聪明的你肯定可以猜到，默认这两个属性一定都是true，那如果我们可以动态修改它们的值，然后布局重新绘制，不就实现了交互了吗，是的，我们也是这样想的，因此提供了一个结点的孩子显示隐藏的方法：</span>
-    <span class="en-content">Smart you must have guessed that both properties default to true. If we can dynamically modify their values and redraw the layout, we can achieve interaction. Yes, that's exactly what we thought. Therefore, we provide a method to toggle the visibility of a node's children:</span>
+    <span class="zh-content">这两个属性默认都是 <span class="special">true</span>。绘制时动态修改它们并重新布局，就能实现展开/收起交互。为此提供了切换某个结点孩子显示状态的方法：</span>
+    <span class="en-content">Both properties default to <span class="special">true</span>. Changing them and redrawing the layout gives expand/collapse interaction. A method is provided to toggle a node's children:</span>
 </p>
 <pre tag="javascript">
     treeLayout.toggleNode(id);
@@ -136,8 +136,8 @@ treeLayout.bind(data, function (tree) {
     <span class="en-content">Since we're using Canvas for drawing, the final control code should be as follows:</span>
 </p>
 <div class="warn">
-    <span class="zh-content">温馨提示：绘制的时候，别忘了记录区域哦~</span>
-    <span class="en-content">Note: When drawing, don't forget to record regions~</span>
+    <span class="zh-content">温馨提示：重绘时记得同步登记区域，否则点击命中会落到旧布局上。</span>
+    <span class="en-content">Note: register regions during the redraw; otherwise clicks still hit the old layout.</span>
 </div>
 <pre tag="javascript">
 el.addEventListener('click', function (event) {

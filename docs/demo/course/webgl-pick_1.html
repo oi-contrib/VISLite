@@ -1,0 +1,214 @@
+<div id="pick-stage" style="position:relative;width:420px;max-width:100%;height:330px;margin:0 auto;border:1px solid #e6ebf5;border-radius:10px;overflow:hidden;background:#f7f9fd;">
+    <div id="pick-canvas" style="width:100%;height:100%;"></div>
+    <div id="pick-status" style="position:absolute;left:12px;bottom:10px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:0 2px 10px rgba(31,59,115,.10);color:#44546f;font:12px/1.4 sans-serif;pointer-events:none;">点击卡片试试，重叠处会选中更靠前的卡片</div>
+</div>
+<script type="module">
+    import { getWebGLContext, Shader, Buffer } from 'vislite';
+
+    var stage = document.getElementById('pick-stage');
+    var el = document.getElementById('pick-canvas');
+    var status = document.getElementById('pick-status');
+
+    var W = el.clientWidth;
+    var H = el.clientHeight;
+    var painter = getWebGLContext(el, 1, 'aspectFit');
+
+    // 三张平行于屏幕的卡片，z 越大越靠近相机；中心区域故意重叠
+    var cards = [
+        { id: 1, name: 'A · 左后', x: -0.62, y: 0, z: -0.45, w: 1.9, h: 1.8, color: [0.36, 0.55, 0.94] },
+        { id: 2, name: 'B · 右后', x: 0.60, y: 0, z: -0.20, w: 1.9, h: 1.8, color: [0.30, 0.78, 0.60] },
+        { id: 3, name: 'C · 前景', x: 0, y: -0.03, z: 0.28, w: 1.3, h: 1.35, color: [0.97, 0.72, 0.24] }
+    ];
+
+    var vs = "attribute vec3 a_position;\n" +
+        "attribute vec2 a_local;\n" +
+        "uniform mat4 u_matrix;\n" +
+        "varying vec2 v_local;\n" +
+        "void main(){\n" +
+        "  gl_Position = u_matrix * vec4(a_position, 1.0);\n" +
+        "  v_local = a_local;\n" +
+        "}";
+
+    var fs = "precision mediump float;\n" +
+        "uniform vec3 u_color;\n" +
+        "uniform float u_highlight;\n" +
+        "varying vec2 v_local;\n" +
+        "void main(){\n" +
+        "  float edge = min(min(v_local.x, 1.0 - v_local.x), min(v_local.y, 1.0 - v_local.y));\n" +
+        "  float border = 1.0 - smoothstep(0.0, 0.025, edge);\n" +
+        "  vec3 color = mix(u_color, vec3(1.0), border * u_highlight * 0.9);\n" +
+        "  gl_FragColor = vec4(color, 1.0);\n" +
+        "}";
+
+    var shader = new Shader(painter).compile(vs, fs).use();
+
+    // 相机在 z = 4.2，直视原点。列主序投影矩阵，和顶点着色器共用
+    var f = 1 / Math.tan(Math.PI / 8);
+    var near = 0.1, far = 100;
+    var eyeZ = 4.2;
+    var A = (far + near) / (near - far);
+    var B = 2 * far * near / (near - far);
+    var mvp = [
+        f / (W / H), 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, A, -1,
+        0, 0, B - A * eyeZ, eyeZ
+    ];
+    var matrixLocation = painter.getUniformLocation(shader.program, 'u_matrix');
+    var colorLocation = painter.getUniformLocation(shader.program, 'u_color');
+    var highlightLocation = painter.getUniformLocation(shader.program, 'u_highlight');
+    painter.uniformMatrix4fv(matrixLocation, false, mvp);
+
+    var positionLocation = painter.getAttribLocation(shader.program, 'a_position');
+    var localLocation = painter.getAttribLocation(shader.program, 'a_local');
+
+    // 统一投影：和 GPU 顶点着色器完全同一条 MVP，避免“看到的”和“算到的”不一致
+    var project = function (x, y, z) {
+        var px = mvp[0] * x + mvp[4] * y + mvp[8] * z + mvp[12];
+        var py = mvp[1] * x + mvp[5] * y + mvp[9] * z + mvp[13];
+        var pz = mvp[2] * x + mvp[6] * y + mvp[10] * z + mvp[14];
+        var pw = mvp[3] * x + mvp[7] * y + mvp[11] * z + mvp[15];
+        if (Math.abs(pw) < 1e-6) return null;
+        return {
+            x: (px / pw + 1) * 0.5 * W,
+            y: (1 - py / pw) * 0.5 * H,
+            z: pz / pw
+        };
+    };
+
+    // 建立每张卡片的 6 个顶点，并提前算好屏幕三角形
+    cards.forEach(function (card) {
+        var x1 = card.x - card.w / 2, x2 = card.x + card.w / 2;
+        var y1 = card.y - card.h / 2, y2 = card.y + card.h / 2;
+
+        card.corners = [
+            [x1, y1, card.z],
+            [x2, y1, card.z],
+            [x2, y2, card.z],
+            [x1, y2, card.z]
+        ];
+        card.screen = card.corners.map(function (p) {
+            return project(p[0], p[1], p[2]);
+        });
+
+        var data = [];
+        [0, 1, 2, 0, 2, 3].forEach(function (index) {
+            var p = card.corners[index];
+            var local = [
+                [0, 0], [1, 0], [1, 1], [0, 1]
+            ][index];
+            data.push(p[0], p[1], p[2], local[0], local[1]);
+        });
+
+        card.buffer = new Buffer(painter).use().write(new Float32Array(data));
+    });
+
+    // 屏幕坐标的三角形重心坐标；同时插值出 NDC 深度
+    var hitTriangle = function (p, a, b, c) {
+        var denominator = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
+        if (Math.abs(denominator) < 1e-9) return null;
+
+        var u = ((b.y - c.y) * (p.x - c.x) + (c.x - b.x) * (p.y - c.y)) / denominator;
+        var v = ((c.y - a.y) * (p.x - c.x) + (a.x - c.x) * (p.y - c.y)) / denominator;
+        var w = 1 - u - v;
+
+        if (u < -1e-4 || v < -1e-4 || w < -1e-4) return null;
+        return u * a.z + v * b.z + w * c.z;
+    };
+
+    var pickAt = function (x, y) {
+        var best = null;
+        cards.forEach(function (card) {
+            var tri = [0, 1, 2, 0, 2, 3];
+            for (var i = 0; i < 6; i += 3) {
+                var depth = hitTriangle(
+                    { x: x, y: y },
+                    card.screen[tri[i]],
+                    card.screen[tri[i + 1]],
+                    card.screen[tri[i + 2]]
+                );
+                if (depth !== null && (best === null || depth < best.depth)) {
+                    best = { id: card.id, depth: depth };
+                }
+            }
+        });
+        return best;
+    };
+
+    var selected = 0;
+    var hover = 0;
+
+    var render = function () {
+        painter.clearColor(0.969, 0.976, 0.992, 1);
+        painter.clear(painter.COLOR_BUFFER_BIT | painter.DEPTH_BUFFER_BIT);
+
+        cards.forEach(function (card) {
+            painter.uniform3f(colorLocation, card.color[0], card.color[1], card.color[2]);
+            painter.uniform1f(highlightLocation, card.id === selected || card.id === hover ? 1 : 0);
+            card.buffer.use()
+                .divide(positionLocation, 3, 5, 0)
+                .divide(localLocation, 2, 5, 3);
+            painter.drawArrays(painter.TRIANGLES, 0, 6);
+        });
+    };
+
+    // 标签跟着卡片左上角走，让每张卡片是谁一眼可见
+    cards.forEach(function (card) {
+        var label = document.createElement('span');
+        label.textContent = card.name;
+        label.style.cssText = 'position:absolute;pointer-events:none;padding:3px 7px;border-radius:6px;' +
+            'background:rgba(255,255,255,.86);color:#1f3b73;font:600 11px/1.5 sans-serif;' +
+            'box-shadow:0 2px 8px rgba(31,59,115,.10);white-space:nowrap;';
+        if (card.id === 2) {
+            // B 放右上角，避免和前景 C 的标签叠在一起
+            label.style.left = (card.screen[2].x - label.offsetWidth - 8) + 'px';
+            label.style.top = (card.screen[2].y + 10) + 'px';
+        } else {
+            label.style.left = (card.screen[3].x + 8) + 'px';
+            label.style.top = (card.screen[3].y + 10) + 'px';
+        }
+        label.style.zIndex = 10 + card.id;
+        stage.appendChild(label);
+    });
+
+    render();
+
+    var point = function (event) {
+        var rect = painter.canvas.getBoundingClientRect();
+        return {
+            x: (event.clientX - rect.left) * (W / rect.width),
+            y: (event.clientY - rect.top) * (H / rect.height)
+        };
+    };
+
+    painter.canvas.addEventListener('pointermove', function (event) {
+        var p = point(event);
+        var hit = pickAt(p.x, p.y);
+        hover = hit ? hit.id : 0;
+        painter.canvas.style.cursor = hit ? 'pointer' : 'default';
+        status.textContent = hit
+            ? '悬停：' + cards.filter(function (c) { return c.id === hit.id; })[0].name
+            : '点击卡片试试，重叠处会选中更靠前的卡片';
+        render();
+    });
+
+    painter.canvas.addEventListener('pointerleave', function () {
+        hover = 0;
+        painter.canvas.style.cursor = 'default';
+        status.textContent = selected
+            ? '已选中：' + cards.filter(function (c) { return c.id === selected; })[0].name
+            : '点击卡片试试，重叠处会选中更靠前的卡片';
+        render();
+    });
+
+    painter.canvas.addEventListener('pointerup', function (event) {
+        var p = point(event);
+        var hit = pickAt(p.x, p.y);
+        selected = hit ? hit.id : 0;
+        hover = selected;
+        status.textContent = selected
+            ? '已选中：' + cards.filter(function (c) { return c.id === selected; })[0].name
+            : '点在空白处，没有命中任何卡片';
+        render();
+    });
+</script>

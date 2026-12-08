@@ -1,0 +1,66 @@
+<header>
+    <span class="zh-content">着色器编译失败，但控制台没有提示</span>
+    <span class="en-content">Shader fails to compile silently</span>
+</header>
+<p>
+    <span class="zh-content">VISLite 的 <span class="special">Shader.compile</span> 在编译失败时会主动抛错，并把 GLSL 的编译日志拼在消息里。如果你什么都没看到，通常是「异常被吞了」或者「压根没走编译分支」。</span>
+    <span class="en-content">VISLite's <span class="special">Shader.compile</span> throws on failure and appends the GLSL info log to the message. Seeing nothing usually means the exception was swallowed, or compilation never ran.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、把错误打出来</span>
+    <span class="en-content">1. Surface the error</span>
+</h2>
+<pre tag="javascript">
+import { Shader } from "vislite";
+
+try {
+    var shader = new Shader(painter).compile(vshaderSource, fshaderSource).use();
+} catch (e) {
+    // 形如：Failed to compile shader:ERROR: 0:3: ...
+    console.error(e.message);
+}
+</pre>
+<div class="warn">
+    <span class="zh-content">温馨提示：把 <span class="special">try/catch</span> 写在 <span class="special">Promise</span> 里时，记得在 <span class="special">catch</span> 回调里打印，否则异常会变成 unhandled rejection。</span>
+    <span class="en-content">Note: inside a <span class="special">Promise</span>, print in the <span class="special">catch</span> callback or it becomes an unhandled rejection.</span>
+</div>
+
+<h2>
+    <span class="zh-content">二、GLSL 版本写错了</span>
+    <span class="en-content">2. Wrong GLSL dialect</span>
+</h2>
+<p>
+    <span class="zh-content">VISLite 拿的是 WebGL 1 上下文，着色器要用 GLSL ES 1.00：变量声明用 <span class="special">attribute / varying</span>，片元输出写 <span class="special">gl_FragColor</span>，不要加 <span class="special">#version 300 es</span>，也不要用 <span class="special">in / out</span>。</span>
+    <span class="en-content">VISLite uses a WebGL 1 context, so shaders must be GLSL ES 1.00: <span class="special">attribute / varying</span>, output to <span class="special">gl_FragColor</span>; no <span class="special">#version 300 es</span> and no <span class="special">in / out</span>.</span>
+</p>
+<pre tag="javascript">
+precision mediump float;
+uniform vec4 u_color;
+void main() {
+    gl_FragColor = u_color;
+}
+</pre>
+<p>
+    <span class="zh-content">片元着色器必须声明精度（<span class="special">precision mediump float;</span>），否则大多数驱动会直接编译失败；顶点着色器里用到的每个 <span class="special">attribute / uniform</span> 名称，要和 JS 里 <span class="special">getAttribLocation / getUniformLocation</span> 的字符串完全一致。</span>
+    <span class="en-content">Fragment shaders must declare precision (<span class="special">precision mediump float;</span>) or many drivers fail. Attribute/uniform names must match the strings passed to <span class="special">getAttribLocation / getUniformLocation</span>.</span>
+</p>
+
+<h2>
+    <span class="zh-content">三、编译通过但画面不对</span>
+    <span class="en-content">3. Compiles but renders wrong</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">编译成功 ≠ 已经启用：别漏掉 <span class="special">.use()</span>。</span>
+        <span class="en-content">Compiled ≠ active: do not skip <span class="special">.use()</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content">顶点数据没写进缓冲区，或者 <span class="special">divide(location, size, stride, offset)</span> 里 <span class="special">size</span> 与顶点实际提供的分量数不一致（例如每条顶点只给了 3 个数，却按 4 读取）。</span>
+        <span class="en-content">Buffer never written, or <span class="special">divide(location, size, stride, offset)</span> uses a <span class="special">size</span> that does not match the components actually supplied per vertex.</span>
+    </li>
+    <li>
+        <span class="zh-content">uniform 名字拼错：<span class="special">getUniformLocation</span> 会返回 null，赋值静默失败。</span>
+        <span class="en-content">Misspelled uniform: <span class="special">getUniformLocation</span> returns null and the assignment silently does nothing.</span>
+    </li>
+</ul>

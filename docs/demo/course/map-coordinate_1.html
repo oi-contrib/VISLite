@@ -1,0 +1,24 @@
+<div id="mycanvas" style="width:320px;height:240px;outline:1px solid #e6ebf5;"></div>
+<script type="module">
+    import { Canvas, Mercator } from 'vislite';
+
+    var painter = new Canvas(document.getElementById('mycanvas'));
+
+    // 固定比例投影，scale 越大地图越放大
+    var mercator = new Mercator(5);
+    var cx = 160, cy = 120;
+
+    var cities = [
+        { name: '北京', lng: 116.39, lat: 39.91 },
+        { name: '上海', lng: 121.47, lat: 31.23 },
+        { name: '广州', lng: 113.26, lat: 23.13 }
+    ];
+
+    for (var i = 0; i < cities.length; i++) {
+        var point = mercator.use(cities[i].lng, cities[i].lat);
+        var x = point[0] + cx, y = point[1] + cy;
+
+        painter.config({ fillStyle: '#5470c6' }).fillCircle(x, y, 5);
+        painter.config({ fillStyle: '#1f2d3d', fontSize: 12 }).fillText(cities[i].name, x + 8, y);
+    }
+</script>

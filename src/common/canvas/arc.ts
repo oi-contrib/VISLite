@@ -1,5 +1,5 @@
 
-// 点（x,y）围绕中心（cx,cy）旋转deg度
+// 点（x,y）围绕中心(cx,cy)旋转deg弧度
 
 const rotate = function (cx: number, cy: number, deg: number, x: number, y: number) {
     const cos = Math.cos(deg), sin = Math.sin(deg)

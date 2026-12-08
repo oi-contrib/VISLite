@@ -1,0 +1,2722 @@
+[
+  {
+    "tag": "canvas/bar-gradient",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "渐变柱状图",
+    "titleEn": "Gradient Bar Chart",
+    "descZh": "2026 年 · 单位：万元",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "Canvas",
+      "BarLayout",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/bar-gradient.webp"
+  },
+  {
+    "tag": "canvas/bar-stack",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "堆叠柱状图",
+    "titleEn": "Stacked Bar Chart",
+    "descZh": "各产品线季度收入 · 点击图例切换",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "Canvas",
+      "ruler",
+      "getLoopColors",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/bar-stack.webp"
+  },
+  {
+    "tag": "canvas/bar-rank",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "横向排行榜",
+    "titleEn": "Ranking Bars",
+    "descZh": "品牌销量排行 · 点击柱子加一",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "Canvas",
+      "BarLayout",
+      "getLoopColors",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/bar-rank.webp"
+  },
+  {
+    "tag": "canvas/bar-polar-real-estate",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "极坐标下的柱状图",
+    "titleEn": "Polar Bar Chart",
+    "descZh": "极坐标柱状 · 城市横排",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "Canvas",
+      "rotate",
+      "ruler",
+      "getLoopColors"
+    ],
+    "thumb": "images/examples/canvas/bar-polar-real-estate.webp"
+  },
+  {
+    "tag": "canvas/bar-waterfall",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "瀑布图",
+    "titleEn": "Waterfall Chart",
+    "descZh": "从收入到净利润的逐项拆解",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "Canvas",
+      "ruler",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/bar-waterfall.webp"
+  },
+  {
+    "tag": "canvas/bar-negative",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "正负柱状图",
+    "titleEn": "Negative Bar Chart",
+    "descZh": "各区域同比增减 · 零线分隔",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/bar-negative.webp"
+  },
+  {
+    "tag": "canvas/bar-diverging",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "双向堆叠柱状图",
+    "titleEn": "Diverging Stacked Bar",
+    "descZh": "各地区收入与支出构成",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/bar-diverging.webp"
+  },
+  {
+    "tag": "canvas/bar-lollipop",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "棒棒糖图",
+    "titleEn": "Lollipop Chart",
+    "descZh": "渠道拉新效率 · 端点标记",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "Canvas"
+    ],
+    "thumb": "images/examples/canvas/bar-lollipop.webp"
+  },
+  {
+    "tag": "canvas/bar-dumbbell",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "哑铃图",
+    "titleEn": "Dumbbell Chart",
+    "descZh": "改造前后满意度对比",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "Canvas"
+    ],
+    "thumb": "images/examples/canvas/bar-dumbbell.webp"
+  },
+  {
+    "tag": "canvas/histogram",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "直方图",
+    "titleEn": "Histogram",
+    "descZh": "响应时间分布 · 样本分箱",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "Canvas"
+    ],
+    "thumb": "images/examples/canvas/histogram.webp"
+  },
+  {
+    "tag": "canvas/line-gradient-area",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "渐变面积折线图",
+    "titleEn": "Gradient Area Line",
+    "descZh": "全年访问量 · 2026 年",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "Canvas",
+      "Cardinal",
+      "ruler",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/line-gradient-area.webp"
+  },
+  {
+    "tag": "canvas/line-crosshair",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "多系列折线图",
+    "titleEn": "Multi-series Line",
+    "descZh": "订单量同比 · 十字准星",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "Canvas",
+      "Cardinal",
+      "ruler",
+      "getLoopColors",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/line-crosshair.webp"
+  },
+  {
+    "tag": "canvas/line-multiple-xAxis",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "多X轴折线图",
+    "titleEn": "Multiple X-axis Line Chart",
+    "descZh": "多 X 轴对齐 · 双量纲走势",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "Canvas",
+      "throttle",
+      "ruler",
+      "Cardinal",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/line-multiple-xAxis.webp"
+  },
+  {
+    "tag": "canvas/line-step",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "阶梯折线图",
+    "titleEn": "Step Line Chart",
+    "descZh": "按区间突变 · 单位万元",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "Canvas",
+      "ruler",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/line-step.webp"
+  },
+  {
+    "tag": "canvas/line-dual-axis",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "双 Y 轴折线图",
+    "titleEn": "Dual-axis Line Chart",
+    "descZh": "营收与毛利率 · 柱线组合",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "Canvas",
+      "Cardinal",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/line-dual-axis.webp"
+  },
+  {
+    "tag": "canvas/line-confidence",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "置信区间折线图",
+    "titleEn": "Confidence Band Line",
+    "descZh": "近十年营收 · 90% 预测区间",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/line-confidence.webp"
+  },
+  {
+    "tag": "canvas/line-bump",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "排名起伏图",
+    "titleEn": "Bump Chart",
+    "descZh": "品牌排名 · 连续七个季度",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "Canvas"
+    ],
+    "thumb": "images/examples/canvas/line-bump.webp"
+  },
+  {
+    "tag": "canvas/line-slope",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "坡度图",
+    "titleEn": "Slope Chart",
+    "descZh": "渠道结构变化 · 流量占比",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "Canvas"
+    ],
+    "thumb": "images/examples/canvas/line-slope.webp"
+  },
+  {
+    "tag": "canvas/ridgeline",
+    "group": "canvas",
+    "type": "distribution",
+    "titleZh": "山脊图",
+    "titleEn": "Ridgeline Chart",
+    "descZh": "年代收入分布 · 五组样本",
+    "descEn": "Distributions, quartiles and density.",
+    "apis": [
+      "Canvas"
+    ],
+    "thumb": "images/examples/canvas/ridgeline.webp"
+  },
+  {
+    "tag": "canvas/candlestick",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "日 K 线图",
+    "titleEn": "Daily Candlestick",
+    "descZh": "2026 年 11 月 · 单位元",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "Canvas",
+      "animation",
+      "ruler"
+    ],
+    "thumb": "images/examples/canvas/candlestick.webp"
+  },
+  {
+    "tag": "canvas/pie-simple",
+    "group": "canvas",
+    "type": "pie",
+    "titleZh": "饼图",
+    "titleEn": "Pie Chart",
+    "descZh": "网站来源占比 · 图例标注",
+    "descEn": "Share and hierarchy at a glance.",
+    "apis": [
+      "Canvas",
+      "animation",
+      "rotate",
+      "getLoopColors"
+    ],
+    "thumb": "images/examples/canvas/pie-simple.webp"
+  },
+  {
+    "tag": "canvas/pie-doughnut",
+    "group": "canvas",
+    "type": "pie",
+    "titleZh": "环形图",
+    "titleEn": "Doughnut Chart",
+    "descZh": "各渠道访问占比 · 11 月",
+    "descEn": "Share and hierarchy at a glance.",
+    "apis": [
+      "Canvas",
+      "animation",
+      "getLoopColors"
+    ],
+    "thumb": "images/examples/canvas/pie-doughnut.webp"
+  },
+  {
+    "tag": "canvas/pie-rose",
+    "group": "canvas",
+    "type": "pie",
+    "titleZh": "玫瑰图",
+    "titleEn": "Rose Chart",
+    "descZh": "品类热度 · 半径表示热度",
+    "descEn": "Share and hierarchy at a glance.",
+    "apis": [
+      "Canvas",
+      "animation",
+      "getLoopColors"
+    ],
+    "thumb": "images/examples/canvas/pie-rose.webp"
+  },
+  {
+    "tag": "canvas/sunburst-visualMap",
+    "group": "canvas",
+    "type": "pie",
+    "titleZh": "旭日图使用视觉编码",
+    "titleEn": "Sunburst with Visual Encoding",
+    "descZh": "两级业务 · 视觉编码上色",
+    "descEn": "Share and hierarchy at a glance.",
+    "apis": [
+      "Canvas",
+      "animation",
+      "rotate"
+    ],
+    "thumb": "images/examples/canvas/sunburst-visualMap.webp"
+  },
+  {
+    "tag": "canvas/pie-nested",
+    "group": "canvas",
+    "type": "pie",
+    "titleZh": "嵌套饼图",
+    "titleEn": "Nested Pie Chart",
+    "descZh": "内圈明细 / 外圈汇总",
+    "descEn": "Share and hierarchy at a glance.",
+    "apis": [
+      "Canvas"
+    ],
+    "thumb": "images/examples/canvas/pie-nested.webp"
+  },
+  {
+    "tag": "canvas/radar",
+    "group": "canvas",
+    "type": "dashboard",
+    "titleZh": "多系列雷达图",
+    "titleEn": "Multi-series Radar",
+    "descZh": "核心经营指标 · 满分 100",
+    "descEn": "Scores and progress at a glance.",
+    "apis": [
+      "Canvas",
+      "animation",
+      "getLoopColors"
+    ],
+    "thumb": "images/examples/canvas/radar.webp"
+  },
+  {
+    "tag": "canvas/scatter-bubble-gradient",
+    "group": "canvas",
+    "type": "scatter",
+    "titleZh": "渐变气泡图",
+    "titleEn": "Gradient Bubble Chart",
+    "descZh": "渐变气泡 · 大小表示人口",
+    "descEn": "Points, bubbles and maps with hover details.",
+    "apis": [
+      "Canvas",
+      "animation",
+      "ruler"
+    ],
+    "thumb": "images/examples/canvas/scatter-bubble-gradient.webp"
+  },
+  {
+    "tag": "canvas/scatter-regression",
+    "group": "canvas",
+    "type": "scatter",
+    "titleZh": "散点回归图",
+    "titleEn": "Scatter with Regression",
+    "descZh": "广告投入与销售额 · 线性拟合",
+    "descEn": "Points, bubbles and maps with hover details.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/scatter-regression.webp"
+  },
+  {
+    "tag": "canvas/china",
+    "group": "canvas",
+    "type": "scatter",
+    "titleZh": "中国地图",
+    "titleEn": "China Map",
+    "descZh": "省级数据着色 · 地理分布",
+    "descEn": "Points, bubbles and maps with hover details.",
+    "apis": [
+      "Canvas",
+      "Mercator"
+    ],
+    "thumb": "images/examples/canvas/china.webp"
+  },
+  {
+    "tag": "canvas/map-flyline",
+    "group": "canvas",
+    "type": "scatter",
+    "titleZh": "航线飞线图",
+    "titleEn": "Flight Routes",
+    "descZh": "以南京为枢纽 · 光线沿弧线飞行",
+    "descEn": "Points, bubbles and maps with hover details.",
+    "apis": [
+      "Canvas",
+      "Mercator"
+    ],
+    "thumb": "images/examples/canvas/map-flyline.webp"
+  },
+  {
+    "tag": "canvas/beeswarm",
+    "group": "canvas",
+    "type": "scatter",
+    "titleZh": "蜂群图",
+    "titleEn": "Beeswarm Chart",
+    "descZh": "五组样本 · 抖动散点",
+    "descEn": "Points, bubbles and maps with hover details.",
+    "apis": [
+      "Canvas"
+    ],
+    "thumb": "images/examples/canvas/beeswarm.webp"
+  },
+  {
+    "tag": "canvas/bubble-pack",
+    "group": "canvas",
+    "type": "scatter",
+    "titleZh": "圆形打包",
+    "titleEn": "Bubble Pack",
+    "descZh": "按业务规模聚合 · 面积表示收入",
+    "descEn": "Points, bubbles and maps with hover details.",
+    "apis": [
+      "Canvas"
+    ],
+    "thumb": "images/examples/canvas/bubble-pack.webp"
+  },
+  {
+    "tag": "canvas/scatter-cluster",
+    "group": "canvas",
+    "type": "scatter",
+    "titleZh": "聚类散点图",
+    "titleEn": "Scatter Cluster",
+    "descZh": "客户分群 · 三类人群",
+    "descEn": "Points, bubbles and maps with hover details.",
+    "apis": [
+      "Canvas"
+    ],
+    "thumb": "images/examples/canvas/scatter-cluster.webp"
+  },
+  {
+    "tag": "canvas/gauge-barometer",
+    "group": "canvas",
+    "type": "dashboard",
+    "titleZh": "气压表",
+    "titleEn": "Barometer",
+    "descZh": "气压表式仪表盘 · 指针读数",
+    "descEn": "Scores and progress at a glance.",
+    "apis": [
+      "Canvas",
+      "rotate",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/gauge-barometer.webp"
+  },
+  {
+    "tag": "canvas/funnel",
+    "group": "canvas",
+    "type": "flow",
+    "titleZh": "漏斗图",
+    "titleEn": "Funnel Chart",
+    "descZh": "从曝光到支付 · 每层转化率",
+    "descEn": "Flows, hierarchy and schedules.",
+    "apis": [
+      "Canvas"
+    ],
+    "thumb": "images/examples/canvas/funnel.webp"
+  },
+  {
+    "tag": "canvas/gantt",
+    "group": "canvas",
+    "type": "flow",
+    "titleZh": "甘特图",
+    "titleEn": "Gantt Chart",
+    "descZh": "项目排期 · 九周迭代计划",
+    "descEn": "Flows, hierarchy and schedules.",
+    "apis": [
+      "Canvas"
+    ],
+    "thumb": "images/examples/canvas/gantt.webp"
+  },
+  {
+    "tag": "svg/pie-basic",
+    "group": "svg",
+    "type": "pie",
+    "titleZh": "基础饼图",
+    "titleEn": "Basic Pie Chart",
+    "descZh": "渠道营收构成 · 第三季度",
+    "descEn": "Share and hierarchy at a glance.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/pie-basic.webp"
+  },
+  {
+    "tag": "svg/gauge-dashboard",
+    "group": "svg",
+    "type": "dashboard",
+    "titleZh": "仪表盘",
+    "titleEn": "Gauge Dashboard",
+    "descZh": "服务健康度 · 实时综合评分",
+    "descEn": "Scores and progress at a glance.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/gauge-dashboard.webp"
+  },
+  {
+    "tag": "svg/money-schedule",
+    "group": "svg",
+    "type": "dashboard",
+    "titleZh": "金额波浪球",
+    "titleEn": "Money Wave Ball",
+    "descZh": "波浪球 · 已完成 68%",
+    "descEn": "Scores and progress at a glance.",
+    "apis": [
+      "SVG",
+      "animation",
+      "rotate"
+    ],
+    "thumb": "images/examples/svg/money-schedule.webp"
+  },
+  {
+    "tag": "svg/line-area",
+    "group": "svg",
+    "type": "line",
+    "titleZh": "渐变面积折线图",
+    "titleEn": "Gradient Area Line",
+    "descZh": "月访问量 · 2026 年",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "SVG",
+      "animation"
+    ],
+    "thumb": "images/examples/svg/line-area.webp"
+  },
+  {
+    "tag": "svg/radial-progress",
+    "group": "svg",
+    "type": "dashboard",
+    "titleZh": "多环进度",
+    "titleEn": "Multi-ring Progress",
+    "descZh": "各渠道目标达成率",
+    "descEn": "Scores and progress at a glance.",
+    "apis": [
+      "SVG",
+      "animation"
+    ],
+    "thumb": "images/examples/svg/radial-progress.webp"
+  },
+  {
+    "tag": "svg/treemap",
+    "group": "svg",
+    "type": "pie",
+    "titleZh": "矩形树图",
+    "titleEn": "Treemap",
+    "descZh": "品类营收占比 · 面积表示规模",
+    "descEn": "Share and hierarchy at a glance.",
+    "apis": [
+      "SVG",
+      "animation"
+    ],
+    "thumb": "images/examples/svg/treemap.webp"
+  },
+  {
+    "tag": "svg/line-step",
+    "group": "svg",
+    "type": "line",
+    "titleZh": "阶梯折线图",
+    "titleEn": "Step Line Chart",
+    "descZh": "数据按区间整体跳变",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/line-step.webp"
+  },
+  {
+    "tag": "svg/area-stack",
+    "group": "svg",
+    "type": "other",
+    "titleZh": "堆叠面积图",
+    "titleEn": "Stacked Area Chart",
+    "descZh": "三渠道月度订单趋势",
+    "descEn": "Financial and specialty charts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/area-stack.webp"
+  },
+  {
+    "tag": "svg/line-multi",
+    "group": "svg",
+    "type": "line",
+    "titleZh": "多系列折线图",
+    "titleEn": "Multi-series Line",
+    "descZh": "三城月度活跃用户",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/line-multi.webp"
+  },
+  {
+    "tag": "svg/funnel",
+    "group": "svg",
+    "type": "flow",
+    "titleZh": "漏斗图",
+    "titleEn": "Funnel Chart",
+    "descZh": "从访问到复购的转化衰减",
+    "descEn": "Flows, hierarchy and schedules.",
+    "apis": [
+      "SVG",
+      "animation"
+    ],
+    "thumb": "images/examples/svg/funnel.webp"
+  },
+  {
+    "tag": "svg/bar-grouped",
+    "group": "svg",
+    "type": "bar",
+    "titleZh": "分组柱状图",
+    "titleEn": "Grouped Bar Chart",
+    "descZh": "三个渠道的月度营收对比",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "SVG",
+      "animation"
+    ],
+    "thumb": "images/examples/svg/bar-grouped.webp"
+  },
+  {
+    "tag": "svg/bar-horizontal",
+    "group": "svg",
+    "type": "bar",
+    "titleZh": "横向条形图",
+    "titleEn": "Horizontal Bar Chart",
+    "descZh": "区域销售排行 · 降序排列",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/bar-horizontal.webp"
+  },
+  {
+    "tag": "svg/radar",
+    "group": "svg",
+    "type": "dashboard",
+    "titleZh": "雷达图",
+    "titleEn": "Radar Chart",
+    "descZh": "两年产品评分对比 · 满分 100",
+    "descEn": "Scores and progress at a glance.",
+    "apis": [
+      "SVG",
+      "animation"
+    ],
+    "thumb": "images/examples/svg/radar.webp"
+  },
+  {
+    "tag": "svg/boxplot",
+    "group": "svg",
+    "type": "distribution",
+    "titleZh": "箱线图",
+    "titleEn": "Boxplot",
+    "descZh": "五组样本分布 · 四分位",
+    "descEn": "Distributions, quartiles and density.",
+    "apis": [
+      "SVG",
+      "animation"
+    ],
+    "thumb": "images/examples/svg/boxplot.webp"
+  },
+  {
+    "tag": "svg/calendar-heatmap",
+    "group": "svg",
+    "type": "distribution",
+    "titleZh": "日历热力图",
+    "titleEn": "Calendar Heatmap",
+    "descZh": "最近 20 周 · 每日活跃度",
+    "descEn": "Distributions, quartiles and density.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/calendar-heatmap.webp"
+  },
+  {
+    "tag": "svg/heatmap-matrix",
+    "group": "svg",
+    "type": "distribution",
+    "titleZh": "矩阵热力图",
+    "titleEn": "Matrix Heatmap",
+    "descZh": "渠道 × 时段流量密度",
+    "descEn": "Distributions, quartiles and density.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/heatmap-matrix.webp"
+  },
+  {
+    "tag": "svg/parallel",
+    "group": "svg",
+    "type": "distribution",
+    "titleZh": "平行坐标",
+    "titleEn": "Parallel Coordinates",
+    "descZh": "六个方案 · 五个维度取舍",
+    "descEn": "Distributions, quartiles and density.",
+    "apis": [
+      "SVG",
+      "animation"
+    ],
+    "thumb": "images/examples/svg/parallel.webp"
+  },
+  {
+    "tag": "svg/donut",
+    "group": "svg",
+    "type": "pie",
+    "titleZh": "环形图",
+    "titleEn": "Donut Chart",
+    "descZh": "收入结构 · 2026 年",
+    "descEn": "Share and hierarchy at a glance.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/donut.webp"
+  },
+  {
+    "tag": "svg/stacked-bar",
+    "group": "svg",
+    "type": "other",
+    "titleZh": "堆叠柱状图",
+    "titleEn": "Stacked Bar Chart",
+    "descZh": "月度订单结构 · 三类渠道",
+    "descEn": "Financial and specialty charts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/stacked-bar.webp"
+  },
+  {
+    "tag": "svg/waterfall",
+    "group": "svg",
+    "type": "bar",
+    "titleZh": "瀑布图",
+    "titleEn": "Waterfall Chart",
+    "descZh": "用户留存 · 从期初到期末",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/waterfall.webp"
+  },
+  {
+    "tag": "svg/lollipop",
+    "group": "svg",
+    "type": "bar",
+    "titleZh": "棒棒糖图",
+    "titleEn": "Lollipop Chart",
+    "descZh": "渠道拉新效率 · 端点标记",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/lollipop.webp"
+  },
+  {
+    "tag": "svg/dumbbell",
+    "group": "svg",
+    "type": "bar",
+    "titleZh": "哑铃图",
+    "titleEn": "Dumbbell Chart",
+    "descZh": "改造前后满意度对比",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/dumbbell.webp"
+  },
+  {
+    "tag": "svg/slope",
+    "group": "svg",
+    "type": "other",
+    "titleZh": "坡度图",
+    "titleEn": "Slope Chart",
+    "descZh": "渠道结构变化 · 流量占比",
+    "descEn": "Financial and specialty charts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/slope.webp"
+  },
+  {
+    "tag": "svg/bump",
+    "group": "svg",
+    "type": "other",
+    "titleZh": "排名起伏图",
+    "titleEn": "Bump Chart",
+    "descZh": "品牌排名 · 连续七个季度",
+    "descEn": "Financial and specialty charts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/bump.webp"
+  },
+  {
+    "tag": "svg/sunburst",
+    "group": "svg",
+    "type": "pie",
+    "titleZh": "旭日图",
+    "titleEn": "Sunburst",
+    "descZh": "两层结构 · 一级业务 / 二级构成",
+    "descEn": "Share and hierarchy at a glance.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/sunburst.webp"
+  },
+  {
+    "tag": "svg/streamgraph",
+    "group": "svg",
+    "type": "line",
+    "titleZh": "流图",
+    "titleEn": "Streamgraph",
+    "descZh": "四类话题 · 24 个月热度迁移",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/streamgraph.webp"
+  },
+  {
+    "tag": "svg/violin",
+    "group": "svg",
+    "type": "distribution",
+    "titleZh": "小提琴图",
+    "titleEn": "Violin Chart",
+    "descZh": "五组样本密度 · 中位线标记",
+    "descEn": "Distributions, quartiles and density.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/violin.webp"
+  },
+  {
+    "tag": "svg/error-bar",
+    "group": "svg",
+    "type": "distribution",
+    "titleZh": "误差棒图",
+    "titleEn": "Error Bar Chart",
+    "descZh": "均值 ± 标准差 · 95% 置信",
+    "descEn": "Distributions, quartiles and density.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/error-bar.webp"
+  },
+  {
+    "tag": "svg/histogram",
+    "group": "svg",
+    "type": "bar",
+    "titleZh": "直方图",
+    "titleEn": "Histogram",
+    "descZh": "响应时间分布 · 样本分箱",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/histogram.webp"
+  },
+  {
+    "tag": "svg/scatter-basic",
+    "group": "svg",
+    "type": "scatter",
+    "titleZh": "基础散点图",
+    "titleEn": "Basic Scatter",
+    "descZh": "用户活跃度 · 时长与复访率",
+    "descEn": "Points, bubbles and maps with hover details.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/scatter-basic.webp"
+  },
+  {
+    "tag": "svg/bubble",
+    "group": "svg",
+    "type": "scatter",
+    "titleZh": "气泡图",
+    "titleEn": "Bubble Chart",
+    "descZh": "转化 × 客单价 · 大小表示订单量",
+    "descEn": "Points, bubbles and maps with hover details.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/bubble.webp"
+  },
+  {
+    "tag": "svg/gantt",
+    "group": "svg",
+    "type": "flow",
+    "titleZh": "甘特图",
+    "titleEn": "Gantt Chart",
+    "descZh": "项目排期 · 九周迭代计划",
+    "descEn": "Flows, hierarchy and schedules.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/gantt.webp"
+  },
+  {
+    "tag": "svg/timeline",
+    "group": "svg",
+    "type": "flow",
+    "titleZh": "时间线",
+    "titleEn": "Timeline",
+    "descZh": "产品里程碑 · 从立项到智能版本",
+    "descEn": "Flows, hierarchy and schedules.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/timeline.webp"
+  },
+  {
+    "tag": "svg/radial-bar",
+    "group": "svg",
+    "type": "pie",
+    "titleZh": "极坐标条形图",
+    "titleEn": "Radial Bar Chart",
+    "descZh": "区域销售 · 环形条形",
+    "descEn": "Share and hierarchy at a glance.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/radial-bar.webp"
+  },
+  {
+    "tag": "svg/bar-diverging",
+    "group": "svg",
+    "type": "bar",
+    "titleZh": "双向柱状图",
+    "titleEn": "Diverging Bar Chart",
+    "descZh": "收支差对比 · 零线上下",
+    "descEn": "Compare categories with interactive bars and labels.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/bar-diverging.webp"
+  },
+  {
+    "tag": "canvas/line-race",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "动态排序折线图",
+    "titleEn": "Dynamic Sorted Lines",
+    "descZh": "全球手机品牌年出货量 · 点击暂停",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "Canvas",
+      "Cardinal",
+      "ruler",
+      "getLoopColors"
+    ],
+    "thumb": "images/examples/canvas/line-race.webp"
+  },
+  {
+    "tag": "canvas/theme-river",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "主题河流图",
+    "titleEn": "Theme River",
+    "descZh": "各渠道销售额构成 · 24 个月",
+    "descEn": "Trends, areas and intervals with live data.",
+    "apis": [
+      "Canvas",
+      "getLoopColors"
+    ],
+    "thumb": "images/examples/canvas/theme-river.webp"
+  },
+  {
+    "tag": "webgl/ring3d",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "3D环图",
+    "titleEn": "3D Ring Chart",
+    "descZh": "环体分段 · 视角旋转",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "rotate",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/ring3d.webp"
+  },
+  {
+    "tag": "webgl/scatter3d",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "三维散点",
+    "titleEn": "3D Scatter",
+    "descZh": "空间分布 · 深度着色",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/scatter3d.webp"
+  },
+  {
+    "tag": "webgl/surface3d",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "三维曲面",
+    "titleEn": "3D Surface",
+    "descZh": "高程网格 · 实时旋转",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/surface3d.webp"
+  },
+  {
+    "tag": "webgl/globe-scatter",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "地球散点",
+    "titleEn": "Globe Scatter",
+    "descZh": "按纬度着色 · 620 个监测点",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/globe-scatter.webp"
+  },
+  {
+    "tag": "webgl/line3d",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "3D 折线",
+    "titleEn": "3D Line",
+    "descZh": "三地月度趋势 · 单位万元",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/line3d.webp"
+  },
+  {
+    "tag": "webgl/surface-sphere",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "球面高程",
+    "titleEn": "Sphere Surface",
+    "descZh": "顶点色带 · 自动旋转",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/surface-sphere.webp"
+  },
+  {
+    "tag": "webgl/globe-arcs",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "全球航线",
+    "titleEn": "Globe Arcs",
+    "descZh": "以南京为枢纽 · 6 条洲际航线",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/globe-arcs.webp"
+  },
+  {
+    "tag": "webgl/galaxy",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "旋涡星系",
+    "titleEn": "Spiral Galaxy",
+    "descZh": "粒子旋臂 · 纵深动画",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/galaxy.webp"
+  },
+  {
+    "tag": "webgl/torus",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "环面曲面",
+    "titleEn": "Torus Surface",
+    "descZh": "60 × 24 网格 · 顶点渐变",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/torus.webp"
+  },
+  {
+    "tag": "webgl/helix",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "双螺旋结构",
+    "titleEn": "DNA Helix",
+    "descZh": "3 圈 · 25 组碱基对",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/helix.webp"
+  },
+  {
+    "tag": "webgl/mobius",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "莫比乌斯环",
+    "titleEn": "Möbius Strip",
+    "descZh": "单侧曲面 · 72 × 10 网格",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/mobius.webp"
+  },
+  {
+    "tag": "webgl/point-wave",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "粒子波面",
+    "titleEn": "Particle Wave",
+    "descZh": "42 × 42 点阵 · 实时起伏",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/point-wave.webp"
+  },
+  {
+    "tag": "webgl/terrain-wire",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "线框地形",
+    "titleEn": "Wireframe Terrain",
+    "descZh": "34 × 34 网格 · 高程着色",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/terrain-wire.webp"
+  },
+  {
+    "tag": "webgl/lorenz",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "洛伦兹吸引子",
+    "titleEn": "Lorenz Attractor",
+    "descZh": "混沌轨迹 · 6000 步积分",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/lorenz.webp"
+  },
+  {
+    "tag": "webgl/atom",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "原子模型",
+    "titleEn": "Atom Model",
+    "descZh": "原子核 + 三条椭圆轨道",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/atom.webp"
+  },
+  {
+    "tag": "webgl/cylinder",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "圆柱曲面",
+    "titleEn": "Cylinder Surface",
+    "descZh": "56 × 12 网格 · 法线光照",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/cylinder.webp"
+  },
+  {
+    "tag": "webgl/cone",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "圆锥曲面",
+    "titleEn": "Cone Surface",
+    "descZh": "由底到顶收束 · 56 等分",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/cone.webp"
+  },
+  {
+    "tag": "webgl/cube",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "立方体",
+    "titleEn": "Cube",
+    "descZh": "六个面 · 法线明暗",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/cube.webp"
+  },
+  {
+    "tag": "webgl/ribbon",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "丝带曲面",
+    "titleEn": "Ribbon Surface",
+    "descZh": "正弦摆动 + 轻微扭转",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/ribbon.webp"
+  },
+  {
+    "tag": "webgl/spring",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "螺旋弹簧",
+    "titleEn": "Coil Spring",
+    "descZh": "7.5 圈 · 管状螺旋线",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/spring.webp"
+  },
+  {
+    "tag": "webgl/pyramid",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "四棱锥",
+    "titleEn": "Pyramid",
+    "descZh": "四个侧面 + 底面",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/pyramid.webp"
+  },
+  {
+    "tag": "webgl/tunnel",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "隧道透视",
+    "titleEn": "Tunnel",
+    "descZh": "26 个渐远圆环 · 视差推进",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/tunnel.webp"
+  },
+  {
+    "tag": "webgl/orbit",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "行星轨道",
+    "titleEn": "Planetary Orbit",
+    "descZh": "球体自转 · 卫星沿椭圆运行",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/orbit.webp"
+  },
+  {
+    "tag": "webgl/starfield",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "星流场",
+    "titleEn": "Starfield",
+    "descZh": "520 颗星 · 纵深推进",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/starfield.webp"
+  },
+  {
+    "tag": "webgl/magnetic-field",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "偶极磁场",
+    "titleEn": "Dipole Field",
+    "descZh": "三层磁力线 · 八个经度方向",
+    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/magnetic-field.webp"
+  },
+  {
+    "tag": "canvas/tree-layout-lr",
+    "group": "canvas",
+    "type": "flow",
+    "titleZh": "从左到右树状图",
+    "titleEn": "Left-to-Right Tree",
+    "descZh": "从左到右 · 节点折叠",
+    "descEn": "Flows, hierarchy and schedules.",
+    "apis": [
+      "Canvas",
+      "TreeLayout"
+    ],
+    "thumb": "images/examples/canvas/tree-layout-lr.webp"
+  },
+  {
+    "tag": "canvas/sankey",
+    "group": "canvas",
+    "type": "flow",
+    "titleZh": "桑基图",
+    "titleEn": "Sankey Diagram",
+    "descZh": "能源流向 · Node Align Left",
+    "descEn": "Flows, hierarchy and schedules.",
+    "apis": [
+      "Canvas"
+    ],
+    "thumb": "images/examples/canvas/sankey.webp"
+  },
+  {
+    "tag": "webgl/bar3d-global-population",
+    "group": "webgl",
+    "type": "bar3d",
+    "titleZh": "全球人口 3D 柱",
+    "titleEn": "Bar3D - Global Population",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/bar3d-global-population.webp"
+  },
+  {
+    "tag": "webgl/bar3d-myth",
+    "group": "webgl",
+    "type": "bar3d",
+    "titleZh": "径向 3D 柱",
+    "titleEn": "Bar3D - Myth",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/bar3d-myth.webp"
+  },
+  {
+    "tag": "webgl/bar3d-punch-card",
+    "group": "webgl",
+    "type": "bar3d",
+    "titleZh": "打卡 3D 柱",
+    "titleEn": "Bar3D - Punch Card",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/bar3d-punch-card.webp"
+  },
+  {
+    "tag": "webgl/bar3d-simplex-noise",
+    "group": "webgl",
+    "type": "bar3d",
+    "titleZh": "单纯形噪声柱",
+    "titleEn": "Bar3D - Simplex Noise",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/bar3d-simplex-noise.webp"
+  },
+  {
+    "tag": "webgl/bar3d-voxelize-image",
+    "group": "webgl",
+    "type": "bar3d",
+    "titleZh": "体素图像柱",
+    "titleEn": "Voxelize image",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/bar3d-voxelize-image.webp"
+  },
+  {
+    "tag": "webgl/global-population-bar3d-on-globe",
+    "group": "webgl",
+    "type": "bar3d",
+    "titleZh": "地球人口柱",
+    "titleEn": "Global Population - Bar3D on Globe",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/global-population-bar3d-on-globe.webp"
+  },
+  {
+    "tag": "webgl/image-to-bar3d",
+    "group": "webgl",
+    "type": "bar3d",
+    "titleZh": "图像转 3D 柱",
+    "titleEn": "Image to Bar3D",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/image-to-bar3d.webp"
+  },
+  {
+    "tag": "webgl/metal-bar3d",
+    "group": "webgl",
+    "type": "bar3d",
+    "titleZh": "金属 3D 柱",
+    "titleEn": "Metal Bar3D",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/metal-bar3d.webp"
+  },
+  {
+    "tag": "webgl/transparent-bar3d",
+    "group": "webgl",
+    "type": "bar3d",
+    "titleZh": "透明 3D 柱",
+    "titleEn": "Transparent Bar3D",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/transparent-bar3d.webp"
+  },
+  {
+    "tag": "webgl/scatter3d-orthographic",
+    "group": "webgl",
+    "type": "scatter3d",
+    "titleZh": "正交 3D 散点",
+    "titleEn": "Scatter3D - Orthographic",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/scatter3d-orthographic.webp"
+  },
+  {
+    "tag": "webgl/scatter3d-scatter",
+    "group": "webgl",
+    "type": "scatter3d",
+    "titleZh": "三维散点矩阵",
+    "titleEn": "3D Scatter with Scatter Matrix",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/scatter3d-scatter.webp"
+  },
+  {
+    "tag": "webgl/scatter3d-simplex-noise",
+    "group": "webgl",
+    "type": "scatter3d",
+    "titleZh": "单纯形噪声散点",
+    "titleEn": "Scatter3D - Simplex Noise",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/scatter3d-simplex-noise.webp"
+  },
+  {
+    "tag": "webgl/image-surface-sushuang",
+    "group": "webgl",
+    "type": "surface",
+    "titleZh": "图像纹理曲面",
+    "titleEn": "Image Surface Sushuang",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/image-surface-sushuang.webp"
+  },
+  {
+    "tag": "webgl/metal-surface",
+    "group": "webgl",
+    "type": "surface",
+    "titleZh": "金属曲面",
+    "titleEn": "Metal Surface",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/metal-surface.webp"
+  },
+  {
+    "tag": "webgl/parametric-surface-rose",
+    "group": "webgl",
+    "type": "surface",
+    "titleZh": "玫瑰参数曲面",
+    "titleEn": "Parametric Surface Rose",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/parametric-surface-rose.webp"
+  },
+  {
+    "tag": "webgl/surface-breather",
+    "group": "webgl",
+    "type": "surface",
+    "titleZh": "呼吸曲面",
+    "titleEn": "Breather",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/surface-breather.webp"
+  },
+  {
+    "tag": "webgl/surface-golden-rose",
+    "group": "webgl",
+    "type": "surface",
+    "titleZh": "金色玫瑰曲面",
+    "titleEn": "Golden Rose",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/surface-golden-rose.webp"
+  },
+  {
+    "tag": "webgl/surface-leather",
+    "group": "webgl",
+    "type": "surface",
+    "titleZh": "皮革曲面",
+    "titleEn": "Leather Material",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/surface-leather.webp"
+  },
+  {
+    "tag": "webgl/surface-mollusc-shell",
+    "group": "webgl",
+    "type": "surface",
+    "titleZh": "贝壳曲面",
+    "titleEn": "Mollusc Shell",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/surface-mollusc-shell.webp"
+  },
+  {
+    "tag": "webgl/surface-theme-roses",
+    "group": "webgl",
+    "type": "surface",
+    "titleZh": "主题玫瑰曲面",
+    "titleEn": "Theme Roses",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/surface-theme-roses.webp"
+  },
+  {
+    "tag": "webgl/surface-wave",
+    "group": "webgl",
+    "type": "surface",
+    "titleZh": "波浪曲面",
+    "titleEn": "Surface Wave",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/surface-wave.webp"
+  },
+  {
+    "tag": "webgl/map3d-buildings",
+    "group": "webgl",
+    "type": "map3d",
+    "titleZh": "3D 城市建筑",
+    "titleEn": "Buildings",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/map3d-buildings.webp"
+  },
+  {
+    "tag": "webgl/map3d-wood-city",
+    "group": "webgl",
+    "type": "map3d",
+    "titleZh": "木质城市",
+    "titleEn": "Wood City",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/map3d-wood-city.webp"
+  },
+  {
+    "tag": "webgl/lines3d-flights",
+    "group": "webgl",
+    "type": "lines3d",
+    "titleZh": "三维飞线",
+    "titleEn": "Flights",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/lines3d-flights.webp"
+  },
+  {
+    "tag": "webgl/lines3d-flights-gl",
+    "group": "webgl",
+    "type": "lines3d",
+    "titleZh": "GL 飞线",
+    "titleEn": "Flights GL",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/lines3d-flights-gl.webp"
+  },
+  {
+    "tag": "webgl/lines3d-flights-on-geo3d",
+    "group": "webgl",
+    "type": "lines3d",
+    "titleZh": "地理飞线",
+    "titleEn": "Flights on Geo3D",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/lines3d-flights-on-geo3d.webp"
+  },
+  {
+    "tag": "webgl/scatterGL-gps",
+    "group": "webgl",
+    "type": "gl",
+    "titleZh": "GPS 点云",
+    "titleEn": "10 million Bulk GPS points",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/scatterGL-gps.webp"
+  },
+  {
+    "tag": "webgl/linesGL-ny",
+    "group": "webgl",
+    "type": "gl",
+    "titleZh": "纽约街道",
+    "titleEn": "Use linesGL to draw 1 million New York streets",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/linesGL-ny.webp"
+  },
+  {
+    "tag": "webgl/flowGL-noise",
+    "group": "webgl",
+    "type": "gl",
+    "titleZh": "流场噪声",
+    "titleEn": "Flow on the cartesian",
+    "descZh": "着色器与矩阵驱动的三维图形",
+    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4"
+    ],
+    "thumb": "images/examples/webgl/flowGL-noise.webp"
+  },
+  {
+    "tag": "canvas/area-stack-gradient",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "渐变堆叠面积",
+    "titleEn": "Gradient Stacked Area Chart",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/area-stack-gradient.webp"
+  },
+  {
+    "tag": "canvas/line-marker",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "未来一周气温",
+    "titleEn": "Temperature Change in the Coming Week",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/line-marker.webp"
+  },
+  {
+    "tag": "canvas/area-pieces",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "分段面积图",
+    "titleEn": "Area Pieces",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/area-pieces.webp"
+  },
+  {
+    "tag": "canvas/line-gradient",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "渐变折线",
+    "titleEn": "Line Gradient",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/line-gradient.webp"
+  },
+  {
+    "tag": "canvas/line-sections",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "电力分布分段",
+    "titleEn": "Distribution of Electricity",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/line-sections.webp"
+  },
+  {
+    "tag": "canvas/line-function",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "函数曲线",
+    "titleEn": "Function Plot",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/line-function.webp"
+  },
+  {
+    "tag": "canvas/line-easing",
+    "group": "canvas",
+    "type": "line",
+    "titleZh": "缓动函数",
+    "titleEn": "Line Easing Visualizing",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/line-easing.webp"
+  },
+  {
+    "tag": "canvas/bar-stack-normalization-and-variation",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "归一化堆叠柱",
+    "titleEn": "Stacked Bar Normalization and Variation",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/bar-stack-normalization-and-variation.webp"
+  },
+  {
+    "tag": "canvas/bar-drilldown",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "柱状图下钻",
+    "titleEn": "Bar Chart Drilldown Animation",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/bar-drilldown.webp"
+  },
+  {
+    "tag": "canvas/bar-race-country",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "动态排名柱",
+    "titleEn": "Bar Race",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/bar-race-country.webp"
+  },
+  {
+    "tag": "canvas/bar-rich-text",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "天气统计",
+    "titleEn": "Weather Statistics",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/bar-rich-text.webp"
+  },
+  {
+    "tag": "canvas/bar-animation-delay",
+    "group": "canvas",
+    "type": "bar",
+    "titleZh": "延迟生长动画",
+    "titleEn": "Animation Delay",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/bar-animation-delay.webp"
+  },
+  {
+    "tag": "canvas/pie-half-donut",
+    "group": "canvas",
+    "type": "pie",
+    "titleZh": "半圆环甜甜圈",
+    "titleEn": "Half Doughnut Chart",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/pie-half-donut.webp"
+  },
+  {
+    "tag": "canvas/pie-padAngle",
+    "group": "canvas",
+    "type": "pie",
+    "titleZh": "间隙饼图",
+    "titleEn": "Pie with padAngle",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/pie-padAngle.webp"
+  },
+  {
+    "tag": "canvas/pie-custom",
+    "group": "canvas",
+    "type": "pie",
+    "titleZh": "定制圆角饼图",
+    "titleEn": "Customized Pie",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/pie-custom.webp"
+  },
+  {
+    "tag": "canvas/pie-pattern",
+    "group": "canvas",
+    "type": "pie",
+    "titleZh": "纹理饼图",
+    "titleEn": "Texture on Pie Chart",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/pie-pattern.webp"
+  },
+  {
+    "tag": "canvas/calendar-pie",
+    "group": "canvas",
+    "type": "pie",
+    "titleZh": "日历饼图",
+    "titleEn": "Calendar Pie",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/calendar-pie.webp"
+  },
+  {
+    "tag": "canvas/scatter-effect",
+    "group": "canvas",
+    "type": "scatter",
+    "titleZh": "涟漪散点",
+    "titleEn": "Effect Scatter Chart",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/scatter-effect.webp"
+  },
+  {
+    "tag": "canvas/scatter-punchCard",
+    "group": "canvas",
+    "type": "scatter",
+    "titleZh": "打卡散点",
+    "titleEn": "Punch Card of Github",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/scatter-punchCard.webp"
+  },
+  {
+    "tag": "canvas/scatter-nebula",
+    "group": "canvas",
+    "type": "scatter",
+    "titleZh": "星云散点",
+    "titleEn": "Scatter Nebula",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/scatter-nebula.webp"
+  },
+  {
+    "tag": "canvas/scatter-stream-visual",
+    "group": "canvas",
+    "type": "scatter",
+    "titleZh": "流式散点",
+    "titleEn": "Visual interaction with stream",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/scatter-stream-visual.webp"
+  },
+  {
+    "tag": "canvas/scatter-symbol-morph",
+    "group": "canvas",
+    "type": "scatter",
+    "titleZh": "符号形变",
+    "titleEn": "Symbol Shape Morph",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/scatter-symbol-morph.webp"
+  },
+  {
+    "tag": "canvas/scatter-matrix",
+    "group": "canvas",
+    "type": "scatter",
+    "titleZh": "散点矩阵",
+    "titleEn": "Scatter Matrix",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/scatter-matrix.webp"
+  },
+  {
+    "tag": "canvas/radar-custom",
+    "group": "canvas",
+    "type": "radar",
+    "titleZh": "定制雷达图",
+    "titleEn": "Customized Radar Chart",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/radar-custom.webp"
+  },
+  {
+    "tag": "canvas/gauge-speed",
+    "group": "canvas",
+    "type": "gauge",
+    "titleZh": "速度仪表盘",
+    "titleEn": "Speed Gauge",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/gauge-speed.webp"
+  },
+  {
+    "tag": "canvas/gauge-ring",
+    "group": "canvas",
+    "type": "gauge",
+    "titleZh": "环形仪表盘",
+    "titleEn": "Ring Gauge",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/gauge-ring.webp"
+  },
+  {
+    "tag": "canvas/gauge-clock",
+    "group": "canvas",
+    "type": "gauge",
+    "titleZh": "时钟仪表盘",
+    "titleEn": "Clock",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/gauge-clock.webp"
+  },
+  {
+    "tag": "canvas/funnel-customize",
+    "group": "canvas",
+    "type": "funnel",
+    "titleZh": "定制漏斗",
+    "titleEn": "Customized Funnel",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/funnel-customize.webp"
+  },
+  {
+    "tag": "canvas/funnel-mutiple",
+    "group": "canvas",
+    "type": "funnel",
+    "titleZh": "双漏斗对比",
+    "titleEn": "Multiple Funnels",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/funnel-mutiple.webp"
+  },
+  {
+    "tag": "canvas/heatmap-cartesian",
+    "group": "canvas",
+    "type": "heatmap",
+    "titleZh": "笛卡尔热力图",
+    "titleEn": "Heatmap on Cartesian",
+    "descZh": "Canvas 2D 与动画交互",
+    "descEn": "Canvas 2D with animation and interaction.",
+    "apis": [
+      "Canvas",
+      "animation"
+    ],
+    "thumb": "images/examples/canvas/heatmap-cartesian.webp"
+  },
+  {
+    "tag": "svg/geo-organ",
+    "group": "svg",
+    "type": "map",
+    "titleZh": "器官数据人体图",
+    "titleEn": "Organ Data with SVG",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/geo-organ.webp"
+  },
+  {
+    "tag": "svg/geo-seatmap-flight",
+    "group": "svg",
+    "type": "map",
+    "titleZh": "航班座位图",
+    "titleEn": "Flight Seatmap with SVG",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/geo-seatmap-flight.webp"
+  },
+  {
+    "tag": "svg/geo-svg-lines",
+    "group": "svg",
+    "type": "map",
+    "titleZh": "地图飞线",
+    "titleEn": "GEO SVG Lines",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/geo-svg-lines.webp"
+  },
+  {
+    "tag": "svg/geo-svg-map",
+    "group": "svg",
+    "type": "map",
+    "titleZh": "中国地图",
+    "titleEn": "GEO SVG Map",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/geo-svg-map.webp"
+  },
+  {
+    "tag": "svg/geo-svg-scatter-simple",
+    "group": "svg",
+    "type": "map",
+    "titleZh": "地图散点",
+    "titleEn": "GEO SVG Scatter",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/geo-svg-scatter-simple.webp"
+  },
+  {
+    "tag": "svg/geo-svg-custom-effect",
+    "group": "svg",
+    "type": "map",
+    "titleZh": "地图自定义特效",
+    "titleEn": "GEO SVG with Customized Effect",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/geo-svg-custom-effect.webp"
+  },
+  {
+    "tag": "svg/tree-basic",
+    "group": "svg",
+    "type": "tree",
+    "titleZh": "从左到右树",
+    "titleEn": "From Left to Right Tree",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/tree-basic.webp"
+  },
+  {
+    "tag": "svg/tree-legend",
+    "group": "svg",
+    "type": "tree",
+    "titleZh": "多树图例",
+    "titleEn": "Multiple Trees",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/tree-legend.webp"
+  },
+  {
+    "tag": "svg/tree-orient-bottom-top",
+    "group": "svg",
+    "type": "tree",
+    "titleZh": "自下而上树",
+    "titleEn": "From Bottom to Top Tree",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/tree-orient-bottom-top.webp"
+  },
+  {
+    "tag": "svg/tree-orient-right-left",
+    "group": "svg",
+    "type": "tree",
+    "titleZh": "从右到左树",
+    "titleEn": "From Right to Left Tree",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/tree-orient-right-left.webp"
+  },
+  {
+    "tag": "svg/tree-polyline",
+    "group": "svg",
+    "type": "tree",
+    "titleZh": "折线树",
+    "titleEn": "Tree with Polyline Edge",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/tree-polyline.webp"
+  },
+  {
+    "tag": "svg/tree-radial",
+    "group": "svg",
+    "type": "tree",
+    "titleZh": "径向树",
+    "titleEn": "Radial Tree",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/tree-radial.webp"
+  },
+  {
+    "tag": "svg/tree-vertical",
+    "group": "svg",
+    "type": "tree",
+    "titleZh": "自上而下树",
+    "titleEn": "From Top to Bottom Tree",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/tree-vertical.webp"
+  },
+  {
+    "tag": "svg/treemap-disk",
+    "group": "svg",
+    "type": "treemap",
+    "titleZh": "磁盘占用树图",
+    "titleEn": "Disk Usage",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/treemap-disk.webp"
+  },
+  {
+    "tag": "svg/treemap-obama",
+    "group": "svg",
+    "type": "treemap",
+    "titleZh": "预算矩形树图",
+    "titleEn": "How $3.7 Trillion is Spent",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/treemap-obama.webp"
+  },
+  {
+    "tag": "svg/treemap-show-parent",
+    "group": "svg",
+    "type": "treemap",
+    "titleZh": "父级标签树图",
+    "titleEn": "Show Parent Labels",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/treemap-show-parent.webp"
+  },
+  {
+    "tag": "svg/treemap-visual",
+    "group": "svg",
+    "type": "treemap",
+    "titleZh": "渐变映射树图",
+    "titleEn": "Gradient Mapping",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/treemap-visual.webp"
+  },
+  {
+    "tag": "svg/treemap-sunburst-transition",
+    "group": "svg",
+    "type": "treemap",
+    "titleZh": "树图转旭日",
+    "titleEn": "Transition between Treemap and Sunburst",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG",
+      "fetch"
+    ],
+    "thumb": "images/examples/svg/treemap-sunburst-transition.webp"
+  },
+  {
+    "tag": "svg/sankey-vertical",
+    "group": "svg",
+    "type": "sankey",
+    "titleZh": "纵向桑基图",
+    "titleEn": "Sankey Orient Vertical",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/sankey-vertical.webp"
+  },
+  {
+    "tag": "svg/sankey-levels",
+    "group": "svg",
+    "type": "sankey",
+    "titleZh": "层级桑基图",
+    "titleEn": "Sankey with Levels Setting",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/sankey-levels.webp"
+  },
+  {
+    "tag": "svg/sankey-energy",
+    "group": "svg",
+    "type": "sankey",
+    "titleZh": "渐变桑基图",
+    "titleEn": "Gradient Edge",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/sankey-energy.webp"
+  },
+  {
+    "tag": "svg/sankey-nodeAlign-left",
+    "group": "svg",
+    "type": "sankey",
+    "titleZh": "左对齐桑基图",
+    "titleEn": "Node Align Left in Sankey",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/sankey-nodeAlign-left.webp"
+  },
+  {
+    "tag": "svg/sankey-nodeAlign-right",
+    "group": "svg",
+    "type": "sankey",
+    "titleZh": "右对齐桑基图",
+    "titleEn": "Node Align Right in Sankey",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/sankey-nodeAlign-right.webp"
+  },
+  {
+    "tag": "svg/chord-simple",
+    "group": "svg",
+    "type": "chord",
+    "titleZh": "和弦图",
+    "titleEn": "Chord Diagram",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/chord-simple.webp"
+  },
+  {
+    "tag": "svg/chord-style",
+    "group": "svg",
+    "type": "chord",
+    "titleZh": "渐变和弦图",
+    "titleEn": "Chord Diagram with Gradient",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/chord-style.webp"
+  },
+  {
+    "tag": "svg/chord-lineStyle-color",
+    "group": "svg",
+    "type": "chord",
+    "titleZh": "连线和弦图",
+    "titleEn": "Chord Line Style",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/chord-lineStyle-color.webp"
+  },
+  {
+    "tag": "svg/candlestick-simple",
+    "group": "svg",
+    "type": "candlestick",
+    "titleZh": "基础 K 线",
+    "titleEn": "Basic Candlestick",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/candlestick-simple.webp"
+  },
+  {
+    "tag": "svg/custom-ohlc",
+    "group": "svg",
+    "type": "candlestick",
+    "titleZh": "OHLC 图",
+    "titleEn": "OHLC Chart",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/custom-ohlc.webp"
+  },
+  {
+    "tag": "svg/candlestick-sh",
+    "group": "svg",
+    "type": "candlestick",
+    "titleZh": "上证指数 K 线",
+    "titleEn": "ShangHai Index",
+    "descZh": "路径、图层与矢量布局",
+    "descEn": "Paths, layers and vector layouts.",
+    "apis": [
+      "SVG"
+    ],
+    "thumb": "images/examples/svg/candlestick-sh.webp"
+  }
+]

@@ -61,7 +61,7 @@ export interface TreeResultType {
     root: string
 
     /**
-     * 树的宽数
+     * 树在非层级方向的归一化跨度（用于计算结点间距）
      */
     size: number
 }

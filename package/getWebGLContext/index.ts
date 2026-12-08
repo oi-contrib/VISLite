@@ -1,12 +1,18 @@
 import getWebGLContext from "../../src/common/webgl/getWebGLContext"
-import type { WebGLmodeType } from "../../types/getWebGLContext"
+import type { WebGLmodeType, WebGLContextOptionsType } from "../../types/getWebGLContext"
 
-export default (el: HTMLElement | null, scale: number = 1, mode?: WebGLmodeType) => {
+export default (el: HTMLElement | null, scale: number = 1, mode?: WebGLmodeType, options?: WebGLContextOptionsType) => {
     if (!el) {
         throw new Error("VISLite getWebGLContext:The mount point requires an HTMLElement type but encountered null.")
     }
 
     const width = el.clientWidth, height = el.clientHeight
+
+    const pixelRatio = options && options.pixelRatio !== undefined && options.pixelRatio > 0
+        ? options.pixelRatio
+        : 1
+    const prepend = options ? options.prepend === true : false
+    const context = options && options.context ? options.context : {}
 
     let ViewCanvas: HTMLCanvasElement | null = null
 
@@ -27,21 +33,36 @@ export default (el: HTMLElement | null, scale: number = 1, mode?: WebGLmodeType)
     if (!ViewCanvas) {
 
         ViewCanvas = document.createElement('canvas')
-        el.appendChild(ViewCanvas)
+
+        // 默认仍然追加到末尾；只有显式 prepend 才插到最前面
+        if (prepend) {
+            el.insertBefore(ViewCanvas, el.firstChild)
+        } else {
+            el.appendChild(ViewCanvas)
+        }
 
         _el._vislite_webgl_canvas_ = ViewCanvas
 
         el.setAttribute('vislite', 'WebGL')
 
+    } else if (prepend && ViewCanvas.parentNode === el && el.firstChild !== ViewCanvas) {
+        // 复用缓存画布时，如果要求前置且当前不在首位，则调整顺序
+        el.insertBefore(ViewCanvas, el.firstChild)
     }
 
     // 设置画布大小
+    const pixelWidth = pixelRatio === 1 ? width : Math.round(width * pixelRatio)
+    const pixelHeight = pixelRatio === 1 ? height : Math.round(height * pixelRatio)
 
     ViewCanvas.style.width = width + "px"
-    ViewCanvas.setAttribute('width', width + "")
+    ViewCanvas.setAttribute('width', pixelWidth + "")
 
     ViewCanvas.style.height = height + "px"
-    ViewCanvas.setAttribute('height', height + "")
+    ViewCanvas.setAttribute('height', pixelHeight + "")
 
-    return getWebGLContext(ViewCanvas, scale, {}, mode)
+    if (options && options.zIndex !== undefined) {
+        ViewCanvas.style.zIndex = options.zIndex + ""
+    }
+
+    return getWebGLContext(ViewCanvas, scale, context, mode)
 }

@@ -1,0 +1,59 @@
+<header>
+    <span class="zh-content">WebGL 画布黑屏 / 白屏</span>
+    <span class="en-content">WebGL canvas is black or blank</span>
+</header>
+<p>
+    <span class="zh-content">WebGL 不像 Canvas 有默认的白色底，它默认是透明的，叠在页面背景上往往看起来像「什么都没有」。排查时按「有没有上下文 → 有没有清屏 → 有没有画进来」三步走。</span>
+    <span class="en-content">Unlike Canvas, a WebGL canvas has no white background; it is transparent by default and often looks empty. Check in order: context, clear, draw.</span>
+</p>
+
+<h2>
+    <span class="zh-content">一、先确认拿到了上下文</span>
+    <span class="en-content">1. Confirm the context exists</span>
+</h2>
+<pre tag="javascript">
+import { getWebGLContext } from "vislite";
+
+var el = document.getElementById("content");
+var painter = getWebGLContext(el, 1, "aspectFill");
+
+// 浏览器不支持时这里会直接抛错：
+// Non canvas or browser does not support webgl.
+</pre>
+<p>
+    <span class="zh-content">容器必须有实际宽高，否则画布像素是 0。无头浏览器、部分虚拟机、关闭硬件加速的环境可能拿不到上下文，这种情况只能降级成 Canvas 或 2D 方案。</span>
+    <span class="en-content">The container needs a real size, otherwise the canvas is 0×0. Headless browsers, some VMs and hardware-acceleration-off environments may fail to provide a context; fall back to Canvas in that case.</span>
+</p>
+
+<h2>
+    <span class="zh-content">二、每帧要清颜色和深度</span>
+    <span class="en-content">2. Clear colour and depth each frame</span>
+</h2>
+<pre tag="javascript">
+// 深色背景 / 白色背景，取决于你想看到什么
+painter.clearColor(1, 1, 1, 1);
+painter.clear(painter.COLOR_BUFFER_BIT | painter.DEPTH_BUFFER_BIT);
+</pre>
+<p>
+    <span class="zh-content">只清 <span class="special">COLOR_BUFFER_BIT</span> 会留下上一帧的深度值，转起来的 3D 图会出现残影或穿插错乱；只清深度则颜色会累积。两个位要一起清。</span>
+    <span class="en-content">Clearing only <span class="special">COLOR_BUFFER_BIT</span> keeps stale depth and causes ghosting or wrong intersections; clearing only depth accumulates colour. Clear both bits.</span>
+</p>
+
+<h2>
+    <span class="zh-content">三、画了但看不见</span>
+    <span class="en-content">3. Drawn but invisible</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">坐标超出 NDC 范围（-1 ~ 1）：顶点被裁剪，画面自然空白。先用一个固定坐标的小三角形确认管线通不通。</span>
+        <span class="en-content">Vertices outside NDC (-1..1) are clipped. Test with a fixed triangle first.</span>
+    </li>
+    <li>
+        <span class="zh-content">没有 <span class="special">shader.use()</span>、缓冲区没 <span class="special">write</span>、或者 <span class="special">drawArrays</span> 的数量算成 0。</span>
+        <span class="en-content">Missing <span class="special">shader.use()</span>, empty buffer, or a zero count passed to <span class="special">drawArrays</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content">同一个容器既 <span class="special">new Canvas</span> 又 <span class="special">getWebGLContext</span>：会生成两张叠在一起的画布，后加的那张盖住前一张，看起来像「画不出来」。用两个容器，或用 <span class="special">{ zIndex }</span> 控制层序。</span>
+        <span class="en-content">Using both <span class="special">new Canvas</span> and <span class="special">getWebGLContext</span> on one container stacks two canvases and one hides the other. Use separate containers or <span class="special">{ zIndex }</span>.</span>
+    </li>
+</ul>

@@ -7,7 +7,12 @@ WebGL 相关模块，用于 3D 图形渲染。**仅支持 H5 端**（桌面与�
 ```js
 import { getWebGLContext } from 'vislite';
 
-var gl = getWebGLContext(document.getElementById('canvas'), 1, 'scaleToFill');
+var gl = getWebGLContext(document.getElementById('canvas'), 1, 'scaleToFill', {
+    pixelRatio: 2,
+    prepend: true,
+    zIndex: 1,
+    context: { alpha: true, antialias: true }
+});
 ```
 
 ### 参数说明
@@ -18,10 +23,17 @@ var gl = getWebGLContext(document.getElementById('canvas'), 1, 'scaleToFill');
   - `scaleToFill`：拉伸填充（默认）
   - `aspectFit`：保持比例完整显示
   - `aspectFill`：保持比例覆盖容器
+- **options**: 画布和上下文选项，可选，**2.0.0 新增**
+  - `pixelRatio`：像素比，默认 `1`；只放大 backing store，不改变 CSS 尺寸
+  - `prepend`：是否把画布插入容器首位，默认 `false`（追加到末尾）
+  - `zIndex`：画布 `z-index`，不传则不设置
+  - `context`：透传给 `canvas.getContext("webgl", context)` 的 `WebGLContextAttributes`
 
 ### 返回值
 
-返回 `WebGLRenderingContext`（WebGL 1）。如果需要 WebGL2，请直接使用原生 `canvas.getContext('webgl2')`。
+返回 `WebGLRenderingContext`（WebGL 1）。返回前已经根据 `scale` 和 `mode` 设置好 `viewport`，并开启 `DEPTH_TEST`、把 `depthFunc` 设置为 `LEQUAL`。
+
+如果需要 WebGL2，请直接使用原生 `canvas.getContext('webgl2')`。
 
 > 注意：v2.0.0 起 WebGL 画布与 Canvas 画布分开缓存，同一个容器可以先后使用两种画笔，但视觉上会叠加两个 canvas，建议一个容器只使用一种画笔。
 
@@ -48,13 +60,24 @@ var shader = new Shader(gl).compile(
 
 ### 方法
 
-- `compile(vertexShaderSource, fragmentShaderSource)`: 编译并链接程序（会抛错提示编译/链接失败原因）
+- `compile(vertexShaderSource, fragmentShaderSource)`: 编译并链接程序（会抛错提示编译/链接失败原因），并清空 `attribute / uniform` 位置缓存
 - `use()`: 使用该程序（必须晚于 `compile`）
+- `attribute(name)`: 获取 attribute 位置，按变量名缓存，未找到返回 `-1`（**2.0.0 新增**）
+- `uniform(name)`: 获取 uniform 位置，按变量名缓存，未找到返回 `null`（**2.0.0 新增**）
+- `matrix4(name, value)`: 设置 mat4 uniform，`value` 支持 `Float32Array | number[]`（**2.0.0 新增**）
+- `float(name, value)`: 设置 float uniform（**2.0.0 新增**）
+- `int(name, value)`: 设置 int uniform（**2.0.0 新增**）
+- `vec3(name, x, y, z)`: 设置 vec3 uniform（**2.0.0 新增**）
+- `destroy()`: 释放着色器程序并清空位置缓存（**2.0.0 新增**）
+
+以上设置方法在 uniform 不存在时会安全忽略，并返回当前实例，支持链式调用。`attribute` 和 `uniform` 必须在 `compile` 之后调用，否则会抛错。
 
 ## Buffer（缓冲区）
 
 ```js
 import { Buffer } from 'vislite';
+
+var shader = new Shader(gl).compile(vertexShaderSource, fragmentShaderSource).use();
 
 var buffer = new Buffer(gl)          // 第二个参数传 true 表示索引缓冲区
     .use()                            // 绑定缓冲区（先于 write）
@@ -62,15 +85,21 @@ var buffer = new Buffer(gl)          // 第二个参数传 true 表示索引缓�
         -0.5, -0.5,
          0.5, -0.5,
          0.0,  0.5
-    ]))
-    .divide(0, 2, 2);                 // location, 每个顶点分量数, 顶点分量总数（用作 stride）
+    ]), gl.STATIC_DRAW)               // usage 可选，默认 STATIC_DRAW
+    .divide(
+        shader.attribute('position'), // location
+        2,                            // size，每个顶点的分量数
+        2                             // stride，每组数据的元素个数
+    );
 ```
 
 ### 方法
 
 - `use()`: 绑定到 `ARRAY_BUFFER` 或 `ELEMENT_ARRAY_BUFFER`
-- `write(data)`: 写入 `Uint8Array` / `Int16Array` / `Uint16Array` / `Int32Array` / `Uint32Array` / `Float32Array`
-- `divide(location, size, stride, offset)`: 分配 attribute 并启用，`stride` 与 `offset` 以“分量个数”为单位，内部会乘以元素字节数
+- `write(data, usage)`: 写入 `Uint8Array` / `Int16Array` / `Uint16Array` / `Int32Array` / `Uint32Array` / `Float32Array`；`usage` 可选，默认 `STATIC_DRAW`，动态数据可传 `DYNAMIC_DRAW`
+- `divide(location, size, stride, offset, type, normalized)`: 分配 attribute 并启用。`stride` 与 `offset` 以“元素个数”为单位，内部会乘以 `BYTES_PER_ELEMENT`；`type` 默认 `FLOAT`，`normalized` 默认 `false`
+- `update(data, offset)`: 更新缓冲区部分数据，`offset` 是**字节偏移**，默认 `0`（**2.0.0 新增**）
+- `dispose()`: 释放缓冲区（**2.0.0 新增**）
 
 ## Texture（纹理）
 
@@ -117,7 +146,7 @@ new Buffer(gl).use().write(new Float32Array([
     -0.5, -0.5,
      0.5, -0.5,
      0.0,  0.5
-])).divide(0, 2, 2);
+])).divide(shader.attribute('position'), 2, 2);
 
 gl.clearColor(0, 0, 0, 0);
 gl.clear(gl.COLOR_BUFFER_BIT);
