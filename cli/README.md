@@ -1,6 +1,6 @@
 # @vislite/cli
 
-VISLite 官方命令行工具，提供内置 skills 文档分发与支付宝小程序组件构建。
+VISLite ( https://github.com/oi-contrib/VISLite ) 官方命令行工具，提供内置 skills 文档分发与支付宝小程序组件构建。
 
 > v2.0.0 起，CLI 与 skills 不再随 `vislite` 主包分发，需要单独安装。
 > CLI 与 `vislite` 版本锁步，请使用与库相同的版本号。

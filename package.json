@@ -1,6 +1,6 @@
 {
   "name": "vislite",
-  "version": "1.12.0",
+  "version": "2.0.0-next.2",
   "description": "灵活、快速、简单的数据可视化交互式跨端前端库",
   "main": "./lib/index.umd.min.js",
   "module": "./lib/index.es.js",
@@ -23,16 +23,15 @@
     ".mailmap"
   ],
   "scripts": {
-    "install:all": "npm install && npm run install:uniapp2 && npm run install:uniapp3 && npm run install:alipay && npm run install:miniprogram",
+    "install:all": "npm install && npm run sync:version && npm run install:uniapp2 && npm run install:uniapp3 && npm run install:alipay && npm run install:miniprogram",
     "install:uniapp2": "npm --prefix test/uniapp2 install",
     "install:uniapp3": "npm --prefix test/uniapp3 install",
     "install:alipay": "npm --prefix test/alipay install && npm --prefix test/alipay run build",
     "install:miniprogram": "npm --prefix test/miniprogram install",
     "dev": "webpack serve --config ./build/webpack.config.js",
-    "build": "oipage-cli disk -d ./lib && node ./build/pkg.js",
-    "test": "karma start ./build/karma.config.js --single-run",
+    "build": "npm run sync:version && oipage-cli disk -d ./lib && node ./build/pkg.js",
     "test:ci": "karma start ./build/karma.config.js --single-run",
-    "test:unit": "npm run test --workspace @vislite/unit",
+    "test:unit": "npm run test --workspace @vislite/unit-test",
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"src/**/*.ts\" \"package/**/*.ts\" --fix",
     "pack:check": "npm pack --dry-run",
@@ -50,7 +49,9 @@
     "dev:uniapp3:mp-weixin": "npm --prefix test/uniapp3 run dev:mp-weixin",
     "prepublishOnly": "node ./scripts/publish.js --mode=error",
     "publish": "npm run build && node ./scripts/publish.js --mode=publish",
-    "check:exports": "node ./scripts/check-exports.js"
+    "lint:check": "eslint \"src/**/*.ts\" \"package/**/*.ts\"",
+    "check:exports": "node ./scripts/check-exports.js",
+    "sync:version": "node ./scripts/sync-version.js"
   },
   "workspaces": [
     "test/benchmark",

@@ -27,23 +27,11 @@
 
 ## 2. 版本策略
 
-1. 采用语义化版本，预发布顺序：`alpha` → `beta` → `rc` → `next` → 正式版。
-2. **`vislite` 与 `@vislite/cli` 版本锁步**，两个 `package.json` 的 `version` 必须完全一致，`npm run publish` 会强制校验。
+1. 采用语义化版本，预发布顺序：`alpha` → `beta` → `rc` → 正式版（`next`是一次大版本变更前的独立预演，不再此顺序中）。
+2. **`vislite` 与 `@vislite/cli` 版本锁步**，两个 `package.json` 的 `version` 必须完全一致，`npm run publish` 会强制校验。CLI 的 `peerDependencies.vislite` 跟随主版本（如 `^2.0.0-0`），由同步脚本按根版本推导。
 3. 同一大版本内保证向下兼容；确实需要破坏兼容的改动放到下一个大版本，并在 CHANGELOG 中单独标注。
-4. 预发布版本号建议使用 `2.0.0-next.N` 递增，便于反复演练真实发布链路；正式版只在维护者确认后发布。
 
-修改版本号的推荐顺序（先子包、后根包，保证 tag 打在包含两者变更的提交上）：
-
-```bash
-# 1) 先改 CLI 版本（不提交、不打 tag）
-npm version 2.0.0-next.1 --workspace @vislite/cli --no-git-tag-version
-
-# 2) 再改根包版本（会提交工作区变更并打 tag v2.0.0-next.1）
-npm version 2.0.0-next.1
-
-# 3) 确认两个包版本一致
-node -e "const a=require('./package.json'),b=require('./cli/package.json');console.log(a.version,b.version)"
-```
+> 修改根 `package.json` 的 `version` 后，执行 `npm run build` 即可自动完成所有版本号同步。
 
 ---
 
@@ -64,7 +52,7 @@ CHANGELOG 只允许三个大类：**修复bug**、**优化改造**、**新增功
 ```bash
 npm run typecheck     # tsc --noEmit
 npm run lint:check    # eslint（只检查，不改写）
-npm run build         # 生成 lib（含 lib/index.es.js）、types/module.d.ts、docs/js/system.js
+npm run build         # 生成 lib（含 lib/index.es.js）、types/module.d.ts
 npm run test:ci       # karma 单次运行
 npm run pack:check    # npm pack --dry-run
 node ./scripts/check-package.js   # 包内容白名单校验

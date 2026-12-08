@@ -6,6 +6,38 @@ var FullViews = [];
 // 英文显示状态
 var englishVisible = false;
 
+// 主题：亮 / 暗，默认跟随系统
+function getSystemDark() {
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function applyTheme(theme) {
+    var root = document.documentElement;
+    var dark = theme === 'dark';
+    if (dark) {
+        root.setAttribute('data-theme', 'dark');
+    } else {
+        root.setAttribute('data-theme', 'light');
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#1e2430' : '#ffffff');
+}
+
+// 切换亮 / 暗主题，并持久化
+function toggleTheme() {
+    var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    var next = current === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('vislite_theme', next); } catch (e) { }
+    applyTheme(next);
+}
+
+// 初始化主题：优先本地缓存，其次系统偏好
+function initThemeStatus() {
+    var saved = null;
+    try { saved = localStorage.getItem('vislite_theme'); } catch (e) { }
+    applyTheme(saved === 'dark' || saved === 'light' ? saved : (getSystemDark() ? 'dark' : 'light'));
+}
+
 // 切换英文显示/隐藏
 function toggleEnglish() {
     englishVisible = !englishVisible;

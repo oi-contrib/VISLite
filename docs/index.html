@@ -11,19 +11,32 @@
     <link rel="shortcut icon" href="./images/logo.png">
     <meta name="keywords"
         content="zxl20070701 1904314465@qq.com vislite svg webgl typescript canvas vue uniapp miniprogram image2d image3d">
-    <script src="./js/pageby-0.1.0.js"></script>
-    <link rel="stylesheet" href="./styles/common.css">
-    <script src="./js/system.js"></script>
-    <script src="./js/tool.js"></script>
-    <script src="./js/menu.js"></script>
+    <script>
+        // 首屏前恢复主题，避免暗色用户刷新时白屏闪烁
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem('vislite_theme'); } catch (e) { }
+            var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            if (dark) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1e2430');
+            }
+        })();
+    </script>
+    <script src="./js/pageby-0.1.0.js?v=7"></script>
+    <link rel="stylesheet" href="./styles/common.css?v=7">
+    <script src="./js/system.js?v=7"></script>
+    <script src="./js/tool.js?v=7"></script>
+    <script src="./js/menu.js?v=7"></script>
     <script>
         // 控制是否需要缓存
         var host = window.location.host;
         window.needCache = !(/^127\.0\.0\.1/.test(host) || /^localhost/.test(host) || host == "");
 
-        // 初始化英文状态
+        // 初始化英文状态与主题状态
         window.addEventListener('DOMContentLoaded', function () {
             initEnglishStatus();
+            initThemeStatus();
         });
     </script>
 </head>
@@ -80,6 +93,15 @@
         </span>
         <span class="github link" onclick="openBlankPage('https://github.com/oi-contrib/VISLite')"
             title="项目仓库地址，包含源码、文档、例子、测试等">GitHub</span>
+        <span id="theme-toggle" onclick="toggleTheme()" title="切换明暗主题" aria-label="切换明暗主题">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+        </span>
         <span id="lang-toggle" onclick="toggleEnglish()" title="切换英文显示">
             <span class="zh-menu">English</span>
             <span class="en-menu">中文</span>
@@ -123,10 +145,15 @@
 
     <!-- 解释说明 -->
     <div class="explain-view" id="explain-root">
-        <button id="explain-close-id">
-            关闭
-        </button>
-        <div class="content" id="explain-content-id">
+        <div class="panel">
+            <button id="explain-close-id" aria-label="关闭" title="关闭">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+            <div class="content" id="explain-content-id">
+            </div>
         </div>
     </div>
 

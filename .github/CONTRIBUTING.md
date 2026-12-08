@@ -3,7 +3,7 @@
 ## 环境搭建
 
 * 需要安装 [Node.js](http://nodejs.org/)。
-* 克隆仓库到本地后，执行 ```npm install``` 安装开发依赖。
+* 克隆仓库到本地后，执行 ```npm install``` 安装开发依赖；安装后会自动把根 `package.json` 的版本号同步到 CLI 包与文档站（详见 `docs/SOP.md` 第 2 节）。
 * 安装EditorConfig插件来规范编辑器。
 
 ## 开发

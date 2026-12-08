@@ -1,5 +1,5 @@
 {
-  "name": "@vislite/alipay",
+  "name": "@vislite/alipay-test",
   "version": "0.0.0",
   "private": true,
   "scripts": {
@@ -7,5 +7,8 @@
   },
   "dependencies": {
     "vislite": "file:../.."
+  },
+  "devDependencies": {
+    "@vislite/cli": "file:../../cli"
   }
 }

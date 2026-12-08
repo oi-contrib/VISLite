@@ -608,6 +608,21 @@ painter.onlyView(flag)
     <span class="zh-content">如果flag为true，那么后续所有的操作都不会同步到区域中，只会被呈现到画布中，重新设置成false即可退出绘制模式。</span>
     <span class="en-content">If flag is true, all subsequent operations will not be synchronized to the region, only rendered to the canvas. Set to false to exit draw mode.</span>
 </p>
+<h3>
+    <span class="zh-content">清空区域</span>
+    <span class="en-content">Clear Region</span>
+</h3>
+<div class="version">
+    <span class="zh-content">2.0.0 新增</span>
+    <span class="en-content">Added in 2.0.0</span>
+</div>
+<p>
+    <span class="zh-content">清空区域映射表与区域画布。清空后需要重新绘制，才会重新记录区域：</span>
+    <span class="en-content">Clear the region mapping table and region canvas. After clearing, you need to redraw before regions are recorded again:</span>
+</p>
+<pre tag="javascript">
+painter.clearRegion()
+</pre>
 <h2>
     <span class="zh-content">原生画笔</span>
     <span class="en-content">Native Painter</span>
@@ -685,4 +700,53 @@ ctxRegion.fillRect(0, 0, 100, 50)
 painter.install(methods: {
     [key: string]: Function
 });
+</pre>
+<h3>
+    <span class="zh-content">事件绑定</span>
+    <span class="en-content">Bind Event</span>
+</h3>
+<div class="version">
+    <span class="zh-content">1.2.0 新增；2.0.0 起支持 touch 等没有 offsetX/offsetY 的事件</span>
+    <span class="en-content">Added in 1.2.0; since 2.0.0 supports touch events without offsetX/offsetY</span>
+</div>
+<p>
+    <span class="zh-content">为画布绑定交互事件。回调参数依次为命中的区域名称、点击位置 x 与 y（仅 H5 可用）。对于 touch 等没有 offsetX/offsetY 的事件，库内会根据触点坐标自动换算相对画布的位置：</span>
+    <span class="en-content">Bind an interaction event to the canvas. The callback receives the hit region name and the click position x, y (H5 only). For touch events without offsetX/offsetY, the position relative to the canvas is automatically computed from the touch point:</span>
+</p>
+<pre tag="javascript">
+painter.bind(eventName, function(regionName, x, y) {
+    // todo
+})
+</pre>
+<h3>
+    <span class="zh-content">解绑事件</span>
+    <span class="en-content">Unbind Event</span>
+</h3>
+<div class="version">
+    <span class="zh-content">2.0.0 新增</span>
+    <span class="en-content">Added in 2.0.0</span>
+</div>
+<p>
+    <span class="zh-content">解绑已绑定的事件；不传事件名称时，表示解绑全部事件：</span>
+    <span class="en-content">Unbind a bound event. Omitting the event name unbinds all events:</span>
+</p>
+<pre tag="javascript">
+painter.off(eventName)
+// 解绑全部事件
+painter.off()
+</pre>
+<h3>
+    <span class="zh-content">销毁画笔</span>
+    <span class="en-content">Destroy Painter</span>
+</h3>
+<div class="version">
+    <span class="zh-content">2.0.0 新增</span>
+    <span class="en-content">Added in 2.0.0</span>
+</div>
+<p>
+    <span class="zh-content">解绑全部事件，并移除画笔创建的画布（仅 H5 可用）。一般在组件卸载或页面销毁时调用：</span>
+    <span class="en-content">Unbind all events and remove the canvas created by the painter (H5 only). Usually called when the component or page is destroyed:</span>
+</p>
+<pre tag="javascript">
+painter.destroy()
 </pre>

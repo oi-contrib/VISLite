@@ -39,6 +39,15 @@
     --text: #334155;
     --text-soft: #64748b;
 
+    /* 表面色（随主题切换） */
+    --bg-body: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-soft: var(--gray-50);
+    --bg-inset: var(--gray-100);
+    --code-bg: var(--gray-50);
+    --table-stripe: #fcfdff;
+    --shadow-color: rgba(15, 23, 42, .08);
+
     /* 字体 */
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
         "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
@@ -63,9 +72,10 @@ body {
     font-size: 16px;
     line-height: 1.6;
     color: var(--text);
-    background-color: #ffffff;
+    background-color: var(--bg-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color .25s ease, color .25s ease;
 }
 
 /* 滚动条 */
@@ -100,7 +110,7 @@ body>header {
     align-items: center;
     gap: 4px;
     padding: 0 16px;
-    background-color: #ffffff;
+    background-color: var(--bg-surface);
     border-bottom: 1px solid var(--line);
     position: relative;
     z-index: 10;
@@ -273,7 +283,7 @@ body>div.nav>span#lang-toggle {
     font-weight: 600;
     text-align: center;
     color: var(--gray-600);
-    background-color: var(--gray-50);
+    background-color: var(--bg-soft);
     border: 1px solid var(--line-strong);
     border-radius: 999px;
     letter-spacing: .02em;
@@ -299,7 +309,7 @@ body>div.nav>span#lang-toggle:hover {
     font-weight: 500 !important;
     font-style: normal;
     color: var(--gray-500) !important;
-    background-color: var(--gray-50);
+    background-color: var(--bg-soft);
     border: 1px solid var(--line);
     border-radius: 4px;
     vertical-align: 1px;
@@ -320,7 +330,7 @@ body>div.menu {
     height: calc(100vh - var(--head-h));
     overflow: auto;
     overscroll-behavior: contain;
-    background-color: #ffffff;
+    background-color: var(--bg-surface);
     border-right: 1px solid var(--line);
     padding: 16px 14px 48px;
     user-select: none;
@@ -480,7 +490,7 @@ body>div.content {
     height: calc(100dvh - var(--head-h) - var(--tab-h));
     overflow: auto;
     overscroll-behavior: contain;
-    background-color: #ffffff;
+    background-color: var(--bg-body);
     padding: 32px 40px 72px;
 }
 
@@ -665,7 +675,7 @@ body>div.content[fullview="yes"] {
     padding: 14px 18px 14px 48px;
     font-size: 15px;
     line-height: 1.7;
-    background-color: var(--gray-50);
+    background-color: var(--bg-soft);
     border: 1px solid var(--line);
     border-left: 3px solid var(--primary-color);
     border-radius: 8px;
@@ -757,7 +767,7 @@ body>div.content[fullview="yes"] {
     margin: 18px 0;
     border-radius: 10px;
     border: 1px solid var(--line);
-    background-color: #ffffff;
+    background-color: var(--bg-surface);
 }
 
 /* 图片 + 说明一起出现时更紧凑 */
@@ -780,7 +790,7 @@ body>div.content[fullview="yes"] {
     position: relative;
     margin: 16px 0 !important;
     padding: 14px 16px !important;
-    background-color: var(--gray-50) !important;
+    background-color: var(--code-bg) !important;
     border: 1px solid var(--line);
     border-radius: 10px;
     font-size: 13px !important;
@@ -803,19 +813,23 @@ body>div.content[fullview="yes"] {
 }
 
 .pageby-pre>.copy-icon {
-    right: 6px !important;
-    top: 6px !important;
+    right: 8px !important;
+    top: 8px !important;
     z-index: 2;
-    width: 28px !important;
-    height: 28px !important;
-    opacity: .75;
+    height: 24px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--text-soft);
     border-radius: 6px;
     /* 与代码块同色，遮住下方横向滚动过去的内容 */
-    background-color: var(--gray-50) !important;
-    /* 图标本体固定尺寸，和复制提示气泡等高 */
-    background-size: 22px auto !important;
-    background-position: center center !important;
-    transition: opacity .2s ease, background-color .2s ease;
+    background-color: var(--code-bg) !important;
+    cursor: pointer;
+    transition: color .2s ease, background-color .2s ease;
 }
 
 /* 代码块与表格的横向滚动条收细，避免在 Windows 下出现厚重的一条 */
@@ -855,7 +869,7 @@ body>div.content[fullview="yes"] {
     bottom: 1px;
     z-index: 1;
     width: 36px;
-    background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, #ffffff 72%);
+    background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, var(--bg-surface) 72%);
     border-radius: 0 9px 9px 0;
     pointer-events: none;
 }
@@ -869,43 +883,16 @@ body>div.content[fullview="yes"] {
     bottom: 0;
     z-index: 1;
     width: 58px;
-    background: linear-gradient(to right, rgba(248, 250, 252, 0) 0%, var(--gray-50) 62%);
+    background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, var(--code-bg) 62%);
     border-radius: 0 10px 10px 0;
     pointer-events: none;
 }
 
 .pageby-pre>.copy-icon:hover {
-    opacity: 1;
+    color: var(--text);
     background-color: var(--gray-200) !important;
 }
 
-/* 复制反馈：提示气泡与按钮同高、同基线，避免一高一低 */
-.pageby-pre>.copy-icon[copied] {
-    outline: none !important;
-    border-radius: 6px;
-}
-
-.pageby-pre>.copy-icon[copied]::before {
-    content: attr(data-before);
-    position: absolute;
-    top: 3px;
-    right: 34px;
-    padding: 0 9px;
-    height: 22px;
-    line-height: 22px;
-    box-sizing: border-box;
-    font-size: 11px;
-    font-weight: 500;
-    text-align: center;
-    white-space: nowrap;
-    color: #ffffff;
-    background-color: var(--gray-800);
-    border-radius: 6px;
-}
-
-.pageby-pre>.copy-icon[copied='no']::before {
-    background-color: #dc2626;
-}
 
 
 /* ==========================================================================
@@ -920,7 +907,7 @@ body>div.content[fullview="yes"] {
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background-color: #ffffff;
+    background-color: var(--bg-surface);
 }
 
 .content table {
@@ -951,12 +938,12 @@ body>div.content[fullview="yes"] {
 .content table th {
     color: var(--gray-800);
     font-weight: 600;
-    background-color: var(--gray-50);
+    background-color: var(--bg-soft);
     white-space: nowrap;
 }
 
 .content table>thead>tr {
-    background-color: var(--gray-50);
+    background-color: var(--bg-soft);
 }
 
 .content table tr:last-child td {
@@ -964,11 +951,11 @@ body>div.content[fullview="yes"] {
 }
 
 .content table>tbody>tr:nth-child(even) {
-    background-color: #fcfdff;
+    background-color: var(--table-stripe);
 }
 
 .content table>tbody>tr:hover {
-    background-color: var(--gray-50);
+    background-color: var(--bg-soft);
 }
 
 
@@ -985,7 +972,7 @@ body>div.fixed {
     height: calc(100dvh - var(--head-h) - var(--tab-h));
     overflow: auto;
     overscroll-behavior: contain;
-    background-color: #ffffff;
+    background-color: var(--bg-surface);
     border-left: 1px solid var(--line);
     padding: 24px 14px 40px;
     user-select: none;
@@ -1049,11 +1036,11 @@ body div.example-view {
     position: relative;
     margin: 22px 0;
     font-size: 0;
-    background: #ffffff;
+    background: var(--bg-surface);
     border: 1px solid var(--line);
     border-radius: 10px;
     overflow: auto;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    box-shadow: 0 1px 2px var(--shadow-color);
     transition: border-color .2s ease, box-shadow .2s ease;
 }
 
@@ -1067,7 +1054,7 @@ body div.example-view {
     border: none;
     outline: none;
     display: block;
-    background-color: #ffffff;
+    background-color: var(--bg-surface);
 }
 
 .example-view>.toggle-btn {
@@ -1079,7 +1066,7 @@ body div.example-view {
     font-size: 13px;
     font-weight: 500;
     color: var(--gray-600);
-    background-color: var(--gray-50);
+    background-color: var(--bg-soft);
     border-top: 1px solid var(--line);
     cursor: pointer;
     user-select: none;
@@ -1100,7 +1087,7 @@ body div.example-view {
     font-size: 13px;
     line-height: 1.7;
     color: var(--gray-800);
-    background-color: var(--gray-50);
+    background-color: var(--code-bg);
     border: none;
     border-top: 1px solid var(--line);
     outline: none;
@@ -1155,7 +1142,7 @@ a.to-editor-btn {
     font-weight: 500;
     color: var(--gray-600);
     text-decoration: none;
-    background-color: #ffffff;
+    background-color: var(--bg-surface);
     border: 1px solid var(--line-strong);
     border-radius: 8px;
     transition: all .2s ease;
@@ -1206,54 +1193,65 @@ a.to-editor-btn svg {
     backdrop-filter: blur(3px);
 }
 
-.explain-view>div {
+.explain-view>.panel {
     position: fixed;
     top: 32px;
-    right: 16px;
-    width: calc(100vw - var(--menu-w) - 32px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100vw - 32px);
     max-width: 900px;
     height: calc(100vh - 64px);
     height: calc(100dvh - 64px);
-    overflow: auto;
+    overflow: hidden;
     overscroll-behavior: contain;
-    background-color: #ffffff;
-    font-size: 0;
-    white-space: normal;
+    background-color: var(--bg-surface);
     border: 1px solid var(--line);
     border-radius: 12px;
-    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, .25);
+    box-shadow: 0 24px 48px -12px var(--shadow-color);
+}
+
+.explain-view>.panel>.content {
+    height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    font-size: 0;
+    white-space: normal;
     padding: 28px 32px 40px;
 }
 
-.explain-view>div::-webkit-scrollbar {
+.explain-view>.panel>.content::-webkit-scrollbar {
     width: 0;
     height: 0;
 }
 
-.explain-view>button {
-    position: fixed;
-    top: 44px;
-    right: 28px;
+.explain-view>.panel>button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    left: auto;
     z-index: 101;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 32px;
     height: 32px;
-    font-size: 0;
+    color: var(--text-soft);
     background-color: var(--gray-100);
-    background-image: url("../images/close-pink.png");
-    background-repeat: no-repeat;
-    background-position: center center;
-    background-size: 16px auto;
-    /* 让粉色关闭图标收敛成中性灰，贴合整体色调 */
-    filter: grayscale(100%);
     border: none;
     border-radius: 50%;
     outline: none;
     cursor: pointer;
-    transition: background-color .2s ease;
+    transition: background-color .2s ease, color .2s ease;
 }
 
-.explain-view>button:hover {
+.explain-view>.panel>button:hover {
+    color: var(--text);
     background-color: var(--gray-200);
+}
+
+/* 标题右侧为关闭按钮预留空间，避免长标题被压住 */
+.explain-view .content>header {
+    padding-right: 44px;
 }
 
 
@@ -1294,10 +1292,10 @@ a.to-editor-btn svg {
     font-size: 13px;
     line-height: 1.5;
     color: var(--gray-700);
-    background-color: #ffffff;
+    background-color: var(--bg-surface);
     border: 1px solid var(--line);
     border-radius: 10px;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, .1);
+    box-shadow: 0 8px 24px var(--shadow-color);
     white-space: nowrap;
     user-select: none;
     /* 默认收起，鼠标移到猫咪上再出现，避免常驻压住右侧目录 */
@@ -1323,7 +1321,7 @@ a.to-editor-btn svg {
     bottom: -6px;
     width: 10px;
     height: 10px;
-    background-color: #ffffff;
+    background-color: var(--bg-surface);
     border-right: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
     transform: rotate(45deg);
@@ -1514,7 +1512,7 @@ body.show-en div.cat .en-menu {
     }
 
     body>div.nav>span:active {
-        background-color: var(--gray-50) !important;
+        background-color: var(--bg-soft) !important;
     }
 
     body>div.nav>span[active='yes'] {
@@ -1535,11 +1533,11 @@ body.show-en div.cat .en-menu {
         color: var(--primary-color) !important;
     }
 
-    /* GitHub 与语言切换挪到顶部栏右侧，不占 Tab 行 */
+    /* GitHub、主题、语言切换挪到顶部栏右侧，不占 Tab 行 */
     body>div.nav>span.github {
         position: fixed;
         top: 12px;
-        right: 76px;
+        right: 116px;
         z-index: 13;
         flex: 0 0 auto;
         width: 32px;
@@ -1556,7 +1554,19 @@ body.show-en div.cat .en-menu {
     }
 
     body>div.nav>span.github:hover {
-        background-color: var(--gray-100);
+        background-color: var(--bg-soft);
+    }
+
+    body>div.nav>span#theme-toggle {
+        position: fixed;
+        top: 13px;
+        right: 76px;
+        z-index: 13;
+        flex: 0 0 auto;
+        width: 30px;
+        height: 30px;
+        margin: 0;
+        padding: 0;
     }
 
     body>div.nav>span#lang-toggle {
@@ -1730,7 +1740,7 @@ body.show-en div.cat .en-menu {
     }
 
     .menu li span[tag]:hover {
-        background-color: var(--gray-50);
+        background-color: var(--bg-soft);
         color: var(--primary-color);
     }
 
@@ -1845,8 +1855,9 @@ body.show-en div.cat .en-menu {
     }
 
     .pageby-pre>.copy-icon {
-        width: 26px !important;
-        height: 26px !important;
+        height: 24px;
+        padding: 0 9px;
+        font-size: 11px;
     }
 
     .table-scroll {
@@ -1901,21 +1912,26 @@ body.show-en div.cat .en-menu {
     }
 
     /* 弹层铺满 */
-    .explain-view>div {
+    .explain-view>.panel {
         top: 8px;
         right: 8px;
         left: 8px;
+        transform: none;
         width: auto;
         max-width: none;
         height: calc(100vh - 16px);
         height: calc(100dvh - 16px);
-        padding: 20px 16px 40px;
         border-radius: 10px;
     }
 
-    .explain-view>button {
-        top: 20px;
-        right: 20px;
+    .explain-view>.panel>.content {
+        padding: 20px 16px 40px;
+    }
+
+    .explain-view>.panel>button {
+        top: 16px;
+        right: 16px;
+        left: auto;
         width: 28px;
         height: 28px;
     }
@@ -1968,4 +1984,164 @@ body.show-en div.cat .en-menu {
         animation-duration: .001ms !important;
         animation-iteration-count: 1 !important;
     }
+}
+
+
+/* ==========================================================================
+   主题切换：暗色（参考 webpack 文档站深灰蓝配色）
+   ========================================================================== */
+
+/* 主题按钮：与语言切换同款胶囊，纯图标，PC / 平板 / 手机复用 */
+body>div.nav>span#theme-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-left: 4px;
+    padding: 0;
+    color: var(--gray-600);
+    background-color: var(--bg-soft);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+body>div.nav>span#theme-toggle:hover {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+    background-color: var(--primary-soft);
+}
+
+#theme-toggle .icon-moon {
+    display: none;
+}
+
+/* 暗色下：展示月亮图标（表示当前为暗色，点击切回亮色） */
+html[data-theme='dark'] #theme-toggle .icon-sun {
+    display: none;
+}
+
+html[data-theme='dark'] #theme-toggle .icon-moon {
+    display: block;
+}
+
+/* 暗色变量覆盖 */
+html[data-theme='dark'] {
+    --primary-color: #60a5fa;
+    --primary-dark: #3b82f6;
+    --primary-soft: rgba(96, 165, 250, .14);
+    --accent-color: #38bdf8;
+
+    --gray-50: #232a36;
+    --gray-100: #2a323f;
+    --gray-200: #3a4351;
+    --gray-300: #4b5563;
+    --gray-400: #6b7280;
+    --gray-500: #94a3b8;
+    --gray-600: #cbd5e1;
+    --gray-700: #e2e8f0;
+    --gray-800: #f1f5f9;
+    --gray-900: #f8fafc;
+
+    --line: #2a323f;
+    --line-strong: #3a4351;
+    --heading: #f1f5f9;
+    --text: #cbd5e1;
+    --text-soft: #94a3b8;
+
+    --bg-body: #1e2430;
+    --bg-surface: #252c38;
+    --bg-soft: #2a323f;
+    --bg-inset: #1a2029;
+    --code-bg: #1a2029;
+    --table-stripe: #232a36;
+    --shadow-color: rgba(0, 0, 0, .35);
+}
+
+/* 暗色下少量需要跟随表面反白的细节 */
+html[data-theme='dark'] .content .pip-block {
+    background-color: var(--gray-100);
+    color: var(--gray-800);
+}
+
+html[data-theme='dark'] .content .warn {
+    background-color: rgba(239, 68, 68, .1);
+}
+
+html[data-theme='dark'] .content .version {
+    background-color: var(--primary-soft);
+}
+
+/* 暗色下滚动条提亮一档，避免融进背景 */
+html[data-theme='dark'] ::-webkit-scrollbar-thumb {
+    background-color: var(--gray-300);
+}
+
+html[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--gray-400);
+}
+
+/* 着色器给代码文字内联了 style.color（内联样式），普通规则压不过，
+   必须用 !important。内联色会被浏览器归一化成 rgb(...)，所以按 rgb 子串匹配。
+   暗色下默认黑字提亮到正文亮色，注释/符号/函数名/字符串/关键字分别调色 */
+html[data-theme='dark'] .pageby-pre pre span {
+    color: var(--text) !important;
+}
+
+/* 注释 原 rgb(106, 153, 85) */
+html[data-theme='dark'] .pageby-pre pre span[style*="106, 153, 85"] {
+    color: #8bc98a !important;
+}
+
+/* 符号 原 rgb(158, 158, 158) */
+html[data-theme='dark'] .pageby-pre pre span[style*="158, 158, 158"] {
+    color: var(--gray-400) !important;
+}
+
+/* 函数名/结点蓝 原 rgb(30, 80, 179) / rgb(30, 131, 177) */
+html[data-theme='dark'] .pageby-pre pre span[style*="30, 80, 179"],
+html[data-theme='dark'] .pageby-pre pre span[style*="30, 131, 177"] {
+    color: #7db4f5 !important;
+}
+
+/* 字符串棕 原 rgb(172, 76, 30) */
+html[data-theme='dark'] .pageby-pre pre span[style*="172, 76, 30"] {
+    color: #d98a5f !important;
+}
+
+/* 关键字红 原 rgb(255, 0, 0) */
+html[data-theme='dark'] .pageby-pre pre span[style*="255, 0, 0"] {
+    color: #f87171 !important;
+}
+
+/* 暗色下灰色 logo 菱形提亮一档，避免融进深底；OI 黄标保留原色 */
+html[data-theme='dark'] body>header>h2 {
+    filter: brightness(1.35);
+}
+
+/* 菜单展开箭头是黑色三角 PNG，深底下反白提亮，保证层级可辨 */
+html[data-theme='dark'] .menu li[is-open] > span,
+html[data-theme='dark'] .menu li:not([is-open]) > span {
+    filter: invert(30%) brightness(1.1);
+}
+
+/* 代码块复制按钮为文字按钮，颜色随主题变量自适应 */
+html[data-theme='dark'] .pageby-pre > .copy-icon {
+    color: var(--text-soft);
+    background-color: var(--gray-100) !important;
+}
+
+/* 复制反馈：按钮自身切换文案与语义配色，不再用左侧拼接气泡。
+   选择器加 body 前缀提特异性，确保能压过上面的主题基础按钮态。 */
+body .pageby-pre > .copy-icon[copied='yes'] {
+    background-color: var(--primary-soft) !important;
+    color: var(--primary-color) !important;
+}
+
+body .pageby-pre > .copy-icon[copied='no'] {
+    background-color: var(--error-color) !important;
+    color: #ffffff !important;
 }

@@ -47,9 +47,8 @@ declare module "vislite/lib/${bundlename}/${filename}.js"{
 `)
 }
 
-fs.writeFileSync("./docs/js/system.js", `window.VISLite_system = {
-    "version": "${packageJson.version}"
-};`)
+// docs/js/system.js 的版本号由 scripts/sync-version.js 在 npm install 时同步，
+// 不再由构建流程生成。
 
 console.log(`\x1b[31m
 > Rollup 打包
