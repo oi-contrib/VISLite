@@ -74,12 +74,18 @@ if (mode !== "publish") {
     process.exit(1)
 }
 
+// Windows 上 npm 实际是 npm.cmd，Node 18.20 / 20.12 起
+// spawn(shell:false) 直接执行 .cmd 会抛 ENOENT / EINVAL，
+// 导致 whoami、pack、publish 全部"静默失败"，从而误报"未登录 npm"。
+// 因此 Windows 下统一走 shell。
+const isWindows = process.platform === "win32"
+
 function run(command, args, options = {}) {
     return spawnSync(command, args, Object.assign({
         stdio: "inherit",
         cwd: rootDir,
         env: process.env,
-        shell: false
+        shell: isWindows
     }, options))
 }
 
@@ -88,7 +94,7 @@ function capture(command, args, options = {}) {
         cwd: rootDir,
         env: process.env,
         encoding: "utf-8",
-        shell: false
+        shell: isWindows
     }, options))
 }
 
@@ -217,8 +223,12 @@ function checkLogin() {
     if (isDryRun) return
 
     const result = capture("npm", ["whoami", "--registry", registry])
-    if (result.status !== 0 || !String(result.stdout).trim()) {
-        console.error(color.red("✘ 未登录 npm，请先执行 npm login"))
+    if (result.error || result.status !== 0 || !String(result.stdout).trim()) {
+        console.error(color.red(`✘ 未登录 npm（${registry}），请先执行：`))
+        console.error(color.yellow(`    npm login --registry ${registry}`))
+        // 把真实错误打出来，避免 ENOENT / EINVAL 之类的调用失败被误读成"没登录"
+        if (result.error) console.error(color.yellow(`  底层错误：${result.error.code || result.error.message}`))
+        if (result.stderr) console.error(String(result.stderr).trim())
         process.exit(1)
     }
     console.log(color.green(`✔ 已登录：${String(result.stdout).trim()}`))
