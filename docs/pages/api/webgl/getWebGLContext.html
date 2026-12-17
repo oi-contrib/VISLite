@@ -2,10 +2,8 @@
     <span class="zh-content">画笔</span>
     <span class="en-content">Painter</span>
 </header>
-<div class="version">
-    <span class="zh-content">0.3.0 新增</span>
-    <span class="en-content">Added in 0.3.0</span>
-</div>
+<p class="version-line"><span class="tag-version">0.3.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
 <h2>
     <span class="zh-content">引入</span>
     <span class="en-content">Import</span>
@@ -41,13 +39,13 @@
     </li>
     <li>
         mode：
-        <span class="zh-content">设置画布缩放模式，可选（v0.8.0开始支持）</span>
-        <span class="en-content">Set canvas scale mode, optional (supported from v0.8.0)</span>
+        <span class="zh-content">设置画布缩放模式，可选，默认scaleToFill</span>
+        <span class="en-content">Set canvas scale mode, optional, default scaleToFill</span>
     </li>
     <li>
         options：
-        <span class="zh-content">画布和上下文选项，可选（2.0.0 开始支持），详见下文</span>
-        <span class="en-content">Canvas and context options, optional (supported from 2.0.0), see below</span>
+        <span class="zh-content">画布和上下文选项，可选，包含像素比、插入位置、zIndex、上下文属性，以及 webgl2 / autoResize 开关，详见下文</span>
+        <span class="en-content">Canvas and context options, optional, including pixel ratio, insert position, zIndex, context attributes, and the webgl2 / autoResize switches; see below</span>
     </li>
 </ol>
 <p>
@@ -59,9 +57,8 @@
     </button>
     <span class="zh-content">。</span>
 </p>
-<h3>
-    mode
-</h3>
+<h3>mode</h3>
+<p class="version-line"><span class="tag-version">0.8.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 <p>
     <span class="zh-content">画布缩放模式表示，如果画布和页面存放位置大小比例不一致的时候，如何出来，具体的可以查看：</span>
     <span class="en-content">Canvas scale mode indicates how to handle it when the ratio between canvas and page position is inconsistent. For details:</span>
@@ -70,13 +67,9 @@
     <span class="zh-content">WebGL画布缩放模式（mode）</span>
     <span class="en-content">WebGL Canvas Scale Mode</span>
 </button>
-<h3>
-    options
-</h3>
-<div class="version">
-    <span class="zh-content">2.0.0 新增</span>
-    <span class="en-content">Added in 2.0.0</span>
-</div>
+<h3>options</h3>
+<p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
 <p>
     <span class="zh-content">options 用于控制画布创建和 WebGL 上下文属性：</span>
     <span class="en-content">options controls canvas creation and WebGL context attributes:</span>
@@ -114,4 +107,30 @@
 <p>
     <span class="zh-content">返回的 painter 已经根据 scale 和 mode 设置好 viewport，并开启了 DEPTH_TEST、把 depthFunc 设置为 LEQUAL。</span>
     <span class="en-content">The returned painter already has its viewport set from scale and mode, with DEPTH_TEST enabled and depthFunc set to LEQUAL.</span>
+</p>
+
+<h3>webgl2 / autoResize</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">options 里另有两个 VisLite 自己的开关，默认都关闭，不影响旧的四个参数：</span>
+    <span class="en-content">options also carries two VisLite-specific switches, both off by default, leaving the original four arguments untouched:</span>
+</p>
+<pre tag="javascript">
+    let painter = getWebGLContext(el, 1, "scaleToFill", {
+        webgl2: true,      // 优先尝试 WebGL2，失败时回退 WebGL1
+        autoResize: true   // 跟随元素尺寸自动调整视口
+    })
+</pre>
+<h3>updateViewport / dispose</h3>
+<p>
+    <span class="zh-content">开启 autoResize 后，返回值上会多两个方法：updateViewport 立即同步视口，dispose 停止监听并释放资源。它们是不可枚举属性，不会影响遍历，也不会出现在旧代码的对象打印结果里：</span>
+    <span class="en-content">With autoResize enabled the returned object also exposes two methods: updateViewport syncs the viewport immediately and dispose stops observing and releases resources. They are non-enumerable, so iteration and object printing are unaffected:</span>
+</p>
+<pre tag="javascript">
+    painter.updateViewport()
+    painter.dispose()
+</pre>
+<p>
+    <span class="zh-content">没有开启 autoResize 时不存在 dispose，与旧版保持一致。</span>
+    <span class="en-content">dispose only exists when autoResize is enabled, matching older releases.</span>
 </p>

@@ -1,0 +1,112 @@
+<header>
+    <span class="zh-content">轨道交互</span>
+    <span class="en-content">orbitControl</span>
+</header>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
+<h2>
+    <span class="zh-content">引入</span>
+    <span class="en-content">Import</span>
+</h2>
+<pre tag="javascript">
+import orbitControl from "vislite/orbit"
+</pre>
+<h2>
+    <span class="zh-content">语法</span>
+    <span class="en-content">Syntax</span>
+</h2>
+<p>
+    <span class="zh-content">把一个 <span class="special">OrbitCamera</span>（或任何有 <span class="special">rotate / zoom / pan</span> 方法的对象）交给它，就获得拖拽旋转、滚轮缩放、右键平移和触摸手势。它只改相机参数，不负责重绘，所以重绘时机仍由你掌握。</span>
+    <span class="en-content">Hand it an <span class="special">OrbitCamera</span> (or anything exposing <span class="special">rotate / zoom / pan</span>) and you get drag-to-rotate, wheel zoom, right-button pan and touch gestures. It only mutates the camera; rendering stays in your hands.</span>
+</p>
+<pre tag="javascript">
+let control = orbitControl(el, camera, {
+    rotateSpeed: 1,
+    zoomSpeed: 1,
+    minDistance: 0.5,
+    maxDistance: 50,
+    damping: 0,
+    pan: false,
+    wheel: true,
+    touch: true
+})
+</pre>
+<h3>options</h3>
+<ol>
+    <li>
+        <span class="zh-content"><span class="special">rotateSpeed</span>：旋转灵敏度，默认 <span class="special">1</span>。内部按画布高度折算成弧度（<span class="special">PI / 画布高度</span>），所以 1 大致是「拖满整块画布 ≈ 转 180°」；觉得跟手过头就调小到 0.4 ~ 0.6；</span>
+        <span class="en-content"><span class="special">rotateSpeed</span>: rotation sensitivity, default <span class="special">1</span>. It is scaled by the canvas height (<span class="special">PI / height</span>), so 1 means roughly "drag the full height ≈ 180°"; lower it to 0.4–0.6 if it feels too fast.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">zoomSpeed</span>：滚轮缩放灵敏度，默认 <span class="special">1</span>；</span>
+        <span class="en-content"><span class="special">zoomSpeed</span>: wheel zoom sensitivity, default <span class="special">1</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">minDistance</span> / <span class="special">maxDistance</span>：相机到目标的距离上下限，默认 <span class="special">0.5</span> 和 <span class="special">50</span>；</span>
+        <span class="en-content"><span class="special">minDistance</span> / <span class="special">maxDistance</span>: clamps for the camera distance, defaulting to <span class="special">0.5</span> and <span class="special">50</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">damping</span>：惯性阻尼，默认 <span class="special">0</span> 表示关闭；给个 0.05 ~ 0.15 会有松手继续滑一段的手感，内部用 requestAnimationFrame 自行收尾；</span>
+        <span class="en-content"><span class="special">damping</span>: inertia, default <span class="special">0</span> (off). Values around 0.05–0.15 keep rotating briefly after release, finished internally with requestAnimationFrame.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">pan</span>：右键平移，<span class="special">默认关闭</span>，需要时显式传 <span class="special">pan: true</span>——很多看板场景不希望用户把模型拖出画面；</span>
+        <span class="en-content"><span class="special">pan</span>: right-button pan, <span class="special">off by default</span>; pass <span class="special">pan: true</span> explicitly — many dashboards prefer to keep the model centred.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">wheel</span> / <span class="special">touch</span>：滚轮缩放、触摸手势（单指旋转、双指缩放平移），默认都开启；</span>
+        <span class="en-content"><span class="special">wheel</span> / <span class="special">touch</span>: wheel zoom and touch gestures (one finger rotates, two fingers zoom/pan), both on by default.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">invertX</span> / <span class="special">invertY</span>：分别翻转水平、垂直拖拽方向，默认 <span class="special">false</span>（物体跟手）。</span>
+        <span class="en-content"><span class="special">invertX</span> / <span class="special">invertY</span>: flip the horizontal or vertical drag direction, default <span class="special">false</span> (the object follows the pointer).</span>
+    </li>
+</ol>
+
+<h2>
+    <span class="zh-content">返回值</span>
+    <span class="en-content">Returns</span>
+</h2>
+<p>
+    <span class="zh-content">返回一个控制器对象，方法如下：</span>
+    <span class="en-content">It returns a controller object with:</span>
+</p>
+<ol>
+    <li>
+        <span class="zh-content"><span class="special">update()</span>：手动同步一次相机（挂在自己渲染循环里时用），返回控制器本身；</span>
+        <span class="en-content"><span class="special">update()</span>: sync the camera once, for use inside your own render loop; returns the controller.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">enable()</span> / <span class="special">disable()</span>：临时开关全部交互（比如进编辑模式时先锁住相机），返回控制器本身；</span>
+        <span class="en-content"><span class="special">enable()</span> / <span class="special">disable()</span>: toggle all interaction, e.g. lock the camera while editing; returns the controller.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">destroy()</span>：解绑所有监听并还原元素的 touch-action，销毁后不可复用。</span>
+        <span class="en-content"><span class="special">destroy()</span>: unbind every listener and restore touch-action.</span>
+    </li>
+</ol>
+
+<h2>
+    <span class="zh-content">示例</span>
+    <span class="en-content">Example</span>
+</h2>
+<pre tag="javascript">
+import VISLite from "vislite"
+import OrbitCamera from "vislite/camera"
+import orbitControl from "vislite/orbit"
+
+let canvas = new VISLite.Canvas(el)
+let camera = new OrbitCamera({ distance: 6 })
+
+// pan: true 才开启右键平移，damping 给个小值就有松手继续滑的手感
+let control = orbitControl(canvas.el, camera, { damping: 0.08, pan: true })
+
+function frame() {
+    control.update()   // 有阻尼时推动相机逐步逼近目标姿态
+    canvas.clear()
+    // 用 camera.matrix() 做投影
+    window.requestAnimationFrame(frame)
+}
+
+window.requestAnimationFrame(frame)
+</pre>

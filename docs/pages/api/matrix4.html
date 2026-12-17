@@ -30,8 +30,8 @@ let matrix4 = new Matrix4(initMatrix4)
 </h3>
 <h4>value</h4>
 <p>
-    <span class="zh-content">返回matrix4当前记录的内部矩阵：</span>
-    <span class="en-content">Returns the internal matrix currently stored in matrix4:</span>
+    <span class="zh-content">返回matrix4当前记录的内部矩阵（是内部数组本身，不是副本，直接修改它会改变矩阵）：</span>
+    <span class="en-content">Returns the internal matrix currently stored in matrix4 (the internal array itself, not a copy; modifying it changes the matrix):</span>
 </p>
 <pre tag="javascript">
     let val=matrix4.value()
@@ -94,8 +94,8 @@ let matrix4 = new Matrix4(initMatrix4)
 </pre>
 <h4>scale</h4>
 <p>
-    <span class="zh-content">以点(cx, cy, cz)为中心，分别在x、y和z方向上缩放xTimes、yTimes和zTimes倍（其中cx、cy和cz都可以不传递，默认0）：</span>
-    <span class="en-content">Scale by xTimes, yTimes, and zTimes in the x, y, and z directions respectively, centered at point (cx, cy, cz). cx, cy, and cz are optional, defaulting to 0:</span>
+    <span class="zh-content">以点(cx, cy, cz)为中心，分别在x、y和z方向上缩放xTimes、yTimes和zTimes倍（其中zTimes默认1，cx、cy和cz都可以不传递，默认0）：</span>
+    <span class="en-content">Scale by xTimes, yTimes, and zTimes in the x, y, and z directions respectively, centered at point (cx, cy, cz). zTimes defaults to 1, and cx, cy, and cz are optional, defaulting to 0:</span>
 </p>
 <pre tag="javascript">
     matrix4.scale(xTimes, yTimes, zTimes, cx, cy, cz)
@@ -126,10 +126,7 @@ let matrix4 = new Matrix4(initMatrix4)
     <span class="zh-content">相机矩阵</span>
     <span class="en-content">Camera Matrices</span>
 </h3>
-<div class="version">
-    <span class="zh-content">2.0.0 新增</span>
-    <span class="en-content">Added in 2.0.0</span>
-</div>
+<p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 <p>
     <span class="zh-content">perspective 和 lookAt 和 move、rotate、scale 一样，都是左乘到当前矩阵，并返回当前实例，支持链式调用。</span>
     <span class="en-content">Like move, rotate and scale, perspective and lookAt left-multiply the current matrix and return the current instance for chaining.</span>
@@ -161,3 +158,60 @@ let matrix4 = new Matrix4(initMatrix4)
         .perspective(50 * Math.PI / 180, 4 / 3, 0.1, 100)
         .value()
 </pre>
+<h3>
+    <span class="zh-content">矩阵工具</span>
+    <span class="en-content">Matrix Utilities</span>
+</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<h4>clone</h4>
+<p>
+    <span class="zh-content">复制一份当前矩阵，返回新的 Matrix4 实例，修改副本不会影响原矩阵：</span>
+    <span class="en-content">Return a copy of the current matrix as a new Matrix4 instance; modifying the copy does not affect the original:</span>
+</p>
+<pre tag="javascript">
+    let copy = matrix4.clone()
+</pre>
+<h4>transpose</h4>
+<p>
+    <span class="zh-content">把当前矩阵转置，返回当前实例：</span>
+    <span class="en-content">Transpose the current matrix and return the current instance:</span>
+</p>
+<pre tag="javascript">
+    matrix4.transpose()
+</pre>
+<h4>invert</h4>
+<p>
+    <span class="zh-content">求逆矩阵，返回当前实例。矩阵不可逆（行列式为 0）时抛出错误，矩阵保持原样：</span>
+    <span class="en-content">Invert the current matrix and return the current instance. If the matrix is singular, an error is thrown and the matrix is left unchanged:</span>
+</p>
+<pre tag="javascript">
+    matrix4.invert()
+</pre>
+<h4>ortho</h4>
+<p>
+    <span class="zh-content">生成正交投影矩阵，参数分别是左右上下和近远裁剪面。和 perspective 一样左乘到当前矩阵：</span>
+    <span class="en-content">Build an orthographic projection matrix from left, right, bottom, top and the near/far clipping planes. Like perspective, it left-multiplies the current matrix:</span>
+</p>
+<pre tag="javascript">
+    matrix4.ortho(left, right, bottom, top, near, far)
+</pre>
+<h4>useArray</h4>
+<p>
+    <span class="zh-content">和 use 的结果一致，但把结果写入传入的数组，避免每帧新建数组。最后一个参数 out 可以不传：</span>
+    <span class="en-content">Same result as use(), but writes into the provided array to avoid allocating a new one every frame. The out argument is optional:</span>
+</p>
+<pre tag="javascript">
+    matrix4.useArray(out, x, y, z, w)
+</pre>
+<h4>toFloat32Array</h4>
+<p>
+    <span class="zh-content">把矩阵转换成 <span class="special">Float32Array</span>，可以直接交给 <span class="special">uniformMatrix4fv</span>：</span>
+    <span class="en-content">Convert the matrix to a <span class="special">Float32Array</span> that can be passed straight to <span class="special">uniformMatrix4fv</span>:</span>
+</p>
+<pre tag="javascript">
+    painter.uniformMatrix4fv(location, false, matrix4.toFloat32Array())
+</pre>
+<p>
+    <span class="zh-content">另外两点行为调整：<span class="special">scale</span> 的 zTimes 现在默认 1（只缩放 x、y 时不会再压平 z 轴）；<span class="special">move</span> 传入零向量时直接返回，矩阵保持不变，不再产生 NaN。</span>
+    <span class="en-content">Two behaviour tweaks as well: zTimes of <span class="special">scale</span> now defaults to 1, so scaling only x and y no longer flattens z; <span class="special">move</span> with a zero vector returns immediately and leaves the matrix unchanged instead of producing NaN.</span>
+</p>

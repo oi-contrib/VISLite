@@ -36,32 +36,27 @@ import { Matrix4 } from "vislite";
 var DEG = Math.PI / 180;
 var width = el.clientWidth, height = el.clientHeight;
 
-// 标准透视矩阵（列主序），fovy 是弧度
-function perspective(fovy, aspect, near, far) {
-    var f = 1 / Math.tan(fovy * 0.5);
-    var nf = 1 / (near - far);
-    return [
-        f / aspect, 0, 0, 0,
-        0, f, 0, 0,
-        0, 0, (far + near) * nf, -1,
-        0, 0, 2 * far * near * nf, 0
-    ];
-}
-
-var projection = perspective(45 * DEG, width / height, 0.1, 100);
+// 标准透视矩阵：fovy 是弧度，aspect 用画布宽高比
+var projection = new Matrix4()
+    .perspective(45 * DEG, width / height, 0.1, 100)
+    .toFloat32Array();
 
 // 相机在原点：先把模型绕 Y 轴转一点，再平移到 z = -3
 var model = new Matrix4()
     .rotate(0.5, 0, 1, 0)
     .move(3, 0, 0, -1)
-    .value();
+    .toFloat32Array();
 
 painter.uniformMatrix4fv(u_projection, false, projection);
 painter.uniformMatrix4fv(u_model, false, model);
 </pre>
 <p>
-    <span class="zh-content">顶点着色器里写 <span class="special">u_projection * u_model * vec4(position, 1.0)</span>：先做模型变换，再做投影。若相机不在原点，还需要一个视图矩阵 <span class="special">V</span>，顺序是 <span class="special">P * V * M * p</span>；<span class="special">Matrix4.move/rotate/scale</span> 只处理模型这一段，不要把它们和相机混在一起。</span>
-    <span class="en-content">In the vertex shader write <span class="special">u_projection * u_model * vec4(position, 1.0)</span>: model first, then projection. If the camera is not at the origin, add a view matrix <span class="special">V</span> and use <span class="special">P * V * M * p</span>; <span class="special">Matrix4.move/rotate/scale</span> only handles the model, not the camera.</span>
+    <span class="zh-content"><span class="special">perspective</span> 内部就是那几行推导：先把 <span class="special">f = 1 / tan(fovy / 2)</span> 算出来，再按列主序填 <span class="special">f / aspect</span>、<span class="special">(far + near) / (near - far)</span> 这些项。所以正常开发直接调它，不需要自己展开；手写一遍的价值在于看懂矩阵里每个数的来历。</span>
+    <span class="en-content">Internally <span class="special">perspective</span> is exactly that derivation: compute <span class="special">f = 1 / tan(fovy / 2)</span> and fill column-major entries such as <span class="special">f / aspect</span> and <span class="special">(far + near) / (near - far)</span>. In normal work you just call it; writing it once by hand is only about understanding where each number comes from.</span>
+</p>
+<p>
+    <span class="zh-content">顶点着色器里写 <span class="special">u_projection * u_model * vec4(position, 1.0)</span>：先做模型变换，再做投影。若相机不在原点，还需要一个视图矩阵 <span class="special">V</span>，顺序是 <span class="special">P * V * M * p</span>，<span class="special">V</span> 可以用 <span class="special">new Matrix4().lookAt(eye, center, up)</span> 得到；<span class="special">Matrix4.move/rotate/scale</span> 只处理模型这一段，不要把它们和相机混在一起。</span>
+    <span class="en-content">In the vertex shader write <span class="special">u_projection * u_model * vec4(position, 1.0)</span>: model first, then projection. If the camera is not at the origin, add a view matrix <span class="special">V</span> and use <span class="special">P * V * M * p</span>; build <span class="special">V</span> with <span class="special">new Matrix4().lookAt(eye, center, up)</span>. <span class="special">Matrix4.move/rotate/scale</span> only handles the model, not the camera.</span>
 </p>
 <p>
     <span class="zh-content">所有角度参数都是弧度，不是角度。列主序矩阵传给 <span class="special">uniformMatrix4fv</span> 时第二个参数传 <span class="special">false</span>，不要转置。</span>
@@ -85,7 +80,7 @@ var toNdcY = function (py) { return 1 - py / el.clientHeight * 2; };
     <span class="zh-content">把三个像素坐标换算成 NDC，再直接画一个三角形：</span>
     <span class="en-content">Convert three pixel positions to NDC and draw a triangle:</span>
 </p>
-<example tag="course/webgl-matrix_1" height="340px"></example>
+<example tag="course/webgl-matrix_1" height="340px" entry="demo/course/webgl-matrix_1.html"></example>
 
 <h2>
     <span class="zh-content">四、四个常见坑</span>
@@ -109,4 +104,3 @@ var toNdcY = function (py) { return 1 - py / el.clientHeight * 2; };
         <span class="en-content">Remember the second <span class="special">uniformMatrix4fv</span> argument is <span class="special">transpose</span>; <span class="special">Matrix4.value()</span> is already column-major, so pass <span class="special">false</span>.</span>
     </li>
 </ul>
-

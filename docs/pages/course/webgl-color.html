@@ -1,0 +1,141 @@
+<header>
+    <span class="zh-content">颜色与配色</span>
+    <span class="en-content">Color &amp; Palettes</span>
+</header>
+<h2>
+    <span class="zh-content">颜色要做的三件事</span>
+    <span class="en-content">Three Jobs for Color</span>
+</h2>
+<p>
+    <span class="zh-content">图形里出现颜色，基本只为了三件事：<span class="special">分类</span>（这是第几组）、<span class="special">明暗</span>（这块面朝哪边）、<span class="special">过渡</span>（数值从低到高）。前两件事在一张图里同时出现，就很容易乱：十个系列十个主色，再各自算深浅，手写十六进制很快就会失控。</span>
+    <span class="en-content">Color in a chart does three jobs: classify (which series), shade (which way a face points) and interpolate (value from low to high). When two of them appear at once — ten series, each with its own light and dark faces — hand-written hex values fall apart quickly.</span>
+</p>
+<p>
+    <span class="zh-content">VISLite 把这件事分成两层：<span class="special">getLoopColors</span> 在主包里，负责“给第 n 个系列一个颜色”；<span class="special">vislite/color</span> 是独立子模块，负责“把一个颜色变亮、变暗、混色”。</span>
+    <span class="en-content">VISLite splits the job in two: <span class="special">getLoopColors</span> in the main bundle hands out a color per series; <span class="special">vislite/color</span> is a separate submodule that lightens, darkens and blends an existing color.</span>
+</p>
+<h2>
+    <span class="zh-content">分类配色：getLoopColors</span>
+    <span class="en-content">Classifying: getLoopColors</span>
+</h2>
+<pre tag="javascript">
+import { getLoopColors } from "vislite"
+
+var colors = getLoopColors(12);          // 至少 12 个颜色
+colors[3];                               // 第 4 个系列取色
+</pre>
+<p>
+    <span class="zh-content">基础色只有 9 个：<span class="special">#5470c6 #91cc75 #fac858 #ee6666 #73c0de #3ba272 #fc8452 #9a60b4 #ea7ccc</span>。请求数量不超过 9 时直接返回整组、不做裁剪；超过 9 时按顺序循环拼接，所以第 10 个颜色会和第 1 个重复。第二个参数可以整体指定透明度，第三个参数可以换成自己的基础色数组。</span>
+    <span class="en-content">There are nine base colors: <span class="special">#5470c6 #91cc75 #fac858 #ee6666 #73c0de #3ba272 #fc8452 #9a60b4 #ea7ccc</span>. Ask for nine or fewer and the whole palette comes back untrimmed; beyond nine it repeats in order, so the tenth color equals the first. The second argument sets opacity for the whole set, and the third lets you supply your own base colors.</span>
+</p>
+<pre tag="javascript">
+getLoopColors(12, 0.35);                 // 半透明的一组
+getLoopColors(12, 1, function (alpha) {  // 换成品牌色
+    return ["#2563eb", "#0ea5e9", "#14b8a6"];
+});
+</pre>
+<h2>
+    <span class="zh-content">明暗与过渡：vislite/color</span>
+    <span class="en-content">Shading and Blending: vislite/color</span>
+</h2>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content"><span class="special">vislite/color</span> 新增</span><span class="en-content"><span class="special">vislite/color</span> added</span></span></p>
+<p>
+    <span class="zh-content">三个函数，签名短到不用记：<span class="special">parse</span> 把颜色字符串拆成数组，<span class="special">shade</span> 整体缩放明度，<span class="special">mix</span> 在两色之间插值。它们和 <span class="special">camera</span> / <span class="special">geometry</span> 一样是独立入口，不占主包体积。</span>
+    <span class="en-content">Three tiny functions: <span class="special">parse</span> splits a color string into numbers, <span class="special">shade</span> scales brightness, <span class="special">mix</span> interpolates between two colors. Like <span class="special">camera</span> and <span class="special">geometry</span> it is its own entry and adds nothing to the main bundle.</span>
+</p>
+<pre tag="javascript">
+import color from "vislite/color";
+
+color.parse("#4a90d9");               // [74, 144, 217, 255]
+color.shade("#4a90d9", 0.6);          // "rgb(44, 86, 130)"   压暗到 60%
+color.mix("#4a90d9", "#ffffff", 0.3); // "rgba(128, 177, 228, 1)"  朝白色混 30%
+</pre>
+<p>
+    <span class="zh-content"><span class="special">shade</span> 和 <span class="special">mix</span> 直接返回可以直接用的颜色字符串，喂给 <span class="special">fillStyle</span>、<span class="special">config</span> 或塞进顶点色数组都不需要再转换。<span class="special">parse</span> 支持 <span class="special">#rgb</span>、<span class="special">#rrggbb</span>、<span class="special">rgb()</span>、<span class="special">rgba()</span> 和常用颜色名。</span>
+    <span class="en-content"><span class="special">shade</span> and <span class="special">mix</span> return ready-to-use color strings: hand them to <span class="special">fillStyle</span>, <span class="special">config</span> or a vertex color array without further conversion. <span class="special">parse</span> understands <span class="special">#rgb</span>, <span class="special">#rrggbb</span>, <span class="special">rgb()</span>, <span class="special">rgba()</span> and common color names.</span>
+</p>
+<h2>
+    <span class="zh-content">三种日常用法</span>
+    <span class="en-content">Three Everyday Recipes</span>
+</h2>
+<h3>
+    <span class="zh-content">一、同一色系的深浅</span>
+    <span class="en-content">1. Light and Dark of One Hue</span>
+</h3>
+<p>
+    <span class="zh-content">3D 图元只有一种颜色时会显得“平”。用 <span class="special">shade</span> 给每个面按朝向算一次明暗，一个主色就够撑起整个造型——示例站里的 <span class="special">primitives</span>、<span class="special">ring3d</span> 都是这么做的：</span>
+    <span class="en-content">A single flat color makes a 3D primitive look flat. Compute one brightness factor per face with <span class="special">shade</span> and a single base color carries the whole shape — that is how the <span class="special">primitives</span> and <span class="special">ring3d</span> examples work:</span>
+</p>
+<pre tag="javascript">
+var light = [0.45, 0.72, 0.52];       // 指向光源的方向，记得归一化
+
+function faceColor(base, nx, ny, nz) {
+    var ndotl = Math.max(0, nx * light[0] + ny * light[1] + nz * light[2]);
+    return color.shade(base, 0.42 + 0.72 * ndotl);   // 背光 0.42，正对光约 1.14
+}
+</pre>
+<h3>
+    <span class="zh-content">二、连续数值的渐变</span>
+    <span class="en-content">2. Gradient Over a Continuous Value</span>
+</h3>
+<p>
+    <span class="zh-content">热力、高程、密度这类连续量，适合用 <span class="special">mix</span> 在一冷一暖之间取色，比在十几个断点里查表省事，也不会出现断点之间的硬边：</span>
+    <span class="en-content">For heat, elevation or density, <span class="special">mix</span> between a cool and a warm color beats a lookup table: fewer constants and no hard edges between stops:</span>
+</p>
+<pre tag="javascript">
+var t = (value - min) / (max - min);          // 归一到 0 ~ 1
+var fill = color.mix("#1d4ed8", "#f97316", t);  // 越界会自动夹紧
+</pre>
+<h3>
+    <span class="zh-content">三、把输入的颜色规范化</span>
+    <span class="en-content">3. Normalizing Incoming Colors</span>
+</h3>
+<p>
+    <span class="zh-content">颜色可能来自配置、用户输入、接口字段，格式五花八门。先用 <span class="special">parse</span> 拆成 <span class="special">[r, g, b, a]</span>，之后的判断和运算都在数值上做，最后再拼回字符串，比反复用字符串截取可靠得多。取色板上常见的“点哪里拿哪里”也用得上 <span class="special">parse</span>。</span>
+    <span class="en-content">Colors arrive from configs, user input or API fields in every format imaginable. Split once with <span class="special">parse</span> into <span class="special">[r, g, b, a]</span>, do all comparisons and maths on numbers, then build the string back. It is far more reliable than string slicing, and the same helper works for eyedropper-style interactions.</span>
+</p>
+<h2>
+    <span class="zh-content">完整示例</span>
+    <span class="en-content">Full Example</span>
+</h2>
+<p>
+    <span class="zh-content">三条色带：上排是同一个主色的明暗阶梯，中排是两色混合的连续过渡，下排是 <span class="special">getLoopColors</span> 给出的分类色，并在每格底部压一次深色，模拟“受光面 + 背光面”：</span>
+    <span class="en-content">Three rows: a brightness ladder from one base color, a continuous blend between two colors, and the classifying palette from <span class="special">getLoopColors</span> with a darker strip at the bottom of each cell to mimic a lit and a shadowed face:</span>
+</p>
+<example tag="course/webgl-color_1" height="430px" entry="demo/course/webgl-color_1.html"></example>
+<h2>
+    <span class="zh-content">边界和坑</span>
+    <span class="en-content">Limits and Pitfalls</span>
+</h2>
+<ol>
+    <li>
+        <span class="zh-content"><span class="special">parse</span> 不认 <span class="special">hsl()</span> 和 <span class="special">oklch()</span>，也无法识别时返回黑色。要支持新语法，先自己转成十六进制再交给它。</span>
+        <span class="en-content"><span class="special">parse</span> does not understand <span class="special">hsl()</span> or <span class="special">oklch()</span> and returns black for anything it cannot read. Convert such values to hex first.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">shade</span> 返回 <span class="special">rgb()</span>，透明度会丢；需要半透明的深浅色时，用 <span class="special">parse</span> 拿到 alpha，自己拼 <span class="special">rgba()</span>。</span>
+        <span class="en-content"><span class="special">shade</span> returns <span class="special">rgb()</span>, so alpha is dropped. When you need a translucent shade, read alpha from <span class="special">parse</span> and assemble <span class="special">rgba()</span> yourself.</span>
+    </li>
+    <li>
+        <span class="zh-content">逐顶点算色时，颜色字符串是给着色器或画笔用的最终结果，不要在十万次循环里反复 <span class="special">shade</span> 同一个颜色；先算好一组色阶缓存成数组，再按下标取。</span>
+        <span class="en-content">When coloring per vertex, do not call <span class="special">shade</span> a hundred thousand times for the same color. Precompute a ramp into an array once, then index into it.</span>
+    </li>
+</ol>
+<h2>
+    <span class="zh-content">继续阅读</span>
+    <span class="en-content">Keep Reading</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content"><a href="#/api/color">颜色 API</a>：三个函数的完整签名与返回值。</span>
+        <span class="en-content"><a href="#/api/color">Color API</a>: full signatures and return values.</span>
+    </li>
+    <li>
+        <span class="zh-content"><a href="#/course/webgl-geometry">几何数据</a>：形状从哪来，以及为什么形状和颜色要分开算。</span>
+        <span class="en-content"><a href="#/course/webgl-geometry">Geometry Data</a>: where shapes come from, and why shape and color are computed separately.</span>
+    </li>
+    <li>
+        <span class="zh-content"><a href="#/api/camera">相机 API</a>、<a href="#/api/orbit">轨道交互 API</a>：把视角和手势也交给库。</span>
+        <span class="en-content"><a href="#/api/camera">Camera API</a> and <a href="#/api/orbit">Orbit API</a>: hand the viewpoint and gestures to the library too.</span>
+    </li>
+</ul>

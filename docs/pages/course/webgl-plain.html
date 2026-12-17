@@ -125,10 +125,10 @@ var shader = new Shader(painter).compile(
     <span class="zh-content">知道应该设置哪些数据后，那就需要知道如何设置了。</span>
     <span class="en-content">Now that we know what data to set, we need to know how to set it.</span>
 </p>
-<h4>
+<h3>
     <span class="zh-content">设置单个数据</span>
     <span class="en-content">Set Single Data</span>
-</h4>
+</h3>
 <p>
     <span class="zh-content">被uniform修饰的变量，只需要设置单一的数据，比如这里的</span>
     <span class="en-content">Variables modified by uniform only need single data, like the</span>
@@ -170,10 +170,10 @@ painter.uniform4f(location, 1, 0, 0, 1);
     <span class="zh-content">方法在获取的位置上设置数据，也就是完成了对u_color的数据设置。</span>
     <span class="en-content">method to set data at the obtained location, which completes the data setting for u_color.</span>
 </p>
-<h4>
+<h3>
     <span class="zh-content">设置多个数据</span>
     <span class="en-content">Set Multiple Data</span>
-</h4>
+</h3>
 <p>
     <span class="zh-content">被attribute修饰的变量，需要设置多个数据，也就是需要使用缓冲区。</span>
     <span class="en-content">Variables modified by attribute need to set multiple data, which requires using buffers.</span>
@@ -247,4 +247,4 @@ buffer.divide(uvLocation, 2, 5, 3);
     <span class="zh-content">下面是完整的例子代码：</span>
     <span class="en-content">Here is the complete example code:</span>
 </p>
-<example tag="course/webgl-plain_1" height="340px"></example>
+<example tag="course/webgl-plain_1" height="340px" entry="demo/course/webgl-plain_1.html"></example>

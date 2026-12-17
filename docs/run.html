@@ -23,11 +23,11 @@
         })();
     </script>
     <link rel="shortcut icon" href="./images/logo.png">
-    <link rel="stylesheet" href="./styles/common.css?v=7">
-    <link rel="stylesheet" href="./styles/examples.css?v=9">
+    <link rel="stylesheet" href="./styles/common.css?v=17">
+    <link rel="stylesheet" href="./styles/examples.css?v=11">
     <script src="./js/pageby-0.1.0.js?v=7"></script>
     <script src="./js/system.js?v=7"></script>
-    <script src="./js/tool.js?v=7"></script>
+    <script src="./js/tool.js?v=16"></script>
     <script>
         // 本地开发用本地 lib；线上用 CDN 单文件
         var host = window.location.host;
@@ -276,6 +276,26 @@
             }
 
             function detectInteraction(text) {
+                // 拖拽 + 滚轮这一类 3D 视角操作优先识别，避免被后面的 click 分支吞掉
+                var hasPress = /addEventListener\s*\(\s*["'](?:pointerdown|mousedown|touchstart)/i.test(text);
+                var hasMove = /addEventListener\s*\(\s*["'](?:pointermove|mousemove|touchmove)/i.test(text);
+                var hasWheel = /addEventListener\s*\(\s*["']wheel/i.test(text) || /onwheel/i.test(text);
+                if (hasPress && hasMove && hasWheel) {
+                    return {
+                        zh: "拖拽旋转 · 滚轮缩放 · 双击复位",
+                        en: "Drag to orbit, wheel to zoom, double-click to reset",
+                        footZh: "可交互 · 拖拽旋转 · 滚轮缩放",
+                        footEn: "Interactive · drag to orbit, wheel to zoom"
+                    };
+                }
+                if (hasPress && hasMove) {
+                    return {
+                        zh: "按住拖动旋转",
+                        en: "Press and drag to orbit",
+                        footZh: "可交互 · 按住拖动",
+                        footEn: "Interactive · press and drag"
+                    };
+                }
                 if (/createChartHover|createChartTooltip|tooltip/i.test(text)) {
                     return {
                         zh: "鼠标悬浮查看数据",
@@ -313,6 +333,12 @@
                 if (!isPreview) return;
                 document.body.className += " run-preview-mode";
                 els.previewClose.href = "./run.html?tag=" + encodeURIComponent(currentTag);
+
+                // 无头截图 / 友链嵌入：&bare=1 时隐藏返回入口，只留纯预览画面
+                if (params.get("bare") === "1") {
+                    window.__bareShotMode = true;
+                    document.body.className += " run-bare-mode";
+                }
             }
 
             function showError(message) {
@@ -497,6 +523,11 @@
             function renderBundle() {
                 var runBundle = buildExampleBundle(sourceData, window.needCache, false);
                 copyBundle = buildExampleBundle(sourceData, true, true);
+
+                if (params.get("bare") === "1") {
+                    window.__bareShotMode = true;
+                }
+
                 var doc = els.frame.contentWindow.document;
                 doc.open();
                 doc.write(runBundle);
@@ -532,7 +563,7 @@
                 }).then(function () {
                     setHeadMeta(meta);
 
-                    return loadExampleSource("example/" + currentTag);
+                    return loadExampleSource("example/" + currentTag, meta && meta.entry);
                 }).then(function (source) {
                     sourceData = source;
 

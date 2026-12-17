@@ -2,6 +2,61 @@
     <span class="zh-content">VISLite 能做什么？</span>
     <span class="en-content">What can VISLite do?</span>
 </header>
+
+<div class="intro-hero">
+    <div class="intro-kicker">
+        <span class="intro-ver">v2.1.0</span>
+        <span class="intro-kicker-text">
+            <span class="zh-content">轻量级数据可视化前端库</span>
+            <span class="en-content">Lightweight data visualization frontend library</span>
+        </span>
+    </div>
+    <p class="intro-tagline">
+        <span class="zh-content">同一套 API、三种画笔，从 2D 图表、地图一路画到 3D 场景。</span>
+        <span class="en-content">One API, three painters — from 2D charts and maps all the way to 3D scenes.</span>
+    </p>
+    <ul class="intro-metrics">
+        <li>
+            <b>60.6 <em>KB</em></b>
+            <span class="intro-metric-text">
+                <span class="zh-content">主包体积（gzip 16.5 KB）</span>
+                <span class="en-content">Main bundle (16.5 KB gzipped)</span>
+            </span>
+        </li>
+        <li>
+            <b>0</b>
+            <span class="intro-metric-text">
+                <span class="zh-content">运行时依赖</span>
+                <span class="en-content">Runtime dependencies</span>
+            </span>
+        </li>
+        <li>
+            <b>3</b>
+            <span class="intro-metric-text">
+                <span class="zh-content">种画笔：Canvas / SVG / WebGL</span>
+                <span class="en-content">Painters: Canvas / SVG / WebGL</span>
+            </span>
+        </li>
+        <li>
+            <b>4</b>
+            <span class="intro-metric-text">
+                <span class="zh-content">类环境：Web / uni-app / 微信 / 支付宝</span>
+                <span class="en-content">Targets: Web / uni-app / WeChat / Alipay</span>
+            </span>
+        </li>
+    </ul>
+    <div class="intro-actions">
+        <a class="intro-btn intro-btn-primary" href="#/course/import">
+            <span class="zh-content">5 分钟上手</span>
+            <span class="en-content">Get started in 5 minutes</span>
+        </a>
+        <a class="intro-btn" href="./run.html?tag=canvas/tree-layout-lr" target="_blank" rel="noopener">
+            <span class="zh-content">浏览示例</span>
+            <span class="en-content">Browse examples</span>
+        </a>
+    </div>
+</div>
+
 <p>
     <span class="zh-content">VISLite 是一个轻量级的数据可视化前端库。我们的目标是帮助你更快速、简单、高效地开发各种可视化业务产品。</span>
     <span class="en-content">VISLite is a lightweight data visualization frontend library. Our goal is to help you develop various visualization products more quickly, simply, and efficiently.</span>
@@ -10,15 +65,18 @@
     <span class="zh-content">虽然这并非易事，但我们会持续完善和改进，为你提供更好的开发体验。</span>
     <span class="en-content">Although this is not easy, we will continue to improve and provide you with a better development experience.</span>
 </p>
-<div class="warn">
+
+<div class="intro-note">
     <span class="zh-content">非常希望获得你宝贵的建议和批评，无论任何想法，都可以给我们</span>
+    <span class="en-content">We would love to hear your suggestions and criticism. Whatever the idea, feel free to</span>
     <a href="https://github.com/oi-contrib/VISLite/issues" target="_blank">
         <span class="zh-content">留言</span>
         <span class="en-content">leave a message</span>
     </a>
     <span class="zh-content">告诉我们。</span>
-    <span class="en-content">with any ideas you have.</span>
+    <span class="en-content">and tell us.</span>
 </div>
+
 <h2>
     <span class="zh-content">常用可视化算法</span>
     <span class="en-content">Common Visualization Algorithms</span>
@@ -27,57 +85,144 @@
     <span class="zh-content">我们提供了多种可视化常用算法，帮助你轻松绘制复杂图表。例如树图，通过简单配置即可将任意格式的数据转换为带有坐标信息的可绘制数据：</span>
     <span class="en-content">We provide a variety of commonly used visualization algorithms to help you easily draw complex charts. For example, with tree diagrams, you can convert data in any format into drawable data with coordinate information through simple configuration:</span>
 </p>
-<img src="./images/docs/what_1.png">
-<div class="warn">
-    <span class="zh-content">上述例子的运行地址：</span>
-    <span class="en-content">Demo:</span>
-    <a href="#/example/canvas/tree-layout-lr" target="_blank">
-        <span class="zh-content">从左到右树状图</span>
-        <span class="en-content">Left-to-right Tree Diagram</span>
-    </a>
-    <span class="zh-content">。</span>
-    <span class="en-content">.</span>
-</div>
+
+<figure class="intro-figure intro-figure--tree">
+    <iframe class="intro-live" src="./run.html?tag=canvas/tree-layout-lr&preview=1&bare=1" title="Tree layout demo" scrolling="no"></iframe>
+    <figcaption>
+        <span class="zh-content">树布局：任意层级数据 → 带坐标的节点与连线</span>
+        <span class="en-content">Tree layout: any hierarchical data → positioned nodes and links</span>
+        <a class="intro-demo" href="./run.html?tag=canvas/tree-layout-lr" target="_blank" rel="noopener">
+            <span class="zh-content">打开示例</span>
+            <span class="en-content">Open demo</span>
+            <i class="intro-arrow"></i>
+        </a>
+    </figcaption>
+</figure>
+
 <p>
-    <span class="zh-content">除了</span>
-    <span class="en-content">In addition to</span>
-    <a target="_blank" href="#/api/treeLayout">
-        <span class="zh-content">树布局</span>
-        <span class="en-content">Tree Layout</span>
-    </a>
-    <span class="zh-content">外，我们还提供：</span>
-    <span class="en-content">, we also provide:</span>
-    <a target="_blank" href="#/api/ruler">
-        <span class="zh-content">刻度尺算法</span>
-        <span class="en-content">Ruler Algorithm</span>
-    </a>
-    <span class="zh-content">用于计算刻度位置、</span>
-    <span class="en-content">for calculating scale positions,</span>
-    <a target="_blank" href="#/api/eoap">
-        <span class="zh-content">等角斜方位投影</span>
-        <span class="en-content">Equirectangular Oblique Azimuthal Projection</span>
-    </a>
-    <span class="zh-content">和</span>
-    <span class="en-content">and</span>
-    <a target="_blank" href="#/api/mercator">
-        <span class="zh-content">墨卡托投影</span>
-        <span class="en-content">Mercator Projection</span>
-    </a>
-    <span class="zh-content">用于地图绘制、</span>
-    <span class="en-content">for map drawing,</span>
-    <a target="_blank" href="#/api/cardinal">
-        <span class="zh-content">Cardinal 插值函数</span>
-        <span class="en-content">Cardinal Interpolation Function</span>
-    </a>
-    <span class="zh-content">用于将折线转换为平滑曲线、</span>
-    <span class="en-content">for converting polyline to smooth curves,</span>
-    <a target="_blank" href="#/api/matrix4">
-        <span class="zh-content">变换矩阵</span>
-        <span class="en-content">Transformation Matrix</span>
-    </a>
-    <span class="zh-content">用于各种坐标变换等。</span>
-    <span class="en-content">for various coordinate transformations, and more.</span>
+    <span class="zh-content">除了树布局，下面这些常用算法也都开箱可用，点击卡片可以查看对应的 API 文档：</span>
+    <span class="en-content">Besides tree layout, these common algorithms also work out of the box — click a card to read its API docs:</span>
 </p>
+
+<div class="intro-caps">
+    <a class="intro-cap" href="#/api/treeLayout">
+        <span class="intro-cap-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="9" width="5" height="5" rx="1.2"></rect>
+                <rect x="17" y="2.5" width="5" height="5" rx="1.2"></rect>
+                <rect x="17" y="16" width="5" height="5" rx="1.2"></rect>
+                <path d="M7 11.5h4.5v-6.5H17"></path>
+                <path d="M11.5 11.5v7H17"></path>
+            </svg>
+        </span>
+        <span class="intro-cap-title">
+            <span class="zh-content">树布局</span>
+            <span class="en-content">Tree Layout</span>
+        </span>
+        <span class="intro-cap-desc">
+            <span class="zh-content">层级数据自动排成带坐标的节点与连线</span>
+            <span class="en-content">Hierarchical data laid out into positioned nodes and links</span>
+        </span>
+    </a>
+    <a class="intro-cap" href="#/api/ruler">
+        <span class="intro-cap-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="7.5" width="19" height="9" rx="2"></rect>
+                <path d="M7 7.5v3.5M11 7.5v2.5M15 7.5v3.5M19 7.5v2.5"></path>
+            </svg>
+        </span>
+        <span class="intro-cap-title">
+            <span class="zh-content">刻度尺</span>
+            <span class="en-content">Ruler</span>
+        </span>
+        <span class="intro-cap-desc">
+            <span class="zh-content">计算主次刻度与标签位置</span>
+            <span class="en-content">Computes major / minor ticks and label positions</span>
+        </span>
+    </a>
+    <a class="intro-cap" href="#/api/eoap">
+        <span class="intro-cap-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <ellipse cx="12" cy="12" rx="4" ry="9"></ellipse>
+                <path d="M3 12h18"></path>
+            </svg>
+        </span>
+        <span class="intro-cap-title">
+            <span class="zh-content">等角斜方位投影</span>
+            <span class="en-content">EOAP Projection</span>
+        </span>
+        <span class="intro-cap-desc">
+            <span class="zh-content">经纬度转平面坐标，用于地图绘制</span>
+            <span class="en-content">Longitude / latitude to plane coordinates for maps</span>
+        </span>
+    </a>
+    <a class="intro-cap" href="#/api/mercator">
+        <span class="intro-cap-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 5.5l6-2 6 2 6-2v15l-6 2-6-2-6 2z"></path>
+                <path d="M9 3.5v15M15 5.5v15"></path>
+            </svg>
+        </span>
+        <span class="intro-cap-title">
+            <span class="zh-content">墨卡托投影</span>
+            <span class="en-content">Mercator Projection</span>
+        </span>
+        <span class="intro-cap-desc">
+            <span class="zh-content">Web 地图最常用的等角投影</span>
+            <span class="en-content">The conformal projection behind most web maps</span>
+        </span>
+    </a>
+    <a class="intro-cap" href="#/api/cardinal">
+        <span class="intro-cap-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 18c4 0 4-12 9-12s5 12 9 12"></path>
+                <circle cx="3" cy="18" r="1.6"></circle>
+                <circle cx="21" cy="18" r="1.6"></circle>
+            </svg>
+        </span>
+        <span class="intro-cap-title">
+            <span class="zh-content">Cardinal 插值</span>
+            <span class="en-content">Cardinal Spline</span>
+        </span>
+        <span class="intro-cap-desc">
+            <span class="zh-content">把折线转换成平滑曲线</span>
+            <span class="en-content">Turns polylines into smooth curves</span>
+        </span>
+    </a>
+    <a class="intro-cap" href="#/api/matrix4">
+        <span class="intro-cap-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6.5 3.5h-3v17h3M17.5 3.5h3v17h-3"></path>
+                <circle cx="9.2" cy="8.2" r="1"></circle>
+                <circle cx="14.8" cy="8.2" r="1"></circle>
+                <circle cx="9.2" cy="15.8" r="1"></circle>
+                <circle cx="14.8" cy="15.8" r="1"></circle>
+                <circle cx="12" cy="12" r="1"></circle>
+            </svg>
+        </span>
+        <span class="intro-cap-title">
+            <span class="zh-content">变换矩阵</span>
+            <span class="en-content">Matrix4</span>
+        </span>
+        <span class="intro-cap-desc">
+            <span class="zh-content">平移、旋转、缩放与投影，2D / 3D 通用</span>
+            <span class="en-content">Translate, rotate, scale and project — for 2D and 3D</span>
+        </span>
+    </a>
+    <a class="intro-cap-more" href="#/api">
+        <span class="intro-cap-more-label">
+            <span class="zh-content">上面只是常用的几个，还有更多可视化算法和能力</span>
+            <span class="en-content">These are just the common ones — there is a lot more</span>
+        </span>
+        <span class="intro-cap-more-link">
+            <span class="zh-content">查看完整 API 文档</span>
+            <span class="en-content">Browse the full API docs</span>
+            <span class="intro-cap-more-arrow">→</span>
+        </span>
+    </a>
+</div>
+
 <h2>
     <span class="zh-content">增强的画笔能力</span>
     <span class="en-content">Enhanced Drawing Capabilities</span>
@@ -89,17 +234,20 @@
     <span class="zh-content">抽象了区域概念，无论你绘制的图形多么不规则，都可以轻松实现交互功能：</span>
     <span class="en-content">abstracts the concept of regions, allowing you to easily implement interactive features regardless of how irregular your shapes are:</span>
 </p>
-<img src="./images/docs/what_2.png">
-<div class="warn">
-    <span class="zh-content">上述例子的运行地址：</span>
-    <span class="en-content">Demo:</span>
-    <a href="#/example/canvas/china" target="_blank">
-        <span class="zh-content">中国地图</span>
-        <span class="en-content">China Map</span>
-    </a>
-    <span class="zh-content">。</span>
-    <span class="en-content">.</span>
-</div>
+
+<figure class="intro-figure intro-figure--map">
+    <iframe class="intro-live" src="./run.html?tag=canvas/china&preview=1&bare=1" title="Canvas region interaction demo" scrolling="no"></iframe>
+    <figcaption>
+        <span class="zh-content">不规则区域也能响应鼠标事件，中国地图可以逐省高亮</span>
+        <span class="en-content">Irregular regions respond to pointer events — provinces highlight one by one</span>
+        <a class="intro-demo" href="./run.html?tag=canvas/china" target="_blank" rel="noopener">
+            <span class="zh-content">打开示例</span>
+            <span class="en-content">Open demo</span>
+            <i class="intro-arrow"></i>
+        </a>
+    </figcaption>
+</figure>
+
 <p>
     <span class="zh-content">画笔除了为方便交互而补充区域设计外，还对原有 API 进行了抽象，使其更加友好简单</span>
     <span class="en-content">In addition to adding region design for easier interaction, the painter also abstracts the original APIs to make them more user-friendly and simple</span>
@@ -110,6 +258,7 @@
     <span class="zh-content">。同时，我们还抹平了不同浏览器版本之间的差异。</span>
     <span class="en-content">. At the same time, we have eliminated differences between different browser versions.</span>
 </p>
+
 <h2>
     <span class="zh-content">跨端开发支持</span>
     <span class="en-content">Cross-platform Development Support</span>
@@ -118,20 +267,20 @@
     <span class="zh-content">除了 Web 端外，我们还支持 uni-app、微信小程序等平台，并且不同平台的 API 保持一致，大大提高了代码复用率：</span>
     <span class="en-content">In addition to Web, we also support platforms such as uni-app and WeChat Mini Program, with consistent APIs across different platforms, greatly improving code reuse:</span>
 </p>
-<img src="./images/docs/what_3.png">
-<div class="warn">
-    <span class="zh-content">上述例子的运行地址：</span>
-    <span class="en-content">Demo:</span>
-    <a href="#/example/svg/money-schedule" target="_blank">
-        <span class="zh-content">金额波浪球</span>
-        <span class="en-content">Money Wave Ball</span>
-    </a>
-    <span class="zh-content">。</span>
-    <span class="en-content">.</span>
-    <hr />
-    <span class="zh-content">（我们提供的是Web端的SVG版本，其余端运行效果可以保持一致）</span>
-    <span class="en-content">(We provide the SVG version for Web, but the running effect can be consistent across other platforms)</span>
-</div>
+
+<figure class="intro-figure intro-figure--ball">
+    <iframe class="intro-live" src="./run.html?tag=svg/money-schedule&preview=1&bare=1" title="Money wave ball demo" scrolling="no"></iframe>
+    <figcaption>
+        <span class="zh-content">金额波浪球：同一份代码，多端一致的效果</span>
+        <span class="en-content">Money wave ball: one codebase, consistent results across platforms</span>
+        <a class="intro-demo" href="./run.html?tag=svg/money-schedule" target="_blank" rel="noopener">
+            <span class="zh-content">打开示例</span>
+            <span class="en-content">Open demo</span>
+            <i class="intro-arrow"></i>
+        </a>
+    </figcaption>
+</figure>
+
 <p>
     <span class="zh-content">基于实际需求，我们目前对</span>
     <span class="en-content">Based on actual needs, we currently provide cross-platform support for</span>
@@ -165,3 +314,60 @@
     <span class="zh-content">未来如有需要，我们会对 Canvas 支持的平台或 SVG、WebGL 等画笔进行更多端扩展。</span>
     <span class="en-content">In the future, if needed, we will expand support to more platforms for Canvas or other painters like SVG and WebGL.</span>
 </p>
+
+<div class="intro-note">
+    <span class="zh-content">（我们提供的是 Web 端的 SVG 版本，其余端运行效果可以保持一致）</span>
+    <span class="en-content">(We provide the SVG version for Web, but the running effect can be consistent across other platforms)</span>
+</div>
+
+<h2>
+    <span class="zh-content">3D 与 WebGL</span>
+    <span class="en-content">3D &amp; WebGL</span>
+</h2>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">这一版补齐了 WebGL 这一层的常用能力：</span>
+    <span class="en-content">This release completes the WebGL layer with the pieces you usually need:</span>
+    <a href="#/api/geometry">
+        <span class="zh-content">几何数据</span>
+        <span class="en-content">geometry</span>
+    </a>
+    <span class="zh-content">提供立方体、球、平面、圆环与圆柱的顶点数据，</span>
+    <span class="en-content">exports vertex data for box, sphere, plane, torus and cylinder,</span>
+    <a href="#/api/camera">
+        <span class="zh-content">相机控制</span>
+        <span class="en-content">camera</span>
+    </a>
+    <span class="zh-content">封装了轨道相机的旋转、平移与自动取景，</span>
+    <span class="en-content">wraps orbit-camera rotation, panning and auto framing,</span>
+    <a href="#/api/matrix4">
+        <span class="zh-content">变换矩阵</span>
+        <span class="en-content">Matrix4</span>
+    </a>
+    <span class="zh-content">则新增了正交投影、求逆与转置。配合着色器、缓冲区与纹理封装，一个 3D 场景只需要几百行代码；更完整的模型、骨骼动画与材质，可以交给</span>
+    <span class="en-content">adds orthographic projection, inverse and transpose. Together with the shader, buffer and texture wrappers, a 3D scene takes only a few hundred lines — for full models, skeletal animation and materials, use</span>
+    <a href="https://oi-contrib.github.io/vislite-plugin-renderer3d/" target="_blank">
+        <span class="zh-content">@vislite/renderer3d</span>
+        <span class="en-content">@vislite/renderer3d</span>
+    </a>
+    <span class="zh-content">插件。</span>
+    <span class="en-content">.</span>
+</p>
+
+<figure class="intro-figure intro-figure--scene">
+    <iframe class="intro-live" src="./run.html?tag=webgl/surface-mollusc-shell&preview=1&bare=1" title="A mollusc shell surface rendered with raw WebGL" scrolling="no"></iframe>
+    <figcaption>
+        <span class="zh-content">一只螺旋壳：着色器算光影，矩阵负责投影，全部用纯 WebGL 绘制</span>
+        <span class="en-content">A spiral shell: shaders do the shading, matrices the projection, all drawn in raw WebGL</span>
+        <a class="intro-demo" href="./run.html?tag=webgl/surface-mollusc-shell" target="_blank" rel="noopener">
+            <span class="zh-content">打开示例</span>
+            <span class="en-content">Open demo</span>
+            <i class="intro-arrow"></i>
+        </a>
+        <a class="intro-demo" href="#/course/webgl-shader">
+            <span class="zh-content">看教程</span>
+            <span class="en-content">Read tutorial</span>
+            <i class="intro-arrow"></i>
+        </a>
+    </figcaption>
+</figure>

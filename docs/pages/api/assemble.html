@@ -2,25 +2,33 @@
     <span class="zh-content">assemble</span>
     <span class="en-content">assemble</span>
 </header>
-<div class="version">
-    <span class="zh-content">1.2.0 新增</span>
-    <span class="en-content">Added in 1.2.0</span>
-</div>
-<h3>
+<p class="version-line"><span class="tag-version">1.2.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
+<h2>
     <span class="zh-content">引入</span>
     <span class="en-content">Import</span>
-</h3>
+</h2>
 <pre tag="javascript">
 import { assemble } from "vislite"
 </pre>
-<h3>
+<h2>
     <span class="zh-content">语法</span>
     <span class="en-content">Syntax</span>
-</h3>
+</h2>
 <p>
-    <span class="zh-content">步进生成器：</span>
-    <span class="en-content">Step generator:</span>
+    <span class="zh-content">步进生成器：返回一个函数，每次调用它都会返回一个长度为 count 的数组（每一位在 begin 到 end 之间按 step 递增），适合遍历多维参数组合。可以把它理解成一个混合进制的计数器，每次调用整体“加一”：</span>
+    <span class="en-content">Step generator: returns a function that produces an array of length count on each call, advancing each digit by step between begin and end. It works like a mixed-radix counter that increments once per call:</span>
 </p>
 <pre tag="javascript">
 let valuesFun = assemble(begin, end, step, count)
+
+// 第一次调用得到 [begin, begin, ...]
+let first = valuesFun()
+
+// 之后每调用一次，低位先加 step，越界就归 begin 并向高位进位
+let next = valuesFun()
 </pre>
+<p>
+    <span class="zh-content">注意：只有当前位“加上 step 后仍小于 end”才会累加，所以每一位都不会等于 end；每次返回前都会做一次定点截断，避免浮点误差累积。</span>
+    <span class="en-content">Note: a digit is incremented only when adding step still stays below end, so no digit ever equals end. Every returned array is rounded to remove accumulated floating point error.</span>
+</p>

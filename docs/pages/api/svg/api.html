@@ -69,10 +69,7 @@ painter.config({
     <span class="zh-content">渐变色</span>
     <span class="en-content">Gradient Colors</span>
 </h3>
-<div class="version">
-    <span class="zh-content">0.5.2 新增</span>
-    <span class="en-content">Added in 0.5.2</span>
-</div>
+<p class="version-line"><span class="tag-version">0.5.2</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 <p>
     <span class="zh-content">上述配置颜色的地方，除了可以配置纯色外，还可以使用下面的渐变色。</span>
     <span class="en-content">In addition to solid colors, you can also use gradient colors.</span>
@@ -139,10 +136,7 @@ painter.config({
     <span class="zh-content">重置</span>
     <span class="en-content">Reset</span>
 </h3>
-<div class="version">
-    <span class="zh-content">1.2.0 新增</span>
-    <span class="en-content">Added in 1.2.0</span>
-</div>
+<p class="version-line"><span class="tag-version">1.2.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 <p>
     <span class="zh-content">对画笔的配置重置为默认值（参数config可选，用于覆盖默认值，1.8.0新增）：</span>
     <span class="en-content">Reset painter configuration to defaults:</span>
@@ -211,6 +205,10 @@ painter.config({
     <span class="en-content">Bind Event</span>
 </h3>
 <pre tag="javascript">painter.bind(eventType, callback)</pre>
+<p>
+    <span class="zh-content">回调第一个参数是原生事件对象，第二个参数是当前绑定的节点（也就是 callback 里的 this），方便区分同一回调绑在多个节点上的情况：</span>
+    <span class="en-content">The first callback argument is the native event object and the second is the bound node (also available as this), handy when one callback is bound to several nodes:</span>
+</p>
 <h2>
     <span class="zh-content">画笔方法</span>
     <span class="en-content">Painter Methods</span>
@@ -219,10 +217,7 @@ painter.config({
     <span class="zh-content">文字</span>
     <span class="en-content">Text</span>
 </h3>
-<div class="version">
-    <span class="zh-content">2.0.0 修复文字旋转角度 deg 被后续 transform 覆盖的问题</span>
-    <span class="en-content">2.0.0 fixes the text rotation angle deg being overwritten by subsequent transforms</span>
-</div>
+<p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">修复文字旋转角度 deg 被后续 transform 覆盖的问题</span><span class="en-content">Fixes the text rotation angle deg being overwritten by subsequent transforms</span></span></p>
 <p>
     <span class="zh-content">在点(x, y)处绘制填充的文字text；deg表示文字旋转角度，可选：</span>
     <span class="en-content">Draw filled text at point (x, y); deg is the rotation angle (optional):</span>
@@ -379,10 +374,7 @@ painter.config({
     <span class="zh-content">记录</span>
     <span class="en-content">Save/Restore</span>
 </h3>
-<div class="version">
-    <span class="zh-content">1.7.0 新增</span>
-    <span class="en-content">Added in 1.7.0</span>
-</div>
+<p class="version-line"><span class="tag-version">1.7.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 <p>
     <span class="zh-content">暂存当前变换状态：</span>
     <span class="en-content">Save current transform state:</span>
@@ -397,10 +389,7 @@ painter.config({
     <span class="zh-content">转换画手</span>
     <span class="en-content">Transform</span>
 </h3>
-<div class="version">
-    <span class="zh-content">1.7.0 新增</span>
-    <span class="en-content">Added in 1.7.0</span>
-</div>
+<p class="version-line"><span class="tag-version">1.7.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 <p>
     <span class="zh-content">将画手的笔原点向左右方向移动dx，向上下方向移动dy：</span>
     <span class="en-content">Translate painter origin by dx, dy:</span>
@@ -414,10 +403,7 @@ painter.config({
 <h3>
     <span class="zh-content">toDataURL</span>
 </h3>
-<div class="version">
-    <span class="zh-content">1.4.0 新增</span>
-    <span class="en-content">Added in 1.4.0</span>
-</div>
+<p class="version-line"><span class="tag-version">1.4.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 <p>
     <span class="zh-content">获取画布的base64地址：</span>
     <span class="en-content">Get base64 URL of canvas:</span>
@@ -430,14 +416,11 @@ painter.config({
     <span class="en-content">More</span>
 </h2>
 <h3>install</h3>
+<p class="version-line"><span class="tag-version">1.7.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 <p>
     <span class="zh-content">扩展绘制方法：</span>
     <span class="en-content">Extend drawing methods:</span>
 </p>
-<div class="version">
-    <span class="zh-content">1.7.0 新增</span>
-    <span class="en-content">Added in 1.7.0</span>
-</div>
 <pre tag="javascript">
 painter.install(methods: {
     [key: string]: Function

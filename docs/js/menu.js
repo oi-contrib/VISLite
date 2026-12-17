@@ -71,8 +71,33 @@ function initEnglishStatus() {
 // 需要无导航显示的模块
 var NoFixedViews = ['example'];
 
+// 更新地址栏 hash：菜单级切换写入历史，页内条目与 hash 回放只替换当前记录
+// （否则每点一次菜单都会多压一条历史，后退键会「原地打转」）
+function setHash(hash, replace) {
+    if (window.location.hash === hash) return;
+
+    if (replace && window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', hash);
+    } else {
+        window.location.href = hash;
+    }
+}
+
+// 导航项点亮：先清除全部高亮再点亮当前项
+// （只依赖当前菜单名，不会因为上一次的状态没清干净而出现两个同时高亮）
+function setNavActive(_navName) {
+    var items = document.querySelectorAll('#nav > span[id^="nav-"], #menu-nav > span[id^="mnav-"]');
+    if (!items.length) {
+        items = document.querySelectorAll('span[id^="nav-"], span[id^="mnav-"]');
+    }
+    for (var i = 0; i < items.length; i++) {
+        var name = items[i].id.replace(/^m?nav-/, '');
+        items[i].setAttribute('active', name === _navName ? 'yes' : 'no');
+    }
+}
+
 // 渲染「用例」首页：隐藏文档目录树，展示示例库卡片墙
-function showExampleHome() {
+function showExampleHome(token, replaceHash) {
     var docEl = document.getElementById('content');
     var menuEl = document.getElementById('menu');
     var fixedEl = document.getElementById('fixed');
@@ -90,16 +115,26 @@ function showExampleHome() {
     docEl.style.display = '';
     docEl.scrollTop = 0;
 
-    window.location.href = '#/example';
+    // 点击瞬间先出现骨架屏，别让人对着空白等首页
+    showLoading(docEl, 'content');
 
-    fetchData('./pages/example/home.html').then(function (res) {
+    setHash('#/example', replaceHash);
+
+    afterLoading(docEl, fetchData('./pages/example/home.html')).then(function (res) {
+        // 期间用户已切到别的菜单，丢弃这次结果，避免旧内容覆盖新页面
+        if (token && token !== navToken) return;
+
+        clearLoading(docEl);
         docEl.innerHTML = res;
         if (typeof window.renderExampleGallery === 'function') {
             window.renderExampleGallery(docEl);
         }
     }).catch(function (err) {
+        if (token && token !== navToken) return;
         console.error('用例首页读取失败', err);
-        docEl.innerHTML = '<div style="padding:40px;color:#64748b;">用例首页加载失败，请刷新重试。</div>';
+        showLoadError(docEl, '用例首页加载失败，请刷新重试。', function () {
+            showExampleHome(navToken, true);
+        });
     });
 }
 
@@ -121,9 +156,54 @@ function hideMenu() {
 
 var clickHidden = true;
 
+// 标记当前打开的页内条目，并把它滚到菜单可视区内
+// （刷新后按 hash 回放时也走这里，保证「我当前在哪」一眼可见）
+var markMenuCurrent = function (spanEl) {
+    var menuEl = document.getElementById('menu-inner');
+    if (!menuEl) return;
+
+    var all = menuEl.querySelectorAll('span[tag]'), i;
+    for (i = 0; i < all.length; i++) all[i].removeAttribute('is-current');
+
+    if (!spanEl) return;
+
+    spanEl.setAttribute('is-current', 'yes');
+
+    // 展开所有祖先分组，否则当前项可能还折叠着
+    var parent = spanEl.parentElement;
+    while (parent && parent !== menuEl) {
+        if (parent.getAttribute && parent.getAttribute('is-open') !== null) {
+            parent.setAttribute('is-open', 'yes');
+        }
+        parent = parent.parentElement;
+    }
+
+    // 滚动到可视区中部；抽屉收起（宽度为 0）时不滚，避免影响移动端
+    var scrollMenu = function () {
+        var box = document.getElementById('menu');
+        if (!box || !box.clientWidth || !box.clientHeight) return;
+        var menuRect = box.getBoundingClientRect();
+        var itemRect = spanEl.getBoundingClientRect();
+        var delta = (itemRect.top - menuRect.top) - (box.clientHeight - itemRect.height) / 2;
+        if (Math.abs(delta) < 2) return;
+        box.scrollTop += delta;
+    };
+
+    // 目录刚写入 DOM，字号/图标还没撑开高度，布局稳定后再校一次
+    scrollMenu();
+    setTimeout(scrollMenu, 60);
+};
+
 // 页签切换
 var navName = false;
-function changeNav(_navName, isInit) {
+
+// 切换令牌：每次切换菜单自增，异步回调只在令牌未过期时写入页面
+// （避免「先用例再教程」时，先发出的请求回来后覆盖后一次点击的结果）
+var navToken = 0;
+
+function changeNav(_navName, isInit, fromHash) {
+    var myToken = ++navToken;
+
     currenNavName = _navName;
 
     var menuEl = document.getElementById('menu');
@@ -131,6 +211,9 @@ function changeNav(_navName, isInit) {
     var fixedEl = document.getElementById("fixed");
 
     clickHidden = false;
+
+    // 初次加载与 hash 回放沿用已有地址，不额外压历史记录
+    var replaceHash = fromHash || isInit;
 
     // 离开「用例首页」时恢复文档目录树布局
     document.body.removeAttribute('example-home');
@@ -141,24 +224,48 @@ function changeNav(_navName, isInit) {
         window.__router = [_navName];
     }
 
-    if (navName) {
-        document.getElementById('nav-' + navName).setAttribute('active', 'no');
-        var oldMobileEl = document.getElementById('mnav-' + navName);
-        if (oldMobileEl) oldMobileEl.setAttribute('active', 'no');
-    }
     navName = _navName;
-    document.getElementById('nav-' + navName).setAttribute('active', 'yes');
-    var mobileEl = document.getElementById('mnav-' + navName);
-    if (mobileEl) mobileEl.setAttribute('active', 'yes');
+    setNavActive(_navName);
 
-    // 「用例」首页改成独立示例库；旧的 /example/<tag> 详情路由保持原样
-    if (_navName === 'example' && !window.__router[1]) {
-        showExampleHome();
+    // 「用例」统一走独立示例库：首页是卡片墙，单个示例直接进运行页
+    if (_navName === 'example') {
+        if (!window.__router[1]) {
+            showExampleHome(myToken, replaceHash);
+            return;
+        }
+
+        // 旧的 /example/<tag> 详情视图已下线，老链接与书签直接转到运行页
+        window.location.replace("./run.html?tag=" + encodeURIComponent(window.__router[1]));
         return;
     }
 
-    fetchData("./pages/" + navName + "/index.html").then(function (res) {
-        window.location.href = "#/" + _navName;
+    // 点击瞬间就进入加载态：目录和正文各用一套骨架屏，不等 index.html 回来
+    var menuInnerEl = document.getElementById('menu-inner');
+    showLoading(menuInnerEl, "menu");
+
+    if (FullViews.indexOf(_navName) > -1) {
+        docEl.style.display = "none";
+        docEl.innerHTML = "";
+        fixedEl.style.display = "none";
+        fixedEl.innerHTML = "";
+    } else {
+        docEl.style.display = "";
+        fixedEl.innerHTML = "";
+        showLoading(docEl, "content");
+        docEl.scrollTop = 0;
+
+        // 移动端：点了一级导航立即收起抽屉，不用等目录加载完
+        if (!isInit && menuVisibility === 'visible' && document.documentElement.clientWidth <= 860) {
+            toggleMenu();
+        }
+    }
+
+    afterLoading(menuInnerEl, fetchData("./pages/" + navName + "/index.html")).then(function (res) {
+        if (myToken !== navToken) return;
+
+        clearLoading(menuInnerEl);
+
+        setHash("#/" + _navName, replaceHash);
 
         // 更新内容（目录写入抽屉内层容器，保留顶部一级导航）
         document.getElementById('menu-inner').innerHTML = res;
@@ -217,17 +324,33 @@ function changeNav(_navName, isInit) {
                                 var tag = spans[i].getAttribute('tag');
                                 window.__router[1] = tag;
 
-                                fetchData("./pages/" + window.__router[0] + "/" + window.__router[1] + ".html").then(function (res) {
-                                    window.location.href = "#/" + window.__router[0] + "/" + window.__router[1];
+                                // 记录当前切换令牌，菜单已经切走时丢弃这次加载结果
+                                var itemToken = navToken;
 
-                                    if (clickHidden) {
-                                        menuVisibility = "hidden";
-                                        document.body.setAttribute('menu-status', menuVisibility);
-                                    } else {
-                                        clickHidden = true;
-                                    }
+                                // 点击瞬间先给反馈：选中态、滚动位置、正文骨架屏都不等请求
+                                markMenuCurrent(spans[i]);
 
-                                    docEl.innerHTML = res + getFooterTemplate("docs/pages/" + window.__router[0] + "/" + window.__router[1] + ".html");
+                                if (clickHidden) {
+                                    menuVisibility = "hidden";
+                                    document.body.setAttribute('menu-status', menuVisibility);
+                                } else {
+                                    clickHidden = true;
+                                }
+
+                                docEl.scrollTop = 0;
+                                fixedEl.innerHTML = "";
+                                showLoading(docEl, "content");
+
+                                afterLoading(docEl, fetchData("./pages/" + window.__router[0] + "/" + window.__router[1] + ".html")).then(function (res) {
+                                    if (itemToken !== navToken) return;
+
+                                    clearLoading(docEl);
+
+                                    // 页内条目切换只替换当前历史记录，避免历史里堆满子页
+                                    setHash("#/" + window.__router[0] + "/" + window.__router[1], true);
+
+                                    docEl.innerHTML = res;
+                                    openLinksInNewTab(docEl);
                                     wrapTables(docEl);
                                     pageby.shader(docEl);
 
@@ -245,15 +368,43 @@ function changeNav(_navName, isInit) {
 
                                                     // 解释说明
                                                     if (pageType == "explain") {
+                                                        var explainRootEl = document.getElementById('explain-root');
                                                         var explainEl = document.getElementById('explain-content-id');
-                                                        fetchData("./explains/" + pageName + ".html").then(function (data) {
-                                                            document.getElementById('explain-root').style.display = "block";
+                                                        var explainToken = navToken;
+
+                                                        // 先把弹窗打开并放上骨架屏，别让人对着没反应的按钮
+                                                        explainRootEl.style.display = "block";
+                                                        showLoading(explainEl, "text");
+                                                        explainEl.scrollTop = 0;
+
+                                                        var isExplainValid = function () {
+                                                            // 加载期间已经切到别的菜单，直接收起弹窗
+                                                            if (explainToken !== navToken) {
+                                                                explainRootEl.style.display = "none";
+                                                                explainEl.innerHTML = "";
+                                                                return false;
+                                                            }
+                                                            return true;
+                                                        };
+
+                                                        afterLoading(explainEl, fetchData("./explains/" + pageName + ".html")).then(function (data) {
+                                                            if (!isExplainValid()) return;
+
+                                                            clearLoading(explainEl);
                                                             explainEl.innerHTML = data;
 
                                                             wrapTables(explainEl);
                                                             pageby.shader(explainEl);
 
                                                             explainEl.scrollTop = 0;
+                                                        }).catch(function (err) {
+                                                            if (!isExplainValid()) return;
+
+                                                            console.error('解释说明读取失败', err);
+                                                            showLoadError(explainEl, '加载失败，请重试。', function () {
+                                                                // 重新触发这个按钮，弹窗会先回到骨架屏再加载
+                                                                if (document.contains(buttons[index])) buttons[index].click();
+                                                            });
                                                         });
                                                     }
 
@@ -272,10 +423,12 @@ function changeNav(_navName, isInit) {
 
                                             var exampleRunHeight = exampleEls[index].getAttribute("height");
                                             var examplePath = exampleEls[index].getAttribute("tag");
+                                            // 可选：直接指定入口文件，避免先探测目录导致的 404
+                                            var exampleEntry = exampleEls[index].getAttribute("entry");
 
                                             exampleEls[index].replaceWith(exampleEl);
 
-                                            loadExampleSource(examplePath).then(function (source) {
+                                            loadExampleSource(examplePath, exampleEntry).then(function (source) {
 
                                                 // 运行用单文件：开发环境引用本地 lib，线上引用 CDN
                                                 // 复制用单文件：固定引用 CDN，脱离文档站也能独立运行
@@ -544,6 +697,14 @@ function changeNav(_navName, isInit) {
                                             })(index);
                                         }
                                     }
+                                }).catch(function (err) {
+                                    if (itemToken !== navToken) return;
+
+                                    console.error('页面读取失败', err);
+                                    showLoadError(docEl, '页面加载失败，请刷新重试。', function () {
+                                        // 重新走一遍这个菜单项自己的点击流程（骨架屏也会一起重来）
+                                        if (document.contains(spans[i])) spans[i].click();
+                                    });
                                 });
 
                             });
@@ -561,6 +722,32 @@ function changeNav(_navName, isInit) {
             // 初始化主动点击
             if (autoClickBtn) autoClickBtn.click();
         }
+    }).catch(function (err) {
+        if (myToken !== navToken) return;
+
+        console.error('页面读取失败', err);
+        clearLoading(menuInnerEl);
+        showLoadError(docEl, '页面加载失败，请刷新重试。', function () {
+            changeNav(_navName);
+        });
     });
 
 }
+
+// 地址栏 hash 变化时同步渲染（前进 / 后退、手改地址、外部链接跳转）
+// changeNav 内部写 hash 时 __router 已经更新，这里会直接跳过，不会重复渲染
+window.addEventListener('hashchange', function () {
+    var temp = window.location.hash.replace('#/', '').split('?');
+    var routerArray = temp[0].split('/');
+
+    var navItem = routerArray[0] || 'begin';
+    var subItem = routerArray[1] || '';
+    for (var j = 2; j < routerArray.length; j++) {
+        subItem += '/' + routerArray[j];
+    }
+
+    if (window.__router && navItem === window.__router[0] && subItem === window.__router[1]) return;
+
+    window.__router = [navItem, subItem];
+    changeNav(navItem, true, true);
+});

@@ -1,0 +1,166 @@
+<div id="mywebgl" style="width:100%;height:100vh;"></div>
+<script type="module">
+    import { getWebGLContext, Shader, Buffer, Matrix4 } from 'vislite';
+    import geometry from 'vislite/geometry';
+    import OrbitCamera from 'vislite/camera';
+    import orbitControl from 'vislite/orbit';
+
+    var painter = getWebGLContext(document.getElementById('mywebgl'), 1, 'aspectFill');
+    painter.enable(painter.DEPTH_TEST);
+    painter.clearColor(0.02, 0.04, 0.09, 1);
+
+    var vertexSource = "attribute vec3 a_position;\n" +
+        "attribute vec3 a_color;\n" +
+        "uniform mat4 u_matrix;\n" +
+        "uniform float u_size;\n" +
+        "varying vec3 v_color;\n" +
+        "void main()\n" +
+        "{\n" +
+        "    gl_Position = u_matrix * vec4(a_position, 1.0);\n" +
+        "    gl_PointSize = u_size;\n" +
+        "    v_color = a_color;\n" +
+        "}";
+
+    var fragmentSource = "precision mediump float;\n" +
+        "varying vec3 v_color;\n" +
+        "void main()\n" +
+        "{\n" +
+        "    gl_FragColor = vec4(v_color, 1.0);\n" +
+        "}";
+
+    var shader = new Shader(painter).compile(vertexSource, fragmentSource).use();
+
+    var aPosition = shader.attribute("a_position");
+    var aColor = shader.attribute("a_color");
+
+    var R = 1;
+    var light = [0.32, 0.56, 0.76];
+    var len = Math.sqrt(light[0] * light[0] + light[1] * light[1] + light[2] * light[2]);
+    light = [light[0] / len, light[1] / len, light[2] / len];
+
+    // 经纬度 -> 三维坐标
+    var toXYZ = function (lon, lat, radius) {
+        var phi = lat * Math.PI / 180;
+        var theta = lon * Math.PI / 180;
+
+        return [
+            radius * Math.cos(phi) * Math.cos(theta),
+            radius * Math.sin(phi),
+            radius * Math.cos(phi) * Math.sin(theta)
+        ];
+    };
+
+    // ---------- 球面：几何来自 vislite/geometry，颜色靠法线光照明暗 ----------
+    var geo = geometry.sphere(R, 48, 24);
+    var sphereData = new Float32Array(geo.position.length / 3 * 6);
+
+    for (var i = 0; i < geo.position.length / 3; i++) {
+        var nx = geo.normal[i * 3], ny = geo.normal[i * 3 + 1], nz = geo.normal[i * 3 + 2];
+        var diffuse = Math.max(0, nx * light[0] + ny * light[1] + nz * light[2]);
+
+        // 正对相机的边缘更亮一点，做出大气层的感觉
+        var rim = Math.pow(1 - Math.abs(nz), 3);
+        var shade = 0.38 + 0.62 * diffuse;
+
+        sphereData[i * 6] = geo.position[i * 3];
+        sphereData[i * 6 + 1] = geo.position[i * 3 + 1];
+        sphereData[i * 6 + 2] = geo.position[i * 3 + 2];
+        sphereData[i * 6 + 3] = Math.min(1, 0.06 * shade + 0.22 * rim);
+        sphereData[i * 6 + 4] = Math.min(1, 0.34 * shade + 0.30 * rim);
+        sphereData[i * 6 + 5] = Math.min(1, 0.68 * shade + 0.32 * rim);
+    }
+
+    // ---------- 经纬网格：每 15 度一条，半径略微抬高避免和球面打架 ----------
+    var lineData = [];
+    var gridColor = [0.24, 0.48, 0.74];
+
+    var pushSegment = function (p1, p2) {
+        lineData.push(p1[0], p1[1], p1[2], gridColor[0], gridColor[1], gridColor[2]);
+        lineData.push(p2[0], p2[1], p2[2], gridColor[0], gridColor[1], gridColor[2]);
+    };
+
+    var gridRadius = R * 1.004;
+    var lon, lat;
+
+    for (lon = -180; lon < 180; lon += 15) {
+        for (lat = -90; lat < 90; lat += 5) {
+            pushSegment(toXYZ(lon, lat, gridRadius), toXYZ(lon, lat + 5, gridRadius));
+        }
+    }
+
+    for (lat = -75; lat <= 75; lat += 15) {
+        for (lon = -180; lon < 180; lon += 5) {
+            pushSegment(toXYZ(lon, lat, gridRadius), toXYZ(lon + 5, lat, gridRadius));
+        }
+    }
+
+    // ---------- 城市点 ----------
+    var cities = [
+        [116.4, 39.9], [121.5, 31.2], [139.7, 35.7], [-74.0, 40.7],
+        [-0.1, 51.5], [31.2, 30.0], [151.2, -33.9], [-46.6, -23.5]
+    ];
+
+    var pointData = [];
+    cities.forEach(function (city) {
+        var p = toXYZ(city[0], city[1], R * 1.012);
+        pointData.push(p[0], p[1], p[2], 1.0, 0.66, 0.28);
+    });
+
+    // ---------- 缓冲区 ----------
+    var sphereVbo = new Buffer(painter).use().write(sphereData);
+    var sphereIbo = new Buffer(painter, true).use().write(geo.index);
+    var lineVbo = new Buffer(painter).use().write(new Float32Array(lineData));
+    var pointVbo = new Buffer(painter).use().write(new Float32Array(pointData));
+
+    // ---------- 相机 ----------
+    var camera = new OrbitCamera({
+        target: [0, 0, 0],
+        distance: 4.6,
+        theta: Math.PI / 5,
+        phi: Math.PI / 3,
+        fov: Math.PI / 4
+    });
+
+    var el = document.getElementById('mywebgl');
+
+    // 拖拽旋转、滚轮缩放交给 vislite/orbit，这里只保留「用户停手后自转」的取景逻辑
+    orbitControl(el, camera, { minDistance: 2.6, maxDistance: 12 });
+    var idleSince = 0;
+    el.addEventListener('pointerdown', function () { idleSince = -1; });
+    window.addEventListener('pointerup', function () { idleSince = Date.now(); });
+
+    // ---------- 绘制 ----------
+    var frame = function () {
+        painter.clear(painter.COLOR_BUFFER_BIT | painter.DEPTH_BUFFER_BIT);
+
+        var viewport = painter.getParameter(painter.VIEWPORT);
+        camera.aspect = viewport[3] > 0 ? viewport[2] / viewport[3] : 1;
+
+        // 用户停手 1.5 秒后缓慢自转
+        if (idleSince > 0 && Date.now() - idleSince > 1500) camera.rotate(0.0022, 0);
+
+        var matrix = camera.matrix().value();
+
+        // 球面：索引绘制
+        sphereVbo.use().divide(aPosition, 3, 6, 0).divide(aColor, 3, 6, 3);
+        sphereIbo.use();
+        shader.float("u_size", 1);
+        shader.matrix4("u_matrix", matrix);
+        painter.drawElements(painter.TRIANGLES, geo.index.length, painter.UNSIGNED_SHORT, 0);
+
+        // 经纬网格：线段
+        lineVbo.use().divide(aPosition, 3, 6, 0).divide(aColor, 3, 6, 3);
+        shader.float("u_size", 1);
+        shader.matrix4("u_matrix", matrix);
+        painter.drawArrays(painter.LINES, 0, lineData.length / 6);
+
+        // 城市点
+        pointVbo.use().divide(aPosition, 3, 6, 0).divide(aColor, 3, 6, 3);
+        shader.float("u_size", 7);
+        shader.matrix4("u_matrix", matrix);
+        painter.drawArrays(painter.POINTS, 0, pointData.length / 6);
+
+        requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+</script>

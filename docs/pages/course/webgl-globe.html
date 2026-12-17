@@ -1,0 +1,176 @@
+<header>
+    <span class="zh-content">综合实战：一个会转的 3D 地球</span>
+    <span class="en-content">Putting It Together: a Spinning 3D Globe</span>
+</header>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
+<p>
+    <span class="zh-content">前面几节分别练了缓冲区、索引、矩阵、着色器、几何和相机。这一节把它们拼成一个完整的例子：一颗能用鼠标拖着看、自己也会慢慢转的地球，上面有经纬网格和几个城市点。</span>
+    <span class="en-content">The previous sections practised buffers, indices, matrices, shaders, geometry and camera separately. This section assembles them into one complete example: a globe you can drag with the mouse, that also spins on its own, with lat/long grid lines and a few city markers on it.</span>
+</p>
+<p>
+    <span class="zh-content">整段代码不到两百行，用到的库能力只有三处：<span class="special">geometry.sphere</span> 负责球面，<span class="special">OrbitCamera</span> 负责视角，其余都是前面见过的 <span class="special">Buffer</span>、<span class="special">Shader</span> 和 <span class="special">Matrix4</span>。</span>
+    <span class="en-content">The whole snippet is under two hundred lines and leans on only three library features: <span class="special">geometry.sphere</span> for the surface, <span class="special">OrbitCamera</span> for the viewpoint, and the <span class="special">Buffer</span>, <span class="special">Shader</span> and <span class="special">Matrix4</span> you have already used.</span>
+</p>
+<h2>
+    <span class="zh-content">先看效果</span>
+    <span class="en-content">The Result</span>
+</h2>
+<example tag="course/webgl-globe_1" height="520px" entry="demo/course/webgl-globe_1.html"></example>
+<h2>
+    <span class="zh-content">第一步：球面</span>
+    <span class="en-content">Step 1: The Surface</span>
+</h2>
+<p>
+    <span class="zh-content">球面直接来自几何模块。为了有体积感，用几何自带的法线算明暗，再按"越靠边缘越亮"做一个大气层效果的边缘光：</span>
+    <span class="en-content">The surface comes straight from the geometry module. For volume, shade it with the built-in normals, then add a rim light that brightens the silhouette:</span>
+</p>
+<pre tag="javascript">
+var geo = geometry.sphere(1, 48, 24);
+var sphereData = new Float32Array(geo.position.length / 3 * 6);
+
+for (var i = 0; i < geo.position.length / 3; i++) {
+    var nx = geo.normal[i * 3], ny = geo.normal[i * 3 + 1], nz = geo.normal[i * 3 + 2];
+    var diffuse = Math.max(0, nx * light[0] + ny * light[1] + nz * light[2]);
+    var rim = Math.pow(1 - Math.abs(nz), 3);
+    var shade = 0.38 + 0.62 * diffuse;
+
+    sphereData[i * 6] = geo.position[i * 3];
+    sphereData[i * 6 + 1] = geo.position[i * 3 + 1];
+    sphereData[i * 6 + 2] = geo.position[i * 3 + 2];
+    sphereData[i * 6 + 3] = Math.min(1, 0.06 * shade + 0.22 * rim);
+    sphereData[i * 6 + 4] = Math.min(1, 0.34 * shade + 0.30 * rim);
+    sphereData[i * 6 + 5] = Math.min(1, 0.68 * shade + 0.32 * rim);
+}
+</pre>
+<p>
+    <span class="zh-content">绘制时用索引，<span class="special">geo.index</span> 已经排好三角形顺序：</span>
+    <span class="en-content">Draw it with the index buffer; <span class="special">geo.index</span> already holds the triangle order:</span>
+</p>
+<pre tag="javascript">
+painter.drawElements(painter.TRIANGLES, geo.index.length, painter.UNSIGNED_SHORT, 0);
+</pre>
+<h2>
+    <span class="zh-content">第二步：经纬网格</span>
+    <span class="en-content">Step 2: Grid Lines</span>
+</h2>
+<p>
+    <span class="zh-content">网格线不需要几何模块，自己把经纬度换算成三维坐标就行。半径比球面大一点点，避免和球面在同一个深度上闪烁：</span>
+    <span class="en-content">The grid needs no geometry module: convert longitude and latitude to 3D coordinates yourself. Its radius is slightly larger than the sphere to avoid z-fighting:</span>
+</p>
+<pre tag="javascript">
+var toXYZ = function (lon, lat, radius) {
+    var phi = lat * Math.PI / 180;
+    var theta = lon * Math.PI / 180;
+
+    return [
+        radius * Math.cos(phi) * Math.cos(theta),
+        radius * Math.sin(phi),
+        radius * Math.cos(phi) * Math.sin(theta)
+    ];
+};
+
+// 经线：每 15 度一条，用短线段拼起来
+for (lon = -180; lon < 180; lon += 15) {
+    for (lat = -90; lat < 90; lat += 5) {
+        pushSegment(toXYZ(lon, lat, 1.004), toXYZ(lon, lat + 5, 1.004));
+    }
+}
+</pre>
+<p>
+    <span class="zh-content">线段用 <span class="special">LINES</span> 绘制，顶点成对出现，每两个点画一条线：</span>
+    <span class="en-content">Lines are drawn with <span class="special">LINES</span>: vertices come in pairs and each pair draws one segment:</span>
+</p>
+<pre tag="javascript">
+painter.drawArrays(painter.LINES, 0, lineData.length / 6);
+</pre>
+<h2>
+    <span class="zh-content">第三步：城市点</span>
+    <span class="en-content">Step 3: City Markers</span>
+</h2>
+<p>
+    <span class="zh-content">点最省事：一个顶点就是一个点，尺寸在顶点着色器里用 <span class="special">gl_PointSize</span> 控制。为了让球体和点共用一个着色器，把点大小做成 uniform：</span>
+    <span class="en-content">Points are the cheapest: one vertex is one point, and the size is set with <span class="special">gl_PointSize</span> in the vertex shader. To share one shader between the sphere and the points, make the size a uniform:</span>
+</p>
+<pre tag="javascript">
+// 顶点着色器
+attribute vec3 a_position;
+attribute vec3 a_color;
+uniform mat4 u_matrix;
+uniform float u_size;
+varying vec3 v_color;
+
+void main()
+{
+    gl_Position = u_matrix * vec4(a_position, 1.0);
+    gl_PointSize = u_size;
+    v_color = a_color;
+}
+</pre>
+<p>
+    <span class="zh-content">绘制球和网格前把 <span class="special">u_size</span> 设成 1，绘制城市点前设成 7：</span>
+    <span class="en-content">Set <span class="special">u_size</span> to 1 before drawing the sphere and grid, and to 7 before the city points:</span>
+</p>
+<pre tag="javascript">
+shader.float("u_size", 1);
+shader.matrix4("u_matrix", camera.matrix().value());
+painter.drawElements(painter.TRIANGLES, geo.index.length, painter.UNSIGNED_SHORT, 0);
+
+// 三个批次共用同一套 uniform，只改点的大小
+shader.float("u_size", 7);
+painter.drawArrays(painter.POINTS, 0, pointData.length / 6);
+</pre>
+<h2>
+    <span class="zh-content">第四步：相机与交互</span>
+    <span class="en-content">Step 4: Camera and Interaction</span>
+</h2>
+<p>
+    <span class="zh-content">相机换成轨道相机，鼠标拖动和滚轮各接两行代码。没有拖动的时候让视角自己慢慢转，就有了自转效果：</span>
+    <span class="en-content">Swap in the orbit camera and wire dragging and the wheel with a couple of lines each. When nobody is dragging, rotate slowly on its own for the spin:</span>
+</p>
+<pre tag="javascript">
+var camera = new OrbitCamera({ target: [0, 0, 0], distance: 4.6, phi: Math.PI / 3 });
+
+window.addEventListener("mousemove", function (e) {
+    if (!dragging) return;
+
+    // phi 从 +y 轴量起，变大等于相机下移，所以纵向位移取负才跟手
+    camera.rotate(-(e.clientX - lastX) * 0.006, -(e.clientY - lastY) * 0.006);
+    camera.phi = Math.max(0.15, Math.min(Math.PI - 0.15, camera.phi));
+
+    lastX = e.clientX;
+    lastY = e.clientY;
+});
+
+// 每帧
+if (!dragging) camera.rotate(0.0022, 0);
+
+var matrix = camera.matrix().value();
+shader.matrix4("u_matrix", matrix);
+</pre>
+<p>
+    <span class="zh-content"><span class="special">camera.matrix()</span> 已经把投影和视图算好，球、网格、城市点三者共用同一个矩阵，所以整幅画面只有一个相机。</span>
+    <span class="en-content"><span class="special">camera.matrix()</span> already contains the projection and the view. The sphere, the grid and the markers all share it, so the whole scene has a single camera.</span>
+</p>
+<h2>
+    <span class="zh-content">接着往下走</span>
+    <span class="en-content">Where to Go Next</span>
+</h2>
+<p>
+    <span class="zh-content">到这一步，缓冲、索引、矩阵、着色器、几何、相机这套组合已经完整了。想继续加东西，几个常见方向：</span>
+    <span class="en-content">At this point buffers, indices, matrices, shaders, geometry and camera form a complete loop. Common next steps:</span>
+</p>
+<ol>
+    <li>
+        <span class="zh-content">贴一张地图当纹理：用 <span class="special">Texture.useImage</span> 加载图片，着色器里改成按 <span class="special">geo.uv</span> 采样。</span>
+        <span class="en-content">Texture the sphere with a map: load an image through <span class="special">Texture.useImage</span> and sample it with <span class="special">geo.uv</span> in the shader.</span>
+    </li>
+    <li>
+        <span class="zh-content">点选国家或城市：把拾取工具注册到球面的三角形数据上，鼠标悬浮时读出经纬度。</span>
+        <span class="en-content">Pick countries or cities: register the picking helper on the sphere triangles and read longitude/latitude on hover.</span>
+    </li>
+    <li>
+        <span class="zh-content">直接加载模型、播放骨骼动画：这部分交给 <a href="https://oi-contrib.github.io/vislite-plugin-renderer3d/" target="_blank">@vislite/renderer3d</a>，它在同一套矩阵和 WebGL 基础上提供场景、模型与动画能力。</span>
+        <span class="en-content">Load models and play skeletal animation: that is the job of <a href="https://oi-contrib.github.io/vislite-plugin-renderer3d/" target="_blank">@vislite/renderer3d</a>, which builds scenes, models and animation on the same matrices and WebGL primitives.</span>
+    </li>
+</ol>

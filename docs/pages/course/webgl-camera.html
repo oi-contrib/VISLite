@@ -1,0 +1,121 @@
+<header>
+    <span class="zh-content">相机控制</span>
+    <span class="en-content">Camera Control</span>
+</header>
+<h2>
+    <span class="zh-content">手写相机的麻烦</span>
+    <span class="en-content">The Pain of a Manual Camera</span>
+</h2>
+<p>
+    <span class="zh-content">前面几节都是先用 <span class="special">perspective</span> 求投影、再用 <span class="special">lookAt</span> 求视图，两句话搞定一个固定视角。一旦要"用鼠标绕着物体看"，就得多维护几个变量：相机在哪、看向哪、距离多远，还要把鼠标位移换算成角度，并且限制俯仰角避免转到底部翻面。</span>
+    <span class="en-content">Earlier sections computed the projection with <span class="special">perspective</span> and the view with <span class="special">lookAt</span>: two calls for one fixed viewpoint. As soon as the camera has to orbit under the mouse, several values must be tracked at once: where the camera is, where it looks, how far it stands; mouse movement has to be mapped to angles, and the pitch has to be clamped so the view never flips.</span>
+</p>
+<p>
+    <span class="zh-content"><span class="special">vislite/camera</span> 把这件事收成一个轨道相机：相机始终看向一个目标点，用球坐标（水平角、垂直角、距离）描述位置，鼠标拖动改成改角度，滚轮改成改距离。</span>
+    <span class="en-content"><span class="special">vislite/camera</span> packages this into an orbit camera. It always looks at a target point and describes its position with spherical coordinates (horizontal angle, vertical angle, distance). Dragging changes the angles; the wheel changes the distance.</span>
+</p>
+<h2>
+    <span class="zh-content">创建与参数</span>
+    <span class="en-content">Creating One</span>
+</h2>
+<pre tag="javascript">
+import OrbitCamera from "vislite/camera";
+
+var camera = new OrbitCamera({
+    target: [0, 0, 0],   // 看向哪里，默认原点
+    distance: 5,         // 相机到目标点的距离
+    theta: Math.PI / 4,  // 水平角，绕 y 轴
+    phi: Math.PI / 3,    // 垂直角，从 +y 轴量起
+    fov: Math.PI / 4,    // 垂直视场角
+    aspect: 1,           // 宽高比，跟随画布
+    near: 0.1,
+    far: 1000
+});
+</pre>
+<p>
+    <span class="zh-content"><span class="special">phi</span> 从 +y 轴开始量，接近 0 是正上方俯视，接近 π 是正下方仰视。做拖拽时建议把它限制在 <span class="special">0.15</span> 到 <span class="special">π - 0.15</span> 之间，否则相机会和上方向向量重合，画面出现抖动。还要注意方向：<span class="special">phi</span> 变大意味着相机往下走，所以垂直拖拽要传 <span class="special">-dy</span>，画面才会跟着手指动。</span>
+    <span class="en-content"><span class="special">phi</span> is measured from the +y axis: near 0 looks straight down, near π looks straight up. When dragging, clamp it between <span class="special">0.15</span> and <span class="special">π - 0.15</span>; otherwise the camera aligns with the up vector and the image jitters. Mind the sign too: a larger <span class="special">phi</span> moves the camera down, so pass <span class="special">-dy</span> for vertical drags to keep the scene following your finger.</span>
+</p>
+<h2>
+    <span class="zh-content">四个动作</span>
+    <span class="en-content">Four Operations</span>
+</h2>
+<pre tag="javascript">
+camera.rotate(dTheta, dPhi); // 旋转视角，dPhi 可省略
+camera.zoom(scale);          // 小于 1 拉近，大于 1 推远
+camera.pan(dx, dy);          // 平移目标点，适合"抓住画面拖"
+camera.fit(min, max);        // 按包围盒自动定距离和目标点
+</pre>
+<p>
+    <span class="zh-content"><span class="special">fit</span> 很实用：模型加载完成后把它的包围盒传进去，相机就自动退到刚好能看全的位置，不用手调 <span class="special">distance</span>。</span>
+    <span class="en-content"><span class="special">fit</span> is especially handy: pass the bounding box after loading a model and the camera backs off to a distance that frames it, without hand tuning <span class="special">distance</span>.</span>
+</p>
+<h2>
+    <span class="zh-content">拿到矩阵</span>
+    <span class="en-content">Getting Matrices</span>
+</h2>
+<p>
+    <span class="zh-content">相机提供三个矩阵：<span class="special">view()</span> 是视图矩阵，<span class="special">projection()</span> 是投影矩阵，<span class="special">matrix()</span> 直接返回两者相乘的结果。日常绘制用 <span class="special">matrix()</span> 就够了，再乘上模型矩阵就是最终的 MVP。</span>
+    <span class="en-content">The camera exposes three matrices: <span class="special">view()</span>, <span class="special">projection()</span> and <span class="special">matrix()</span>, which is the product of the two. For everyday drawing <span class="special">matrix()</span> is enough; multiply by the model matrix and you have the MVP.</span>
+</p>
+<pre tag="javascript">
+// 每帧：宽高比跟随画布，再乘模型矩阵
+var viewport = painter.getParameter(painter.VIEWPORT);
+camera.aspect = viewport[3] > 0 ? viewport[2] / viewport[3] : 1;
+
+var mvp = camera.matrix().clone().multiply(model.value(), true);
+shader.matrix4("u_matrix", mvp.value());   // shader 是前面 compile 过的 Shader 实例
+</pre>
+<h2>
+    <span class="zh-content">完整示例</span>
+    <span class="en-content">Full Example</span>
+</h2>
+<p>
+    <span class="zh-content">按住鼠标拖动可以环绕观察，滚轮可以拉近推远：</span>
+    <span class="en-content">Drag to orbit, scroll to zoom:</span>
+</p>
+<example tag="course/webgl-camera_1" height="420px" entry="demo/course/webgl-camera_1.html"></example>
+<p>
+    <span class="zh-content">交互只有一行：<span class="special">orbitControl(el, camera)</span>。拖拽、滚轮、触摸手势和俯仰夹紧都在 <span class="special">vislite/orbit</span> 里，相机内部的球坐标和矩阵换算也不需要关心。</span>
+    <span class="en-content">The interaction is a single line: <span class="special">orbitControl(el, camera)</span>. Drag, wheel, touch gestures and pitch clamping live in <span class="special">vislite/orbit</span>; the spherical maths and matrix conversion stay inside the camera.</span>
+</p>
+<h2>
+    <span class="zh-content">拖拽也别自己写：vislite/orbit</span>
+    <span class="en-content">Don't Hand-Roll the Gestures: vislite/orbit</span>
+</h2>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content"><span class="special">vislite/orbit</span> 新增</span><span class="en-content"><span class="special">vislite/orbit</span> added</span></span></p>
+<p>
+    <span class="zh-content">相机只管“我在哪”，鼠标手势是另一件事：按下、拖动、滚轮、触摸双指、惯性阻尼、俯仰夹紧、拖拽与点击的区分。这些都在 <span class="special">vislite/orbit</span> 的 <span class="special">orbitControl()</span> 里，传元素和相机即可，示例站点里所有 3D 例子用的都是它。</span>
+    <span class="en-content">The camera only knows where it stands; the gestures are a separate job: pointer down and drag, wheel, two-finger touch, inertia, pitch clamping, telling a drag apart from a click. All of that lives in <span class="special">orbitControl()</span> from <span class="special">vislite/orbit</span>: pass the element and the camera. Every 3D example in the docs site uses it.</span>
+</p>
+<pre tag="javascript">
+import OrbitCamera from "vislite/camera";
+import orbitControl from "vislite/orbit";
+
+var camera = new OrbitCamera({ distance: 5 });
+var control = orbitControl(canvas, camera, {
+    rotateSpeed: 1,     // 1 ≈ 拖动 PI 弧度跨过整个画布高度
+    zoomSpeed: 1,
+    minDistance: 0.5,
+    maxDistance: 50,
+    damping: 0,         // 0 关闭惯性；越大越"滑"
+    pan: false          // 右键平移要显式打开
+});
+
+// 需要暂停/恢复、销毁时
+control.disable();
+control.enable();
+control.destroy();
+</pre>
+<p>
+    <span class="zh-content">它只往相机对象上写 <span class="special">theta / phi / distance</span>，所以任何有 <span class="special">rotate / zoom / pan</span> 方法的对象也能接（自己的实现里想接管手势时很有用）——不过示例站点自己就是 <span class="special">new OrbitCamera()</span> + <span class="special">orbitControl()</span> 直接驱动相机，不再转模型。</span>
+    <span class="en-content">It only writes <span class="special">theta / phi / distance</span> onto the camera object, so any object with <span class="special">rotate / zoom / pan</span> can be driven the same way (handy when you want to own the gestures). The docs site itself simply pairs <span class="special">new OrbitCamera()</span> with <span class="special">orbitControl()</span> and moves the camera, not the model.</span>
+</p>
+<h2>
+    <span class="zh-content">正交投影呢</span>
+    <span class="en-content">What About Orthographic</span>
+</h2>
+<p>
+    <span class="zh-content">轨道相机默认透视，也可以直接切正交：<span class="special">setProjection("ortho")</span> 之后，<span class="special">projection()</span> / <span class="special">matrix()</span> 输出的就是正交矩阵，<span class="special">orthoSize</span> 表示“半高”（默认 2.5）。只想临时取一次正交矩阵时，也可以单独用 <span class="special">new Matrix4().ortho(...)</span> 再和 <span class="special">view()</span> 相乘。</span>
+    <span class="en-content">The orbit camera is perspective by default and can switch: after <span class="special">setProjection("ortho")</span>, <span class="special">projection()</span> / <span class="special">matrix()</span> return an orthographic matrix, with <span class="special">orthoSize</span> as the half-height (2.5 by default). For a one-off orthographic matrix, build it with <span class="special">new Matrix4().ortho(...)</span> and multiply by <span class="special">view()</span>.</span>
+</p>

@@ -91,6 +91,46 @@ var id = pixel[0] + pixel[1] * 256 + pixel[2] * 65536;
     <span class="en-content">Circles use centre distance, rectangles use range checks, boxes can use projected outlines. They are fast but fail on oblique views, occlusion and concave shapes. Use them for points, 2D charts or pre-filtering, not as a replacement for exact tests.</span>
 </p>
 
+<h3>
+    <span class="zh-content">4. 现成实现：vislite/pick</span>
+    <span class="en-content">4. The ready-made option: vislite/pick</span>
+</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content"><span class="special">vislite/pick</span> 新增</span><span class="en-content"><span class="special">vislite/pick</span> added</span></span></p>
+<p>
+    <span class="zh-content">上面三条路里，第一条已经有现成的：<span class="special">vislite/pick</span> 把投影、重心插值、折线距离、凸包、包围盒都封好了，文档站里那些 3D 示例的悬浮与点击用的就是它。你只需要提供一个“世界坐标 → 屏幕坐标 + NDC 深度”的投影函数，其余交给它。</span>
+    <span class="en-content">The first of those three approaches is already available: <span class="special">vislite/pick</span> ships projection, barycentric interpolation, polyline distance, convex hulls and bounds. The hovering and clicking in the docs site's 3D examples use it. You only supply a projector: world coordinates to screen coordinates plus NDC depth.</span>
+</p>
+<pre tag="javascript">
+import pick from "vislite/pick";
+
+// 1) 告诉 pick 怎么把世界坐标投到屏幕（可以来自 OrbitCamera，也可以是一个 MVP）
+var project = pick.projector({
+    project: function (point) {
+        var q = mvp.use(point[0], point[1], point[2], 1);   // vislite Matrix4
+        var w = q[3];
+        if (w === 0) return null;
+        return [
+            (q[0] / w + 1) * 0.5 * W,
+            (1 - q[1] / w) * 0.5 * H,
+            q[2] / w                                        // NDC 深度，越小越近
+        ];
+    }
+});
+
+// 2) 三角形 / 折线 / 命中点
+var triHit = pick.screenTriangle(project, a, b, c, x, y);            // { depth, point } 或 null
+var lineHit = pick.screenPolyline(screenPoints, worldPoints, depths, x, y, 6); // { depth, point, segmentIndex }
+var box = pick.bounds(worldPoints);                                  // 预筛用的世界包围盒
+</pre>
+<p>
+    <span class="zh-content">散点没有专门的函数——它就是“屏幕圆心 + 半径”两行判断，自己写反而更直接。<span class="special">pick</span> 还会丢掉 NDC 深度超出 <span class="special">-1 ~ 1</span> 的三角形（那些顶点已经被显卡裁掉，点不到），这点比自己拼的屏幕求交更贴近真实画面。</span>
+    <span class="en-content">There is no dedicated point test — it is just a two-line "screen centre plus radius" check, quicker to write inline. <span class="special">pick</span> also drops triangles whose NDC depth falls outside <span class="special">-1..1</span> (the GPU already clipped them, so they cannot be hit), which matches the rendered image better than a plain screen-space test.</span>
+</p>
+<p>
+    <span class="zh-content">下面第三节是把 <span class="special">pick</span> 内部的推导摊开讲——想知道“为什么这么算”再看；只想做功能，直接用上面的函数就行。</span>
+    <span class="en-content">Section 3 below opens up the maths inside <span class="special">pick</span> — read it if you want to know why it works. If you just want the feature, use the functions above.</span>
+</p>
+
 <h2>
     <span class="zh-content">三、CPU 拾取的完整推导</span>
     <span class="en-content">3. The full CPU picking derivation</span>
@@ -238,7 +278,7 @@ canvas.addEventListener('pointermove', function (event) {
     <span class="zh-content">下面三张卡片都平行于屏幕，A 在左后、B 在右后、C 在前，中间故意重叠。点击重叠区域时，C 的 NDC 深度更小，会被优先选中；点击两侧露出的部分，则分别命中 A 和 B。代码只用了两个三角形/卡片，正好把“投影 → 包围盒 → 重心坐标 → 深度比较 → 业务 ID”完整串起来。</span>
     <span class="en-content">Three screen-parallel cards overlap: A back-left, B back-right, C in front. In the overlap C has the smaller NDC depth and wins; clicking the exposed sides hits A or B. Each card is only two triangles, which keeps the full chain visible: projection → bounds → barycentric test → depth compare → business ID.</span>
 </p>
-<example tag="course/webgl-pick_1" height="390px"></example>
+<example tag="course/webgl-pick_1" height="390px" entry="demo/course/webgl-pick_1.html"></example>
 <p>
     <span class="zh-content">例子里的关键顺序是：先建立世界坐标下的四个角，再用同一个 <span class="special">u_matrix</span> 投到屏幕；绘制和拾取共用这份角点，绝不另写一套相机。悬停和选中只是改一个 <span class="special">u_highlight</span> uniform 重画，不修改缓冲区。真正接业务时，把 <span class="special">card.id</span> 换成 <span class="special">seriesIndex / dataIndex / userData</span> 即可。</span>
     <span class="en-content">The key order: build four world-space corners, project them with the same <span class="special">u_matrix</span>, and share those corners between drawing and picking. Never maintain a second camera. Hover and selection only change a <span class="special">u_highlight</span> uniform and redraw; buffers stay untouched. In production, replace <span class="special">card.id</span> with <span class="special">seriesIndex / dataIndex / userData</span>.</span>

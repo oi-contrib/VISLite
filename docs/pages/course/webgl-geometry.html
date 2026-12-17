@@ -1,0 +1,124 @@
+<header>
+    <span class="zh-content">几何数据</span>
+    <span class="en-content">Geometry Data</span>
+</header>
+<h2>
+    <span class="zh-content">为什么需要它</span>
+    <span class="en-content">Why Geometry Data</span>
+</h2>
+<p>
+    <span class="zh-content">上一节用 4 个顶点加索引画出了两个三角形。换成球面、环面就麻烦了：顶点坐标、法线、三角形顺序都要自己用三角函数推一遍，只要漏掉一个面或者绕序写反，画面就会出现空洞。</span>
+    <span class="en-content">The previous section drew two triangles from four vertices and an index buffer. Spheres and tori are less pleasant: positions, normals and triangle winding all have to be derived with trigonometry, and a single mistake leaves a hole in the surface.</span>
+</p>
+<p>
+    <span class="zh-content"><span class="special">vislite/geometry</span> 把这些推导收进库里，一行代码给你一颗完整的几何体，同时附带法线和纹理坐标。它和主包分开加载，不用几何能力时不会增加体积。</span>
+    <span class="en-content"><span class="special">vislite/geometry</span> moves that derivation into the library: one call returns a complete shape with normals and texture coordinates. It ships as a separate entry, so projects that never need it pay nothing.</span>
+</p>
+<h2>
+    <span class="zh-content">返回结构</span>
+    <span class="en-content">Return Value</span>
+</h2>
+<p>
+    <span class="zh-content">每个生成函数都返回同一套结构，字段是分离的数组，方便按属性分别写入缓冲区：</span>
+    <span class="en-content">Every generator returns the same structure. The attributes are separate arrays so they can be written to buffers individually:</span>
+</p>
+<pre tag="javascript">
+import geometry from "vislite/geometry";
+
+var geo = geometry.box(1, 1, 1);
+
+geo.position; // Float32Array，每 3 个数一个顶点
+geo.normal;   // Float32Array，已归一化的法线
+geo.uv;       // Float32Array，每 2 个数一个纹理坐标
+geo.index;    // Uint16Array，用 drawElements 复用顶点
+</pre>
+<p>
+    <span class="zh-content">顶点是按索引复用的，所以绘制时要配合 <span class="special">drawElements</span>，并且索引类型是 <span class="special">Uint16Array</span>，对应的类型常量是 <span class="special">UNSIGNED_SHORT</span>。如果确实想用 <span class="special">drawArrays</span>，按 <span class="special">index</span> 把三角形展开成独立顶点也可以。</span>
+    <span class="en-content">Vertices are shared through the index buffer, so draw with <span class="special">drawElements</span> and pass <span class="special">UNSIGNED_SHORT</span>, because indices are <span class="special">Uint16Array</span>. If you prefer <span class="special">drawArrays</span>, expand the triangles by following <span class="special">index</span>.</span>
+</p>
+<p>
+    <span class="zh-content">下面同时生成一个立方体和一个球体，位置和法线写到同一个缓冲区里，法线直接用来算明暗：</span>
+    <span class="en-content">Below, a cube and a sphere are generated together. Positions and normals go into one buffer, and the normals are used directly for shading:</span>
+</p>
+<example tag="course/webgl-geometry_1" height="400px" entry="demo/course/webgl-geometry_1.html"></example>
+<p>
+    <span class="zh-content">代码里只有两处和手写版本不同：顶点来自 <span class="special">geometry.box</span> 与 <span class="special">geometry.sphere</span>，以及每帧按索引绘制。法线光照、矩阵链、缓冲区管理都和之前完全一样。</span>
+    <span class="en-content">Only two things differ from the hand-written version: the vertices come from <span class="special">geometry.box</span> and <span class="special">geometry.sphere</span>, and drawing uses the index buffer. Lighting, matrices and buffer handling are unchanged.</span>
+</p>
+<h2>
+    <span class="zh-content">十二种几何体</span>
+    <span class="en-content">Twelve Shapes</span>
+</h2>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content"><span class="special">vislite/geometry</span> 新增（含 lathe / tube / torusKnot / heightmap）</span><span class="en-content"><span class="special">vislite/geometry</span> added, including lathe / tube / torusKnot / heightmap</span></span></p>
+<pre tag="javascript">
+geometry.box(width, height, depth);                     // 立方体，每面独立顶点，法线正确
+geometry.sphere(radius, widthSegments, heightSegments); // 球体，经纬细分
+geometry.plane(width, height, widthSegments, heightSegments); // 平面，位于 xoy 平面，朝 +z
+geometry.torus(radius, tube, radialSegments, tubularSegments); // 圆环，位于 xoy 平面
+geometry.cylinder(radiusTop, radiusBottom, height, radialSegments); // 圆柱，含上下盖
+geometry.cone(radius, height, radialSegments);          // 圆锥，轴向 y
+geometry.capsule(radius, height, capSegments, radialSegments); // 胶囊体，轴向 y
+geometry.ring(innerRadius, outerRadius, thetaSegments); // 扁平圆环带
+geometry.tube(points, radius, tubularSegments, radialSegments, closed, smooth); // 沿折线扫掠
+geometry.lathe(profile, segments);                      // 旋转体，剖面绕 y 轴转
+geometry.torusKnot(radius, tube, tubularSegments, radialSegments, p, q); // 环面纽结
+geometry.heightmap(x, z, values);                       // 高度场 / 地形网格
+</pre>
+<p>
+    <span class="zh-content">参数都有默认值，省略时按单位尺寸、合理细分生成。圆柱的上下半径可以不同，因此锥台、圆锥（把一端半径设成 0）都能直接得到。<span class="special">lathe</span> 和 <span class="special">tube</span> 是最自由的两个：花瓶、灯罩这类旋转对称体用剖面点表描述，管道、骨架、轨迹用一条三维折线扫掠。</span>
+    <span class="en-content">All arguments have defaults: unit size and a sensible amount of subdivision. The two cylinder radii can differ, so a frustum or a cone (one radius set to 0) comes for free. <span class="special">lathe</span> and <span class="special">tube</span> are the most flexible: rotationally symmetric shapes such as vases and shades come from a profile, while pipes, skeletons and tracks come from sweeping a 3D polyline.</span>
+</p>
+<p>
+    <span class="zh-content">细分数决定光滑程度。下面三个球的半径相同，只是细分数不同：</span>
+    <span class="en-content">Subdivision controls smoothness. The three spheres below share a radius and differ only in segments:</span>
+</p>
+<example tag="course/webgl-geometry_2" height="400px" entry="demo/course/webgl-geometry_2.html"></example>
+<p>
+    <span class="zh-content">细分数越高越圆，但三角形数量按乘积增长。手机端的场景里，远处物体给到 16 × 10 就足够了。</span>
+    <span class="en-content">Higher segments look rounder, but triangle count grows with the product. On mobile, 16 × 10 is usually enough for distant objects.</span>
+</p>
+<h2>
+    <span class="zh-content">和示例站一样的用法</span>
+    <span class="en-content">The Way the Examples Use It</span>
+</h2>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">示例站的 24 个 WebGL 示例全部改成这种写法</span><span class="en-content">All 24 WebGL examples were switched to this pattern</span></span></p>
+<p>
+    <span class="zh-content">做造型时经常需要「形状算出来、颜色按面单独给、再放到某个位置」。示例站把这三件事拆开：形状永远来自 <span class="special">vislite/geometry</span>，示例自己只做后两步。它内部的 <span class="special">fromGeometry</span> 就是那层很薄的桥：按索引把几何体摊成三角形汤，顺手补上逐顶点颜色，直接交给 <span class="special">drawArrays</span>。</span>
+    <span class="en-content">Modeling usually needs three things: a computed shape, a per-face colour, and a placement. The example site keeps them separate — the shape always comes from <span class="special">vislite/geometry</span>, and the demo only does the other two. Its <span class="special">fromGeometry</span> is the thin bridge: expand the shape by its index into a triangle soup, attach per-vertex colours, and hand it to <span class="special">drawArrays</span>.</span>
+</p>
+<pre tag="javascript">
+// vislite/geometry 的索引几何 → 逐顶点色三角汤（示例站的 L.fromGeometry 等价写法）
+function fromGeometry(geo, color) {
+    var pos = [], col = [];
+    var colorFn = typeof color === "function" ? color : null;
+    var index = geo.index, position = geo.position;
+
+    for (var i = 0; i < index.length; i++) {
+        var v = index[i];
+        var p = [position[v * 3], position[v * 3 + 1], position[v * 3 + 2]];
+        var c = colorFn ? colorFn(p) : color;
+        pos.push(p[0], p[1], p[2]);
+        col.push(c[0], c[1], c[2]);
+    }
+
+    return { pos: pos, col: col };
+}
+
+var cube = fromGeometry(geometry.box(1, 1, 1), [0.62, 0.72, 0.94]);
+</pre>
+<p>
+    <span class="zh-content">需要法线光照时，把 <span class="special">geo.normal</span> 一起按同样的索引取出来即可，展开规则完全一样。这样一来，示例里那些「手写三角函数推顶点」的代码就只剩摆放与配色，几何本身全部由库负责。</span>
+    <span class="en-content">When lit normals are needed, read <span class="special">geo.normal</span> with the same index — the expansion rule is identical. That leaves placement and colour in the demo, while the geometry itself belongs to the library.</span>
+</p>
+<h2>
+    <span class="zh-content">两个注意点</span>
+    <span class="en-content">Two Things to Know</span>
+</h2>
+<p>
+    <span class="zh-content">索引默认是 16 位（<span class="special">Uint16Array</span>），单个几何体的顶点数不超过 65535 时都用它；超过这个数量会自动切成 <span class="special">Uint32Array</span>，这时绘制要传 <span class="special">UNSIGNED_INT</span>，并且浏览器需要支持 <span class="special">OES_element_index_uint</span>（现代浏览器基本都支持）。宁可直接把细分数降下来，也不要为了多出的三角形去处理这些分支。</span>
+    <span class="en-content">Indices are 16-bit (<span class="special">Uint16Array</span>) while a shape stays under 65535 vertices; beyond that they switch to <span class="special">Uint32Array</span> automatically, which means drawing with <span class="special">UNSIGNED_INT</span> and <span class="special">OES_element_index_uint</span> (available in essentially every current browser). Lowering the segments is usually better than handling that branch.</span>
+</p>
+<p>
+    <span class="zh-content">每个几何体都以原点为中心，需要摆放位置时，和平常一样用模型的平移旋转矩阵即可，几何数据本身不用改。</span>
+    <span class="en-content">Every shape is centred on the origin. To place it, apply translation and rotation on the model matrix as usual; the geometry data itself stays untouched.</span>
+</p>

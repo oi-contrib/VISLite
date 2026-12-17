@@ -17,17 +17,14 @@ import { ruler } from "vislite"
 let rulerArray = ruler(maxValue, minValue, num)
 </pre>
 <p>
-    <span class="zh-content">返回一个数组，表示刻度尺上应该显示的刻度。</span>
-    <span class="en-content">Returns an array representing the ticks to display on the ruler.</span>
+    <span class="zh-content">返回一个数组，表示刻度尺上应该显示的刻度。num 是期望的刻度段数，实际返回的个数可能是 num - 1、num 或 num + 1；maxValue 与 minValue 传反会自动交换，两者相等时返回只含该值的单元素数组。</span>
+    <span class="en-content">Returns an array of ticks to display. num is the desired number of intervals; the result may contain num - 1, num or num + 1 values. If maxValue and minValue are swapped they are reordered automatically, and when they are equal the result is a single-element array.</span>
 </p>
 <h3>
     <span class="zh-content">约束</span>
     <span class="en-content">Constraints</span>
 </h3>
-<div class="version">
-    <span class="zh-content">0.4.1 新增</span>
-    <span class="en-content">Added in 0.4.1</span>
-</div>
+<p class="version-line"><span class="tag-version">0.4.1</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 <p>
     <span class="zh-content">此外，还可以约束上下界：</span>
     <span class="en-content">In addition, you can constrain the upper and lower bounds:</span>

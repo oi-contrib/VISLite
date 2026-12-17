@@ -15,12 +15,12 @@ import { animation } from "vislite"
 </h2>
 <pre tag="javascript">
 let stop = animation(deep => {
-    // 轮询调用，必输
+    // 轮询调用，必输；deep 是 0～1 的进度
 }, duration = 400, deep => {
-    // 结束调用，可选
+    // 结束调用，可选；deep 通常为 1
 })
 </pre>
 <p>
-    <span class="zh-content">返回一个函数，调用该函数，可以提前结束动画。</span>
-    <span class="en-content">Returns a function that can stop the animation early when called.</span>
+    <span class="zh-content">duration 是动画时长（毫秒），默认 400。返回一个函数，调用该函数，可以提前结束动画。</span>
+    <span class="en-content">duration is the animation length in milliseconds, default 400. Returns a function that stops the animation early when called.</span>
 </p>

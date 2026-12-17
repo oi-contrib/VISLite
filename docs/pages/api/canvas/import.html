@@ -44,10 +44,7 @@ let painter = new Canvas(el, {
     <span class="zh-content">交互</span>
     <span class="en-content">Interaction</span>
 </h3>
-<div class="version">
-    <span class="zh-content">1.2.0 新增</span>
-    <span class="en-content">Added in 1.2.0</span>
-</div>
+<p class="version-line"><span class="tag-version">1.2.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 <p>
     <span class="zh-content">使用bind方法绑定事件即可：</span>
     <span class="en-content">Bind events using the bind method:</span>
@@ -61,10 +58,7 @@ painter.bind(eventName, function(regionName, x, y){
     <span class="zh-content">画布大小</span>
     <span class="en-content">Canvas Size</span>
 </h3>
-<div class="version">
-    <span class="zh-content">1.0.0 新增</span>
-    <span class="en-content">Added in 1.0.0</span>
-</div>
+<p class="version-line"><span class="tag-version">1.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 <p>
     <span class="zh-content">默认情况下，画布大小都是自动嗅探的，而对于不显示的画布，可以进行设置：</span>
     <span class="en-content">By default, canvas size is auto-detected. For invisible canvases, you can set it manually:</span>
@@ -75,7 +69,7 @@ let painter = new Canvas(el, {}, width, height)
 <p>
     <span class="zh-content">如果你已经持有画布对象（例如小程序通过选择器拿到的 canvas），不需要由 Canvas 创建和管理 DOM，可以使用 RawCanvas 直接包装。它保留全部绘制能力，传入 regionCanvas 时也保留区域能力，但不提供事件绑定、图片导出和销毁方法。详见</span>
     <span class="en-content">If you already have a canvas object (for example, one obtained through a selector in a mini program) and do not want Canvas to create or manage the DOM, use RawCanvas to wrap it directly. It keeps all drawing capabilities and region capabilities when regionCanvas is provided, but does not provide event binding, image export, or destroy. See</span>
-    <button tag="canvas/rawCanvas" type="explain">RawCanvas</button>
+    <a href="#/api/canvas/rawCanvas">RawCanvas</a>
     <span class="zh-content">。</span>
     <span class="en-content">.</span>
 </p>
@@ -130,11 +124,8 @@ this.$refs.mycanvas.fetch().then(painter => {
 <pre tag="javascript">
 painter.draw()
 </pre>
-<div class="version">
-    <span class="zh-content">reserve、callback 参数 0.4.1 新增</span>
-    <span class="en-content">Parameters reserve and callback were added in 0.4.1</span>
-</div>
-<p>
+<p class="version-line"><span class="tag-version">0.4.1</span><span class="version-text"><span class="zh-content">reserve、callback 参数新增</span><span class="en-content">Parameters reserve and callback were added</span></span></p>
+<p class="version-note">
     <span class="zh-content">当前实现中 reserve、callback 仅作为历史兼容参数保留，传入也不会改变绘制或触发回调；draw() 返回一个已完成的 Promise，用于等待绘制时序。</span>
     <span class="en-content">In the current implementation, reserve and callback are kept only for backward compatibility and have no effect; draw() returns an already resolved Promise used to await drawing completion.</span>
 </p>
@@ -370,10 +361,7 @@ Page({
     <span class="zh-content">支付宝小程序</span>
     <span class="en-content">Alipay Mini Program</span>
 </h2>
-<div class="version">
-    <span class="zh-content">1.2.0 新增</span>
-    <span class="en-content">Added in 1.2.0</span>
-</div>
+<p class="version-line"><span class="tag-version">1.2.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 <p>
     <span class="zh-content">确保项目已安装 vislite 与 @vislite/cli，然后在支付宝小程序项目根目录执行以下命令，将组件及其依赖构建到 <code>components/vislite</code>。v2.0.0 起 CLI 与库分离，需要单独安装。</span>
     <span class="en-content">Make sure both vislite and @vislite/cli are installed, then run the following command in the Alipay Mini Program project root to build the component and its dependency into <code>components/vislite</code>. Since v2.0.0 the CLI is a separate package. </span>
@@ -382,10 +370,7 @@ Page({
 npm i -D vislite @vislite/cli
 npx @vislite/cli build minialipay
 </pre>
-<div class="version">
-    <span class="zh-content">vislite-cli build minialipay 命令于 1.13.0 新增；2.0.0 起改由 @vislite/cli 提供</span>
-    <span class="en-content">vislite-cli build minialipay command added in 1.13.0; since 2.0.0 it is provided by @vislite/cli</span>
-</div>
+<p class="version-line"><span class="tag-version">1.13.0</span><span class="version-text"><span class="zh-content">命令新增；2.0.0 起改由 <span class="special">@vislite/cli</span> 提供</span><span class="en-content">Command added; since 2.0.0 it is provided by <span class="special">@vislite/cli</span></span></span></p>
 <p>
     <span class="zh-content">构建完成后，在页面的 JSON 配置中注册组件：</span>
     <span class="en-content">After the build, register the component in the page JSON configuration:</span>

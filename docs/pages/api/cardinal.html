@@ -32,16 +32,16 @@ let cardinal = new Cardinal(t = 0)
 cardinal.setP(points) 
 </pre>
 <p>
-    <span class="zh-content">参数格式：[[x1, y1], [x2, y2], ... ]，至少两个点。</span>
-    <span class="en-content">Parameter format: [[x1, y1], [x2, y2], ... ], at least two points.</span>
+    <span class="zh-content">参数格式：[[x1, y1], [x2, y2], ... ]，至少两个点，x 必须严格递增，否则会抛出错误。</span>
+    <span class="en-content">Parameter format: [[x1, y1], [x2, y2], ... ], at least two points. x must be strictly increasing, otherwise an error is thrown.</span>
 </p>
 <h3>
     <span class="zh-content">use</span>
     <span class="en-content">use</span>
 </h3>
 <p>
-    <span class="zh-content">根据x值返回y值：</span>
-    <span class="en-content">Return y value based on x:</span>
+    <span class="zh-content">根据x值返回y值。x 超出首尾两点的范围时，自动返回端点处的值：</span>
+    <span class="en-content">Return y based on x. When x falls outside the first or last point, the endpoint value is returned.</span>
 </p>
 <pre tag="javascript">
 cardinal.use(x)

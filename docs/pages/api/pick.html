@@ -1,0 +1,106 @@
+<header>
+    <span class="zh-content">拾取工具</span>
+    <span class="en-content">pick</span>
+</header>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
+<h2>
+    <span class="zh-content">引入</span>
+    <span class="en-content">Import</span>
+</h2>
+<pre tag="javascript">
+import pick from "vislite/pick"
+</pre>
+<p>
+    <span class="zh-content">悬停、点选这类交互需要三件事：把顶点投到屏幕、判断鼠标落在哪个图形上、必要时再做一次射线求交。<span class="special">pick</span> 把这三步收在一起，全部是无状态函数，不依赖渲染器。</span>
+    <span class="en-content">Hover and click need three things: project vertices to the screen, test whether the pointer lands on a shape, and optionally do a real ray test. <span class="special">pick</span> bundles those as stateless helpers with no renderer dependency.</span>
+</p>
+
+<h2>
+    <span class="zh-content">屏幕投影</span>
+    <span class="en-content">Screen projection</span>
+</h2>
+<pre tag="javascript">
+let project = pick.projector(camera, width, height)
+
+let p = project(x, y, z)   // [px, py, depth]，px / py 是画布像素（原点左上），depth 是 NDC 深度
+</pre>
+<p>
+    <span class="zh-content"><span class="special">projector</span> 接收任意带 <span class="special">project(point, width, height)</span> 的相机（<span class="special">vislite/camera</span> 正好是这种签名），返回一个三参数函数 <span class="special">(x, y, z) → [px, py, depth]</span>。它把宽度、高度固定下来，逐帧循环里批量投影时不用反复传。</span>
+    <span class="en-content"><span class="special">projector</span> takes any camera exposing <span class="special">project(point, width, height)</span> (<span class="special">vislite/camera</span> matches exactly) and returns a three-argument function <span class="special">(x, y, z) → [px, py, depth]</span>. Canvas size is captured once so a frame loop need not pass it again.</span>
+</p>
+
+<h2>
+    <span class="zh-content">命中判断</span>
+    <span class="en-content">Hit testing</span>
+</h2>
+<ol>
+    <li>
+        <span class="zh-content"><span class="special">screenTriangle(project, a, b, c, x, y)</span>：点是否落在屏幕三角形内（顶点传世界坐标，内部自己投影）。命中的返回 <span class="special">{ depth, point }</span>——深度用于前后比较，<span class="special">point</span> 是重心坐标插值出来的世界坐标；未命中返回 <span class="special">null</span>；</span>
+        <span class="en-content"><span class="special">screenTriangle(project, a, b, c, x, y)</span>: is the pointer inside a screen-space triangle? Vertices are world coordinates and get projected internally. Returns <span class="special">{ depth, point }</span> on a hit — <span class="special">depth</span> for ordering, <span class="special">point</span> interpolated in world space — or <span class="special">null</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">screenPolyline(screenPoints, worldPoints, depths, x, y, tolerance = 5)</span>：点到屏幕折线的最近距离是否在 <span class="special">tolerance</span> 像素内。<span class="special">screenPoints</span> 与 <span class="special">worldPoints</span> 一一对应，<span class="special">depths</span> 是每个点的 NDC 深度；命中返回 <span class="special">{ depth, segmentIndex, point }</span>，多条线段都命中时取深度最小的那条；</span>
+        <span class="en-content"><span class="special">screenPolyline(screenPoints, worldPoints, depths, x, y, tolerance = 5)</span>: is the pointer within <span class="special">tolerance</span> pixels of the screen polyline? <span class="special">screenPoints</span> and <span class="special">worldPoints</span> correspond index by index and <span class="special">depths</span> holds each NDC depth. Returns <span class="special">{ depth, segmentIndex, point }</span>, choosing the nearest segment by depth.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">insidePolygon(points, x, y)</span>：点是否在多边形内（射线法，落在边界上算命中），配合 <span class="special">hull</span> 可做粗略包围盒命中；</span>
+        <span class="en-content"><span class="special">insidePolygon(points, x, y)</span>: point-in-polygon test by ray casting, edges counting as inside; handy with <span class="special">hull</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">hull(points)</span>：求二维凸包（Andrew 单调链），点集通常是投影后的顶点，用来把包围盒收紧成多边形。</span>
+        <span class="en-content"><span class="special">hull(points)</span>: 2D convex hull (Andrew's monotone chain) of projected points, tightening a bounding box into a polygon.</span>
+    </li>
+</ol>
+
+<h2>
+    <span class="zh-content">射线求交</span>
+    <span class="en-content">Ray intersection</span>
+</h2>
+<ol>
+    <li>
+        <span class="zh-content"><span class="special">rayTriangle(origin, direction, a, b, c)</span>：Möller–Trumbore 求交，命中返回沿 <span class="special">direction</span> 的距离倍率 <span class="special">t</span>，未命中返回 <span class="special">null</span>；</span>
+        <span class="en-content"><span class="special">rayTriangle(origin, direction, a, b, c)</span>: Möller–Trumbore test returning the distance factor <span class="special">t</span> along <span class="special">direction</span>, or <span class="special">null</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">segmentTriangle(eye, target, a, b, c)</span>：线段 <span class="special">eye → target</span> 是否被三角形挡住，返回布尔值。目标点本身贴在表面上时不算遮挡，所以给文字做遮挡判断不会闪；</span>
+        <span class="en-content"><span class="special">segmentTriangle(eye, target, a, b, c)</span>: is the segment <span class="special">eye → target</span> blocked by the triangle? Returns a boolean, and a target sitting on the surface does not count as blocked — handy for label occlusion without flicker.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">segmentBox(eye, target, min, max)</span>：线段与轴对齐包围盒求交，先粗筛再逐三角形精算，省掉大量测试；</span>
+        <span class="en-content"><span class="special">segmentBox(eye, target, min, max)</span>: segment versus axis-aligned box, the broad-phase before per-triangle tests.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">bounds(points)</span>：求点集的 <span class="special">{ min, max }</span>，直接喂给 <span class="special">segmentBox</span> 或相机的 <span class="special">fit()</span>。</span>
+        <span class="en-content"><span class="special">bounds(points)</span>: <span class="special">{ min, max }</span> of a point set, ready for <span class="special">segmentBox</span> or the camera's <span class="special">fit()</span>.</span>
+    </li>
+</ol>
+
+<h2>
+    <span class="zh-content">示例</span>
+    <span class="en-content">Example</span>
+</h2>
+<pre tag="javascript">
+import pick from "vislite/pick"
+
+let project = pick.projector(camera, width, height)
+
+// 三角形命中：返回 { depth, point } 或 null
+let hit = pick.screenTriangle(project,
+    [-1, 0, 0], [1, 0, 0], [0, 1.6, 0],
+    mouseX, mouseY)
+
+if (hit) {
+    // hit.depth 用来和别的候选比前后，hit.point 是命中的世界坐标，可直接放气泡
+}
+
+// 包围盒粗筛 + 面精算：先用 bounds 拿到盒子，逐三角形用 segmentTriangle 判遮挡
+let box = pick.bounds([[-1, 0, -1], [1, 1.6, 1]])
+if (pick.segmentBox(camera.eye(), [0, 1.6, 0], box.min, box.max)) {
+    // 这条线段可能被挡住，继续做三角形级判断
+}
+</pre>
+<p>
+    <span class="zh-content">要把屏幕坐标换成世界空间射线时，用 <span class="special">camera.project</span> 反向换算两个深度不同的世界点，两点连线即射线，再交给 <span class="special">rayTriangle</span> 取最近交点。renderer3d 的 <span class="special">raycast</span> 就是这套工具的一个现成用法。</span>
+    <span class="en-content">To turn a screen point into a ray, map it back to two world points at different depths, connect them, and feed the ray to <span class="special">rayTriangle</span>. renderer3d's <span class="special">raycast</span> is a ready-made consumer.</span>
+</p>

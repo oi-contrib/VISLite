@@ -73,6 +73,10 @@ painter.uniformMatrix4fv(projectionLocation, false, projection);
 painter.uniformMatrix4fv(modelLocation, false, model);
 painter.uniform1i(textureLocation, 0);</pre>
 <p>
+    <span class="zh-content">这段写成原生调用，是为了让你看清位置是怎么来的。日常用 <span class="special">Shader</span> 时不必自己拿位置：<span class="special">shader.attribute('a_position')</span>、<span class="special">shader.matrix4('u_projection', value)</span>、<span class="special">shader.float / vec3 / texture</span> 会按变量名缓存位置，uniform 被优化掉时也会安全跳过。</span>
+    <span class="en-content">The raw calls are shown so you can see where the locations come from. With <span class="special">Shader</span> you rarely need them: <span class="special">shader.attribute('a_position')</span>, <span class="special">shader.matrix4('u_projection', value)</span> and <span class="special">shader.float / vec3 / texture</span> cache locations by name and skip safely when a uniform was optimised away.</span>
+</p>
+<p>
     <span class="zh-content">如果 uniform 在着色器里没有被真正使用，编译后可能被优化掉，<span class="special">getUniformLocation</span> 会返回 <span class="special">null</span>。这不是错误，但给 <span class="special">null</span> 传值没有意义，排查时可以先看这里。</span>
     <span class="en-content">Unused uniforms may be optimised away, so <span class="special">getUniformLocation</span> can return <span class="special">null</span>. That is not an error, but uploading to <span class="special">null</span> does nothing; check this first when debugging.</span>
 </p>
@@ -171,7 +175,7 @@ new Buffer(painter).use().write(new Float32Array([
     <span class="zh-content">下面的例子用一张程序生成的画布纹理，贴到一个绕 Y/X 轴轻微旋转的平面上。重点看三处：<span class="special">UNPACK_FLIP_Y_WEBGL</span>、交错存放的 UV、以及顶点着色器里的乘法顺序 <span class="special">u_projection * u_model * position</span>（先转模型，再做投影）。</span>
     <span class="en-content">The example maps a generated canvas texture onto a plane rotated slightly around Y and X. Watch three things: <span class="special">UNPACK_FLIP_Y_WEBGL</span>, interleaved UVs, and the order <span class="special">u_projection * u_model * position</span> in the vertex shader (transform the model first, then project).</span>
 </p>
-<example tag="course/webgl-shader_1" height="380px"></example>
+<example tag="course/webgl-shader_1" height="380px" entry="demo/course/webgl-shader_1.html"></example>
 <pre tag="javascript">
 // Matrix4 只负责模型变换
 var model = new Matrix4()

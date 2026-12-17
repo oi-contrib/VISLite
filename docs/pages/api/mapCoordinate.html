@@ -2,10 +2,8 @@
     <span class="zh-content">地理坐标系</span>
     <span class="en-content">Map Coordinate System</span>
 </header>
-<div class="version">
-    <span class="zh-content">1.3.0 新增</span>
-    <span class="en-content">Added in 1.3.0</span>
-</div>
+<p class="version-line"><span class="tag-version">1.3.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
 <h2>
     <span class="zh-content">引入</span>
     <span class="en-content">Import</span>
@@ -52,6 +50,10 @@ import { MapCoordinate } from "vislite"
 <pre tag="javascript">
     mapCoordinate.setConfig(config)
 </pre>
+<div class="warn">
+    <span class="zh-content">温馨提示：修改配置后需要地理数据来计算边界，所以应先调用 setGeos（或之前已经设置过），否则会因缺少边界数据报错。</span>
+    <span class="en-content">Note: the configuration needs geographic data to compute bounds, so call setGeos first (or have called it before), otherwise it will fail for missing boundary data.</span>
+</div>
 <h3>
     <span class="zh-content">setGeos</span>
     <span class="en-content">setGeos</span>
@@ -86,3 +88,7 @@ mapCoordinate.setGeos(sdGeoJSON,hnGeoJSON)
 <pre tag="javascript">
 let position = mapCoordinate.use(longitude, latitude)
 </pre>
+<p>
+    <span class="zh-content">返回 [x, y]，已经把 left / top 和画布中心算进去，可以直接作为绘制坐标。尚未调用 setGeos 时调用 use 会抛错。</span>
+    <span class="en-content">Returns [x, y] with left / top and the canvas centre already applied, ready for drawing. Calling use before setGeos throws an error.</span>
+</p>

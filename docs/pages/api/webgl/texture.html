@@ -2,10 +2,8 @@
     <span class="zh-content">纹理</span>
     <span class="en-content">Texture</span>
 </header>
-<div class="version">
-    <span class="zh-content">0.3.0 新增</span>
-    <span class="en-content">Added in 0.3.0</span>
-</div>
+<p class="version-line"><span class="tag-version">0.3.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
 <h2>
     <span class="zh-content">引入</span>
     <span class="en-content">Import</span>
@@ -90,3 +88,58 @@
         <span class="en-content">Image height</span>
     </li>
 </ol>
+
+<h3>wrap</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">设置 S、T 两个方向的包裹方式，t 不传时与 s 相同。构造时默认都是 CLAMP_TO_EDGE（边缘钳制）；需要平铺时传 painter.REPEAT：</span>
+    <span class="en-content">Set wrapping for the S and T directions; t defaults to s. The constructor sets both to CLAMP_TO_EDGE; pass painter.REPEAT to tile:</span>
+</p>
+<pre tag="javascript">
+    texture.wrap(painter.REPEAT)
+</pre>
+<h3>filter</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">设置缩小过滤（min）和放大过滤（mag）方式，mag 不传时与 min 相同。构造时默认都是 NEAREST（最近邻），需要平滑时传 painter.LINEAR：</span>
+    <span class="en-content">Set the minification (min) and magnification (mag) filters; mag defaults to min. The constructor sets both to NEAREST; pass painter.LINEAR for smoothing:</span>
+</p>
+<pre tag="javascript">
+    texture.filter(painter.LINEAR)
+</pre>
+<h3>mipmap</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">控制是否生成 mipmap，参数默认 true。不调用时保持历史行为：立方纹理自动生成、二维纹理不生成。WebGL1 下只有 2 的幂尺寸的纹理可以开启：</span>
+    <span class="en-content">Control mipmap generation; the argument defaults to true. When never called, the historical behaviour is kept: cube textures generate mipmaps, 2D textures do not. Under WebGL1 only power-of-two textures can enable it:</span>
+</p>
+<pre tag="javascript">
+    texture.mipmap()
+</pre>
+<h3>flipY</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">设置上传图片时是否上下翻转，参数默认 true（即调用 <span class="special">texture.flipY()</span> 就是开启）。注意这是全局的 pixelStore 状态，会影响之后所有纹理上传；不调用时遵循 WebGL 默认（不翻转）：</span>
+    <span class="en-content">Set vertical flipping when uploading images; the argument defaults to true, so texture.flipY() enables it. This is global pixelStore state and affects all later texture uploads; when never called, WebGL's default (no flip) applies:</span>
+</p>
+<pre tag="javascript">
+    texture.flipY()
+</pre>
+<h3>unit</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">切换纹理单元并重新绑定当前纹理，等价于重新设置构造时的 unit 参数，用于同一帧里同时使用多张纹理：</span>
+    <span class="en-content">Switch the texture unit and rebind the current texture, equivalent to resetting the unit passed to the constructor; useful for using several textures in one frame:</span>
+</p>
+<pre tag="javascript">
+    texture.unit(index)
+</pre>
+<h3>dispose</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">释放纹理占用的显存，适合页面切换或重新加载资源时手动回收：</span>
+    <span class="en-content">Release the GPU texture; useful when switching pages or reloading assets:</span>
+</p>
+<pre tag="javascript">
+    texture.dispose()
+</pre>

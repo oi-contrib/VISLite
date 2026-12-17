@@ -2,10 +2,8 @@
     <span class="zh-content">墨卡托投影</span>
     <span class="en-content">Mercator Projection</span>
 </header>
-<div class="version">
-    <span class="zh-content">0.2.0 新增</span>
-    <span class="en-content">Added in 0.2.0</span>
-</div>
+<p class="version-line"><span class="tag-version">0.2.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
 <h2>
     <span class="zh-content">引入</span>
     <span class="en-content">Import</span>
@@ -18,8 +16,8 @@ import { Mercator } from 'vislite'
     <span class="en-content">Usage</span>
 </h2>
 <p>
-    <span class="zh-content">通过传递一个配置信息即可获取最终的实例函数：</span>
-    <span class="en-content">Pass configuration to get the final instance function:</span>
+    <span class="zh-content">通过配置创建投影实例，scale 是缩放倍率（默认 7），center 是投影中心的经纬度（默认 [107, 36]）：</span>
+    <span class="en-content">Create a projection instance from configuration. scale is the zoom factor (default 7) and center is the projection centre in [longitude, latitude] (default [107, 36]):</span>
 </p>
 <pre tag="javascript">
 let mercator = new Mercator(scale = 7, center = [107, 36])

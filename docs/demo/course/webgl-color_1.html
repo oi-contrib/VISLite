@@ -1,0 +1,79 @@
+<div id="mycanvas" style="width:100%;height:100vh;"></div>
+<script type="module">
+    import { Canvas, getLoopColors } from 'vislite';
+    import color from 'vislite/color';
+
+    var el = document.getElementById('mycanvas');
+    var painter = new Canvas(el);
+    var info = painter.getInfo();
+
+    painter.config({
+        fillStyle: "#0f172a"
+    }).fillRect(0, 0, info.width, info.height);
+
+    var padX = Math.max(26, info.width * 0.055);
+    var padTop = 96;
+    var rowGap = (info.height - padTop - 46) / 3;
+    var cellW = (info.width - padX * 2) / 11;
+    var swatchH = Math.max(28, Math.min(56, rowGap - 52));
+
+    var label = function (text, x, y, alpha, size) {
+        painter.config({
+            fillStyle: "rgba(203, 213, 225, " + alpha + ")",
+            fontSize: size || 12,
+            fontFamily: "system-ui, -apple-system, 'Segoe UI', 'PingFang SC', sans-serif",
+            textAlign: "left",
+            textBaseline: "top"
+        }).fillText(text, x, y);
+    };
+
+    var cell = function (x, y, w, h, fill) {
+        painter.config({ fillStyle: fill }).fillRect(x, y, w, h);
+    };
+
+    // 01 明暗阶梯：一个主色，shade 从压暗到提亮；下半段再压暗，模拟受光面 + 背光面
+    var base = "#4a90d9";
+    label("color.shade(base, k) — 一个主色撑起明暗", padX, padTop - 26, 0.7, 13);
+    for (var i = 0; i < 11; i++) {
+        var k = 0.35 + i * 0.12;
+        var x0 = padX + i * cellW;
+        cell(x0, padTop, cellW - 4, swatchH, color.shade(base, k));
+        cell(x0, padTop + swatchH * 0.62, cellW - 4, swatchH * 0.38, color.shade(base, k * 0.62));
+        label("k=" + k.toFixed(2), x0 + 2, padTop + swatchH + 6, 0.45, 11);
+    }
+
+    // 02 连续过渡：两色之间 mix
+    var y1 = padTop + rowGap;
+    label("color.mix('#1d4ed8', '#f97316', t) — 连续数值的渐变", padX, y1 - 26, 0.7, 13);
+    for (var j = 0; j < 11; j++) {
+        var t = j / 10;
+        var x1 = padX + j * cellW;
+        cell(x1, y1, cellW - 4, swatchH, color.mix("#1d4ed8", "#f97316", t));
+        label("t=" + t.toFixed(1), x1 + 2, y1 + swatchH + 6, 0.45, 11);
+    }
+
+    // 03 分类色：getLoopColors 的 9 个基础色，第 10 个开始循环
+    var y2 = padTop + rowGap * 2;
+    label("getLoopColors(11) — 分类配色，超过 9 个开始循环", padX, y2 - 26, 0.7, 13);
+    var palette = getLoopColors(11);
+    for (var m = 0; m < 11; m++) {
+        var x2 = padX + m * cellW;
+        cell(x2, y2, cellW - 4, swatchH, palette[m]);
+        cell(x2, y2 + swatchH * 0.62, cellW - 4, swatchH * 0.38, color.shade(palette[m], 0.62));
+        label("index " + m, x2 + 2, y2 + swatchH + 6, 0.45, 11);
+    }
+
+    // parse：拿到 [r, g, b, a] 后自己拼 rgba，透明度也能单独处理
+    var parsed = color.parse("rgba(74, 144, 217, .45)");
+    painter.config({
+        fillStyle: "rgba(" + parsed[0] + ", " + parsed[1] + ", " + parsed[2] + ", " + (parsed[3] / 255) + ")"
+    }).fillRect(padX, info.height - 26, info.width - padX * 2, 9);
+
+    label("color.parse('rgba(74,144,217,.45)') → [" + parsed.join(", ") + "]", padX, info.height - 49, 0.5, 11);
+</script>
+<style>
+    body {
+        margin: 0;
+        background: #0f172a;
+    }
+</style>

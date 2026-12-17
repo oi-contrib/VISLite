@@ -1,0 +1,107 @@
+<div id="mywebgl" style="width:100%;height:100vh;"></div>
+<script type="module">
+    import { getWebGLContext, Shader, Buffer, Matrix4 } from 'vislite';
+    import geometry from 'vislite/geometry';
+    import OrbitCamera from 'vislite/camera';
+    import orbitControl from 'vislite/orbit';
+
+    var painter = getWebGLContext(document.getElementById('mywebgl'), 1, 'aspectFill');
+
+    // 相机用 vislite/camera，手势用 vislite/orbit：拖拽旋转、滚轮缩放都是现成的
+    var camera = new OrbitCamera({ target: [0, 0, 0], distance: 8.6, theta: 0.35, phi: Math.PI / 2.6, fov: Math.PI / 4 });
+    orbitControl(document.getElementById('mywebgl'), camera, { minDistance: 3.44, maxDistance: 17.2 });
+    painter.enable(painter.DEPTH_TEST);
+    painter.clearColor(1, 1, 1, 1);
+
+    var vertexSource = "attribute vec3 a_position;\n" +
+        "attribute vec3 a_color;\n" +
+        "uniform mat4 u_matrix;\n" +
+        "varying vec3 v_color;\n" +
+        "void main()\n" +
+        "{\n" +
+        "    gl_Position = u_matrix * vec4(a_position, 1.0);\n" +
+        "    v_color = a_color;\n" +
+        "}";
+
+    var fragmentSource = "precision mediump float;\n" +
+        "varying vec3 v_color;\n" +
+        "void main()\n" +
+        "{\n" +
+        "    gl_FragColor = vec4(v_color, 1.0);\n" +
+        "}";
+
+    var shader = new Shader(painter).compile(vertexSource, fragmentSource).use();
+
+    var aPosition = shader.attribute("a_position");
+    var aColor = shader.attribute("a_color");
+    
+    var light = [0.45, 0.72, 0.52];
+    var lightLen = Math.sqrt(light[0] * light[0] + light[1] * light[1] + light[2] * light[2]);
+    light = [light[0] / lightLen, light[1] / lightLen, light[2] / lightLen];
+
+    // move 的语义是「沿某个方向位移一段距离」，把目标位置换算成 方向 + 距离
+    var place = function (x, y, z) {
+        var len = Math.sqrt(x * x + y * y + z * z);
+        if (!len) return [0, 0, 0, 0];
+        return [len, x / len, y / len, z / len];
+    };
+
+    var build = function (geo, base, at) {
+        var count = geo.position.length / 3;
+        var data = new Float32Array(count * 6);
+
+        for (var i = 0; i < count; i++) {
+            var nx = geo.normal[i * 3], ny = geo.normal[i * 3 + 1], nz = geo.normal[i * 3 + 2];
+            var shade = 0.32 + 0.68 * Math.max(0, nx * light[0] + ny * light[1] + nz * light[2]);
+
+            data[i * 6] = geo.position[i * 3];
+            data[i * 6 + 1] = geo.position[i * 3 + 1];
+            data[i * 6 + 2] = geo.position[i * 3 + 2];
+            data[i * 6 + 3] = Math.min(1, base[0] * shade + 0.06);
+            data[i * 6 + 4] = Math.min(1, base[1] * shade + 0.06);
+            data[i * 6 + 5] = Math.min(1, base[2] * shade + 0.06);
+        }
+
+        return { data: data, index: geo.index, count: geo.index.length, at: place(at[0], at[1], at[2]), vbo: null, ibo: null };
+    };
+
+    // 同一个球体，只改细分数：6 / 16 / 40
+    var objects = [
+        build(geometry.sphere(0.55, 6, 4), [0.32, 0.55, 0.93], [-1.35, 0, 0]),
+        build(geometry.sphere(0.55, 16, 10), [0.35, 0.78, 0.62], [0, 0, 0]),
+        build(geometry.sphere(0.55, 40, 24), [0.93, 0.56, 0.28], [1.35, 0, 0])
+    ];
+
+    var start = performance.now();
+
+    var frame = function () {
+        var t = (performance.now() - start) / 1000;
+
+        painter.clear(painter.COLOR_BUFFER_BIT | painter.DEPTH_BUFFER_BIT);
+
+        var viewport = painter.getParameter(painter.VIEWPORT);
+        var aspect = viewport[3] > 0 ? viewport[2] / viewport[3] : 1;
+        camera.aspect = aspect;
+        var base = camera.matrix();
+
+        objects.forEach(function (obj) {
+            if (!obj.vbo) {
+                obj.vbo = new Buffer(painter).use().write(obj.data);
+                obj.ibo = new Buffer(painter, true).use().write(obj.index);
+            }
+
+            obj.vbo.use().divide(aPosition, 3, 6, 0).divide(aColor, 3, 6, 3);
+            obj.ibo.use();
+
+            var model = new Matrix4()
+                .rotate(t * 0.5, 0, 1, 0)
+                .move(obj.at[0], obj.at[1], obj.at[2], obj.at[3]);
+
+            shader.matrix4("u_matrix", base.clone().multiply(model.value(), true).value());
+            painter.drawElements(painter.TRIANGLES, obj.count, painter.UNSIGNED_SHORT, 0);
+        });
+
+        requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+</script>

@@ -25,7 +25,7 @@ var frame = function (time) {
     var matrix = new Matrix4()
         .rotate(time * 0.001, 0, 0, 1);
 
-    painter.uniformMatrix4fv(u_matrix, false, matrix.value());
+    shader.matrix4("u_matrix", matrix.value());   // shader 已在初始化时 use
 
     // 3. 绘制（shader / buffer 已经在初始化时 use 过）
     painter.drawArrays(painter.TRIANGLES, 0, count);
@@ -39,7 +39,7 @@ requestAnimationFrame(frame);
     <span class="zh-content">最小示例：三角形顶点只传一次，每帧只换旋转矩阵。</span>
     <span class="en-content">Minimal example: upload the triangle once, change only the rotation matrix per frame.</span>
 </p>
-<example tag="course/webgl-animation_1" height="340px"></example>
+<example tag="course/webgl-animation_1" height="340px" entry="demo/course/webgl-animation_1.html"></example>
 
 <h2>
     <span class="zh-content">二、什么该每帧重传</span>

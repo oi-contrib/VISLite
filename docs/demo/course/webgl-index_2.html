@@ -1,5 +1,5 @@
 <div id="mywebgl" style="width:300px;height:300px;outline: 1px solid red;"></div>
-<script src="./tools/webgl/interaction.js"></script>
+<script src="../../tools/webgl/interaction.js"></script>
 
 <!-- 顶点着色器 -->
 <script type='x-shader/x-vertex' id='vs'>
@@ -22,7 +22,7 @@
 <script type="module">
     import { getWebGLContext, Shader, Buffer } from 'vislite';
 
-    var painter = new getWebGLContext(document.getElementById('mywebgl'));
+    var painter = getWebGLContext(document.getElementById('mywebgl'));
     var shader = new Shader(painter).compile(document.getElementById("vs").innerText, document.getElementById("fs").innerText).use();
 
     // 设置点颜色

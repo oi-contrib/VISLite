@@ -37,14 +37,14 @@ import VISLite from 'vislite'
     <span class="en-content">Alternatively, you can use a Script tag to import:</span>
 </p>
 <pre tag="html">
-<script src="./node_modules/vislite/lib/index.umd.min.js"></script>
+&lt;script src="./node_modules/vislite/lib/index.umd.min.js"&gt;&lt;/script&gt;
 </pre>
 <p>
     <span class="zh-content">或直接使用在线的CDN引入：</span>
     <span class="en-content">Or use CDN directly:</span>
 </p>
 <pre tag="html">
-<script src="https://cdn.jsdelivr.net/npm/vislite"></script>
+&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/index.umd.min.js"&gt;&lt;/script&gt;
 </pre>
 <h2>
     <span class="zh-content">按需引入</span>
@@ -69,9 +69,95 @@ import { Example } from 'vislite'
 import Example from "vislite/lib/Example/index.es.min.js"
 </pre>
 <h2>
-    <span class="zh-content">TypeScript 源码引入（v2.0.0 变更）</span>
-    <span class="en-content">TypeScript Source Import (Changed in v2.0.0)</span>
+    <span class="zh-content">子路径模块</span>
+    <span class="en-content">Subpath Modules</span>
 </h2>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">做 3D 时常用的一整套基础能力——几何、相机、交互、拾取、颜色——分别放在五个子路径里，都不进入主包。用得到就引，用不到不会增加体积：</span>
+    <span class="en-content">The whole 3D foundation — geometry, camera, interaction, picking, color — lives in five subpaths, none of them in the main bundle. Import them when needed, and they cost nothing otherwise:</span>
+</p>
+<ul>
+    <li>
+        <span class="zh-content"><span class="special">vislite/geometry</span>：12 种几何——<span class="special">box</span>、<span class="special">sphere</span>、<span class="special">plane</span>、<span class="special">torus</span>、<span class="special">cylinder</span>、<span class="special">cone</span>、<span class="special">capsule</span>、<span class="special">ring</span>、<span class="special">tube</span>、<span class="special">lathe</span>、<span class="special">torusKnot</span>、<span class="special">heightmap</span>，统一返回 <span class="special">{ position, normal, uv, index }</span>，可直接写入缓冲区。</span>
+        <span class="en-content"><span class="special">vislite/geometry</span>: 12 generators — <span class="special">box</span>, <span class="special">sphere</span>, <span class="special">plane</span>, <span class="special">torus</span>, <span class="special">cylinder</span>, <span class="special">cone</span>, <span class="special">capsule</span>, <span class="special">ring</span>, <span class="special">tube</span>, <span class="special">lathe</span>, <span class="special">torusKnot</span>, <span class="special">heightmap</span>, all returning <span class="special">{ position, normal, uv, index }</span> ready for buffers.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">vislite/camera</span>：<span class="special">OrbitCamera</span>，围绕目标点旋转、缩放、平移，透视与正交可切换，提供 <span class="special">view()</span>、<span class="special">projection()</span>、<span class="special">matrix()</span>、<span class="special">project()</span>、<span class="special">fit()</span>。</span>
+        <span class="en-content"><span class="special">vislite/camera</span>: <span class="special">OrbitCamera</span>, rotating, zooming and panning around a target, perspective or orthographic, exposing <span class="special">view()</span>, <span class="special">projection()</span>, <span class="special">matrix()</span>, <span class="special">project()</span> and <span class="special">fit()</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">vislite/orbit</span>：把鼠标/触摸的拖拽、滚轮、右键平移接到相机上，一行代码即可交互；惯性阻尼默认关闭，<span class="special">damping</span> 可开。</span>
+        <span class="en-content"><span class="special">vislite/orbit</span>: wires mouse and touch gestures (drag, wheel, right-button pan) to the camera in one call; inertia damping is off by default and enabled by <span class="special">damping</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">vislite/pick</span>：屏幕投影、三角形与折线命中、凸包、射线与三角形/线段/包围盒求交，做点击选中就靠它。</span>
+        <span class="en-content"><span class="special">vislite/pick</span>: screen projection, triangle and polyline hits, hull, ray-triangle / ray-segment / ray-box intersection — everything click-selection needs.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">vislite/color</span>：<span class="special">parse</span>、<span class="special">shade</span>（明暗缩放）、<span class="special">mix</span>（双色插值），和主包的 <span class="special">getLoopColors</span> 同属一套色板工具。</span>
+        <span class="en-content"><span class="special">vislite/color</span>: <span class="special">parse</span>, <span class="special">shade</span> (lighten/darken) and <span class="special">mix</span> (two-color interpolation), the same toolkit family as <span class="special">getLoopColors</span>.</span>
+    </li>
+</ul>
+<pre tag="javascript">
+import geometry from "vislite/geometry";
+import OrbitCamera from "vislite/camera";
+import orbitControl from "vislite/orbit";
+
+var sphere = geometry.sphere(1, 48, 24);   // 半径 1，经度 48 段，纬度 24 段
+var camera = new OrbitCamera({ distance: 4 });
+
+orbitControl(canvas.el, camera, { damping: 0.12 });
+</pre>
+<h3>
+    <span class="zh-content">Script 标签</span>
+    <span class="en-content">Script Tag</span>
+</h3>
+<p>
+    <span class="zh-content">五个子路径各自带一份 UMD 产物，挂在 <span class="special">VISLite</span> 命名空间下，可以和主包共用同一份全局。按需引入，引几个就是几个文件：</span>
+    <span class="en-content">Each subpath also ships a UMD build under the <span class="special">VISLite</span> namespace, sharing the same global as the main bundle. Load only the ones you need:</span>
+</p>
+<pre tag="html">
+&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/index.umd.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/camera/index.umd.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/orbit/index.umd.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/geometry/index.umd.min.js"&gt;&lt;/script&gt;
+</pre>
+<pre tag="javascript">
+var camera = new VISLite.camera({ distance: 4 });
+var sphere = VISLite.geometry.sphere(1, 48, 24);
+VISLite.orbit(canvas.el, camera, { damping: 0.12 });
+</pre>
+<div class="warn">
+    <span class="zh-content">注意：子模块的全局名是<span class="special">VISLite.camera</span>（直接就是 <span class="special">OrbitCamera</span> 类）、<span class="special">VISLite.orbit</span>、<span class="special">VISLite.pick</span>、<span class="special">VISLite.color</span>、<span class="special">VISLite.geometry</span>，它们不会自动被主包内联——用到哪个就单独引哪个 <span class="special">.umd.min.js</span>。</span>
+    <span class="en-content">Note: the subpath globals are <span class="special">VISLite.camera</span> (the <span class="special">OrbitCamera</span> class itself), <span class="special">VISLite.orbit</span>, <span class="special">VISLite.pick</span>, <span class="special">VISLite.color</span> and <span class="special">VISLite.geometry</span>. They are not inlined by the main bundle — include the <span class="special">.umd.min.js</span> you actually use.</span>
+</div>
+<p>
+    <span class="zh-content">如果更习惯 ESM、又想直接用 CDN，也可以用 importmap 指向 <span class="special">lib/&lt;模块&gt;/index.es.min.js</span>：</span>
+    <span class="en-content">If you prefer ESM straight from a CDN, point an importmap at <span class="special">lib/&lt;module&gt;/index.es.min.js</span>:</span>
+</p>
+<pre tag="html">
+&lt;script type="importmap"&gt;
+{
+    "imports": {
+        "vislite/geometry": "https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/geometry/index.es.min.js",
+        "vislite/camera": "https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/camera/index.es.min.js",
+        "vislite/orbit": "https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/orbit/index.es.min.js",
+        "vislite/pick": "https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/pick/index.es.min.js",
+        "vislite/color": "https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/color/index.es.min.js"
+    }
+}
+&lt;/script&gt;
+</pre>
+<p>
+    <span class="zh-content">TypeScript 无需额外配置：五个子路径都带类型声明，<span class="special">import</span> 后即可获得补全。</span>
+    <span class="en-content">TypeScript needs no extra setup: all five subpaths ship type declarations, so completions work right after <span class="special">import</span>.</span>
+</p>
+<h2>
+    <span class="zh-content">TypeScript 源码引入</span>
+    <span class="en-content">TypeScript Source Import</span>
+</h2>
+<p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">变更</span><span class="en-content">Changed</span></span></p>
 <p>
     <span class="zh-content">1.x 的 npm 包内直接带有 <span class="special">package/</span> 与 <span class="special">src/</span> 源码，因此可以 <span class="special">import ... from "vislite/package/index"</span>。2.0.0 起为控制包体，npm 包只保留运行产物（lib、types 与三端组件），不再分发 TypeScript 源码。</span>
     <span class="en-content">In 1.x the npm package shipped <span class="special">package/</span> and <span class="special">src/</span>, so <span class="special">import ... from "vislite/package/index"</span> worked. Since 2.0.0 the package only ships runtime artifacts (lib, types and the three platform components); TypeScript sources are no longer included.</span>

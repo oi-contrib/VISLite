@@ -1,0 +1,142 @@
+<header>
+    <span class="zh-content">几何数据</span>
+    <span class="en-content">Geometry</span>
+</header>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
+<h2>
+    <span class="zh-content">引入</span>
+    <span class="en-content">Import</span>
+</h2>
+<p>
+    <span class="zh-content">几何模块从子路径单独引入，默认导出包含全部生成函数，不影响主包体积：</span>
+    <span class="en-content">The geometry module is imported from its own subpath. Its default export contains every generator and does not affect the main bundle size:</span>
+</p>
+<pre tag="javascript">
+import geometry from "vislite/geometry"
+</pre>
+<h2>
+    <span class="zh-content">返回结构</span>
+    <span class="en-content">Return Value</span>
+</h2>
+<p>
+    <span class="zh-content">所有生成函数返回同一个结构，字段是分离的数组：</span>
+    <span class="en-content">Every generator returns the same structure with separate attribute arrays:</span>
+</p>
+<pre tag="javascript">
+{
+    position: Float32Array, // 每 3 个数一个顶点
+    normal: Float32Array,   // 已归一化的法线
+    uv: Float32Array,       // 每 2 个数一个纹理坐标
+    index: Uint16Array      // 顶点索引（超过 65535 顶点自动改 Uint32Array），配合 drawElements 使用
+}
+</pre>
+<h2>
+    <span class="zh-content">生成函数</span>
+    <span class="en-content">Generators</span>
+</h2>
+<h3>box</h3>
+<p>
+    <span class="zh-content">立方体，每个面独立顶点，因此每个面的法线都是正确的。参数均可省略，默认 1：</span>
+    <span class="en-content">A box with per-face vertices, so every face gets a correct normal. All arguments default to 1:</span>
+</p>
+<pre tag="javascript">
+geometry.box(width, height, depth)
+</pre>
+<h3>sphere</h3>
+<p>
+    <span class="zh-content">球体，按经纬细分。widthSegments 是经度细分数（默认 32），heightSegments 是纬度细分数（默认 16）：</span>
+    <span class="en-content">A sphere subdivided by longitude and latitude. widthSegments defaults to 32 and heightSegments to 16:</span>
+</p>
+<pre tag="javascript">
+geometry.sphere(radius, widthSegments, heightSegments)
+</pre>
+<h3>plane</h3>
+<p>
+    <span class="zh-content">平面，位于 xoy 平面，法线朝 +z。默认 1 × 1 且不细分：</span>
+    <span class="en-content">A plane on the xoy plane facing +z. Defaults to 1 × 1 without subdivision:</span>
+</p>
+<pre tag="javascript">
+geometry.plane(width, height, widthSegments, heightSegments)
+</pre>
+<h3>torus</h3>
+<p>
+    <span class="zh-content">圆环，位于 xoy 平面。radialSegments 是管截面细分数（默认 16），tubularSegments 是环向细分数（默认 64）：</span>
+    <span class="en-content">A torus on the xoy plane. radialSegments defaults to 16 and tubularSegments to 64:</span>
+</p>
+<pre tag="javascript">
+geometry.torus(radius, tube, radialSegments, tubularSegments)
+</pre>
+<h3>cylinder</h3>
+<p>
+    <span class="zh-content">圆柱，含上下盖。上下半径可以不同，所以锥台、圆锥（一端半径设为 0）都能直接生成：</span>
+    <span class="en-content">A cylinder with top and bottom caps. The two radii may differ, so frustums and cones (one radius set to 0) are supported directly:</span>
+</p>
+<pre tag="javascript">
+geometry.cylinder(radiusTop, radiusBottom, height, radialSegments)
+</pre>
+<h2>
+    <span class="zh-content">用法示例</span>
+    <span class="en-content">Example</span>
+</h2>
+<pre tag="javascript">
+import { getWebGLContext, Shader, Buffer } from "vislite";
+import geometry from "vislite/geometry";
+
+var painter = getWebGLContext(canvas);
+
+var shader = new Shader(painter).compile(vsSource, fsSource).use();
+var positionLocation = shader.attribute("aPosition");
+
+var geo = geometry.sphere(1, 32, 16);
+
+// 顶点位置：每 3 个数一个顶点
+new Buffer(painter).use().write(geo.position)
+    .divide(positionLocation, 3, 3, 0);
+
+// 顶点索引：第二个参数传 true 表示元素缓冲
+new Buffer(painter, true).use().write(geo.index);
+
+painter.drawElements(painter.TRIANGLES, geo.index.length, painter.UNSIGNED_SHORT, 0);
+</pre>
+<p>
+    <span class="zh-content">索引按顶点数自动选类型：不超过 65535 个顶点用 16 位 <span class="special">Uint16Array</span>，超过则切到 32 位 <span class="special">Uint32Array</span>，绘制时对应传 <span class="special">UNSIGNED_INT</span>（需要设备支持 <span class="special">OES_element_index_uint</span>，主流浏览器均已支持）。</span>
+    <span class="en-content">The index type follows the vertex count: up to 65535 vertices use Uint16Array, above that it switches to Uint32Array and must be drawn with UNSIGNED_INT (requires OES_element_index_uint, available in every mainstream browser).</span>
+</p>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">变更：超过 65535 顶点自动切 32 位索引（此前固定 16 位）</span><span class="en-content">Changed: 32-bit indices above 65535 vertices (previously fixed at 16-bit)</span></span></p>
+<h2>
+    <span class="zh-content">后加的七种几何</span>
+    <span class="en-content">Seven More Shapes</span>
+</h2>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">下面 7 个几何的参数都带默认值，返回结构与前面一致（position / normal / uv / index），可以直接喂给同一套绘制流程。</span>
+    <span class="en-content">These seven geometries take optional arguments and return the same position / normal / uv / index layout.</span>
+</p>
+<ul>
+    <li><span class="zh-content"><span class="special">cone(radius = 1, height = 1, radialSegments = 32)</span>：圆锥，轴向 y，含底面；</span><span class="en-content"><span class="special">cone(radius = 1, height = 1, radialSegments = 32)</span>: a cone along y with a base cap.</span></li>
+    <li><span class="zh-content"><span class="special">capsule(radius = 1, height = 1, capSegments = 8, radialSegments = 16)</span>：胶囊体，轴向 y，height 是总高；</span><span class="en-content"><span class="special">capsule(radius = 1, height = 1, capSegments = 8, radialSegments = 16)</span>: a capsule along y, height is the total.</span></li>
+    <li><span class="zh-content"><span class="special">ring(innerRadius = 0.5, outerRadius = 1, thetaSegments = 32)</span>：扁平圆环带，铺在 xoy 平面、朝 +z；</span><span class="en-content"><span class="special">ring(innerRadius = 0.5, outerRadius = 1, thetaSegments = 32)</span>: a flat annulus in the xoy plane facing +z.</span></li>
+    <li><span class="zh-content"><span class="special">tube(points, radius = 0.1, tubularSegments = 64, radialSegments = 8, closed = false, smooth = false)</span>：沿三维折线扫掠的管道，smooth 打开时按 Catmull-Rom 平滑；</span><span class="en-content"><span class="special">tube(points, radius = 0.1, tubularSegments = 64, radialSegments = 8, closed = false, smooth = false)</span>: sweeps a tube along a 3D polyline, smoothed with Catmull-Rom when asked.</span></li>
+    <li><span class="zh-content"><span class="special">lathe(profile, segments = 32)</span>：剖面绕 y 轴旋转成体，profile 是按从下往上的 [半径, 高度] 数组；</span><span class="en-content"><span class="special">lathe(profile, segments = 32)</span>: revolves a [radius, height] profile around y.</span></li>
+    <li><span class="zh-content"><span class="special">torusKnot(radius = 1, tube = 0.2, tubularSegments = 128, radialSegments = 16, p = 2, q = 3)</span>：环面纽结；</span><span class="en-content"><span class="special">torusKnot(radius = 1, tube = 0.2, tubularSegments = 128, radialSegments = 16, p = 2, q = 3)</span>: a torus knot.</span></li>
+    <li><span class="zh-content"><span class="special">heightmap(x, z, values)</span>：高度场，values[j][i] 对应 (x[i], z[j])，用来铺地形最省事；</span><span class="en-content"><span class="special">heightmap(x, z, values)</span>: a height field where values[j][i] maps to (x[i], z[j]).</span></li>
+</ul>
+<pre tag="javascript">
+import geometry from "vislite/geometry"
+
+// 旋转体：一个花瓶剖面
+let vase = geometry.lathe([
+    [0.0, 0.0], [0.26, 0.02], [0.34, 0.24],
+    [0.2, 0.62], [0.12, 0.86], [0.16, 1.0]
+], 48)
+
+// 管道：一条绕回来的曲线
+let rail = geometry.tube([
+    [-1, 0, -1], [0, 0.6, -0.4], [1, 0, 1], [0, 0.5, 1.4]
+], 0.06, 96, 10, false, true)
+</pre>
+<p>
+    <span class="zh-content">索引类型会按需要自动选择：顶点数超过 65535 时返回 Uint32Array，需要 <span class="special">OES_element_index_uint</span> 扩展（WebGL2 默认具备）。</span>
+    <span class="en-content">The index type adapts: beyond 65535 vertices it returns a Uint32Array, which needs OES_element_index_uint (always present on WebGL2).</span>
+</p>

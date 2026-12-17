@@ -1,0 +1,214 @@
+<header>
+    <span class="zh-content">轨道相机</span>
+    <span class="en-content">OrbitCamera</span>
+</header>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
+<h2>
+    <span class="zh-content">引入</span>
+    <span class="en-content">Import</span>
+</h2>
+<pre tag="javascript">
+import OrbitCamera from "vislite/camera"
+</pre>
+<h2>
+    <span class="zh-content">语法</span>
+    <span class="en-content">Syntax</span>
+</h2>
+<p>
+    <span class="zh-content">相机围绕目标点用球坐标定位：theta 是水平角（绕 y 轴），phi 是从 +y 轴量起的垂直角，distance 是相机到目标点的距离。构造参数全部可选：</span>
+    <span class="en-content">The camera orbits a target described by spherical coordinates: theta is the horizontal angle around the y axis, phi is the vertical angle measured from the +y axis, and distance is the distance to the target. Every option is optional:</span>
+</p>
+<pre tag="javascript">
+let camera = new OrbitCamera(options)
+</pre>
+<h3>options</h3>
+<ol>
+    <li>
+        <span class="zh-content"><span class="special">target</span>：观察目标点，默认 <span class="special">[0, 0, 0]</span>；</span>
+        <span class="en-content"><span class="special">target</span>: look-at point, default <span class="special">[0, 0, 0]</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">distance</span>：相机到目标点的距离，默认 5；</span>
+        <span class="en-content"><span class="special">distance</span>: distance to the target, default 5.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">theta</span>：水平角（弧度），默认 <span class="special">PI / 4</span>；</span>
+        <span class="en-content"><span class="special">theta</span>: horizontal angle in radians, default <span class="special">PI / 4</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">phi</span>：垂直角（弧度，从 +y 轴量起），默认 <span class="special">PI / 3</span>；</span>
+        <span class="en-content"><span class="special">phi</span>: vertical angle in radians measured from +y, default <span class="special">PI / 3</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">fov</span>：垂直视场角（弧度），默认 <span class="special">PI / 4</span>；</span>
+        <span class="en-content"><span class="special">fov</span>: vertical field of view in radians, default <span class="special">PI / 4</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">aspect</span>：宽高比，默认 1，请每帧按画布更新；</span>
+        <span class="en-content"><span class="special">aspect</span>: aspect ratio, default 1; update it every frame from the canvas.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">near</span> / <span class="special">far</span>：近远裁剪面，默认 0.1 和 1000。</span>
+        <span class="en-content"><span class="special">near</span> / <span class="special">far</span>: clipping planes, defaulting to 0.1 and 1000.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">projection</span>：<span class="special">"perspective"</span>（默认）或 <span class="special">"orthographic"</span>，决定 <span class="special">projection()</span> 的默认类型；</span>
+        <span class="en-content"><span class="special">projection</span>: <span class="special">"perspective"</span> (default) or <span class="special">"orthographic"</span>; sets the default kind used by <span class="special">projection()</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">orthoSize</span>：正交投影的<span class="special">半高</span>（世界单位），默认 2.5，半宽由 <span class="special">aspect</span> 推出。</span>
+        <span class="en-content"><span class="special">orthoSize</span>: half-height of the orthographic frustum in world units, default 2.5; the half-width follows <span class="special">aspect</span>.</span>
+    </li>
+</ol>
+<h2>
+    <span class="zh-content">属性</span>
+    <span class="en-content">Properties</span>
+</h2>
+<p>
+    <span class="zh-content"><span class="special">target</span>、<span class="special">distance</span>、<span class="special">theta</span>、<span class="special">phi</span>、<span class="special">fov</span>、<span class="special">aspect</span>、<span class="special">near</span>、<span class="special">far</span> 都是可读写属性，直接赋值即可生效；<span class="special">projectionType</span> 与 <span class="special">orthoSize</span> 同样可读可写，但更推荐用 <span class="special">setProjection()</span> 切换，避免漏改 <span class="special">orthoSize</span>。</span>
+    <span class="en-content"><span class="special">target</span>, <span class="special">distance</span>, <span class="special">theta</span>, <span class="special">phi</span>, <span class="special">fov</span>, <span class="special">aspect</span>, <span class="special">near</span> and <span class="special">far</span> are readable and writable; assign to them directly. <span class="special">projectionType</span> and <span class="special">orthoSize</span> are writable too, but prefer <span class="special">setProjection()</span> so both stay in sync.</span>
+</p>
+<h2>
+    <span class="zh-content">方法</span>
+    <span class="en-content">Methods</span>
+</h2>
+<h3>eye</h3>
+<p>
+    <span class="zh-content">返回当前相机位置 <span class="special">[x, y, z]</span>：</span>
+    <span class="en-content">Return the current camera position as <span class="special">[x, y, z]</span>:</span>
+</p>
+<pre tag="javascript">
+camera.eye()
+</pre>
+<h3>rotate</h3>
+<p>
+    <span class="zh-content">旋转视角，dTheta 是水平角增量，dPhi 可省略、默认 0。dPhi 为正表示相机向下移动（<span class="special">phi</span> 从 +y 轴量起）。返回当前实例：</span>
+    <span class="en-content">Orbit the view. dTheta is the horizontal delta, dPhi defaults to 0. A positive dPhi moves the camera down (<span class="special">phi</span> is measured from the +y axis). Returns the current instance:</span>
+</p>
+<pre tag="javascript">
+camera.rotate(dTheta [, dPhi])
+</pre>
+<h3>setSize</h3>
+<p>
+    <span class="zh-content">按画布宽高更新 <span class="special">aspect</span>，窗口自适应时每帧调一次最省事：</span>
+    <span class="en-content">Update <span class="special">aspect</span> from the canvas size; call it once per frame when the canvas resizes:</span>
+</p>
+<pre tag="javascript">
+camera.setSize(width, height)
+</pre>
+<h3>setProjection</h3>
+<p>
+    <span class="zh-content">切换透视 / 正交，第二个参数可顺带改 <span class="special">orthoSize</span>：</span>
+    <span class="en-content">Switch between perspective and orthographic, optionally updating <span class="special">orthoSize</span>:</span>
+</p>
+<pre tag="javascript">
+camera.setProjection("orthographic", 3)   // 半高 3 的正交
+camera.setProjection("perspective")
+</pre>
+<h3>zoom</h3>
+<p>
+    <span class="zh-content">按倍率缩放距离，小于 1 拉近、大于 1 推远：</span>
+    <span class="en-content">Scale the distance by a factor: below 1 moves closer, above 1 moves farther:</span>
+</p>
+<pre tag="javascript">
+camera.zoom(scale)
+</pre>
+<h3>zoomTo</h3>
+<p>
+    <span class="zh-content">直接缩放到指定距离，做「重置视角」比反复乘算稳：</span>
+    <span class="en-content">Jump straight to a given distance; handier than repeated multiplications when resetting the view:</span>
+</p>
+<pre tag="javascript">
+camera.zoomTo(distance)
+</pre>
+<h3>pan</h3>
+<p>
+    <span class="zh-content">平移目标点，dx、dy 是像素位移：</span>
+    <span class="en-content">Pan the target point; dx and dy are pixel deltas:</span>
+</p>
+<pre tag="javascript">
+camera.pan(dx, dy)
+</pre>
+<h3>fit</h3>
+<p>
+    <span class="zh-content">按包围盒自动定位目标点和距离，模型加载完成后调用最方便。第三个参数是留边系数，默认 1.2（留 20% 余量）：</span>
+    <span class="en-content">Frame a bounding box automatically — sets the target and distance so the box fits the view. The third argument is the padding factor, default 1.2 (20% margin):</span>
+</p>
+<pre tag="javascript">
+camera.fit(min, max [, padding])
+</pre>
+<h3>view</h3>
+<p>
+    <span class="zh-content">返回视图矩阵（Matrix4 实例）：</span>
+    <span class="en-content">Return the view matrix as a Matrix4 instance:</span>
+</p>
+<pre tag="javascript">
+camera.view()
+</pre>
+<h3>projection</h3>
+<p>
+    <span class="zh-content">返回投影矩阵（Matrix4 实例）。默认按 <span class="special">projectionType</span> 走透视或正交，也可以临时指定类型而不改相机状态：</span>
+    <span class="en-content">Return the projection matrix as a Matrix4 instance. It follows <span class="special">projectionType</span> by default, or you can ask for a kind on the fly without mutating the camera:</span>
+</p>
+<pre tag="javascript">
+camera.projection()
+camera.projection("orthographic", 3)   // 临时要一份正交矩阵
+</pre>
+<h3>matrix</h3>
+<p>
+    <span class="zh-content">返回投影矩阵 × 视图矩阵的结果，再右乘模型矩阵就是最终的 MVP；参数同 <span class="special">projection()</span>：</span>
+    <span class="en-content">Return projection × view; multiply it by the model matrix on the right to get the final MVP. Arguments match <span class="special">projection()</span>:</span>
+</p>
+<pre tag="javascript">
+camera.matrix()
+</pre>
+<h3>matrixValues</h3>
+<p>
+    <span class="zh-content">同上，但返回展平的 16 个数（列主序数组），可以直接丢给 <span class="special">gl.uniformMatrix4fv</span>，省掉自己取 <span class="special">.value()</span> 那一步：</span>
+    <span class="en-content">Same as <span class="special">matrix()</span> but returns the flattened 16 numbers (column-major array) ready for <span class="special">gl.uniformMatrix4fv</span>, skipping the <span class="special">.value()</span> call:</span>
+</p>
+<pre tag="javascript">
+gl.uniformMatrix4fv(location, false, camera.matrixValues())
+</pre>
+<h3>project</h3>
+<p>
+    <span class="zh-content">把一个世界坐标点投到屏幕。省略宽高时返回归一化坐标 <span class="special">[ndcX, ndcY, depth]</span>，给了宽高则返回画布像素坐标 <span class="special">[x, y, depth]</span>（原点左上）：</span>
+    <span class="en-content">Project a world point to the screen. Without width/height it returns normalized <span class="special">[ndcX, ndcY, depth]</span>; with them it returns canvas pixel coordinates <span class="special">[x, y, depth]</span> (origin at top-left):</span>
+</p>
+<pre tag="javascript">
+camera.project([x, y, z] [, width, height])
+</pre>
+<h2>
+    <span class="zh-content">示例</span>
+    <span class="en-content">Example</span>
+</h2>
+<pre tag="javascript">
+import OrbitCamera from "vislite/camera";
+
+var camera = new OrbitCamera({ target: [0, 0, 0], distance: 6, phi: Math.PI / 3 });
+
+canvas.addEventListener("mousedown", function (event) {
+    var lastX = event.clientX, lastY = event.clientY;
+
+    function move(e) {
+        // phi 从 +y 轴量起，变大 = 相机下移，所以纵向位移取负才跟手
+        // rotate 内部已把 phi 夹在 (0, PI) 之间，这里不必再手动限制
+        camera.rotate(-(e.clientX - lastX) * 0.008, -(e.clientY - lastY) * 0.008);
+        lastX = e.clientX;
+        lastY = e.clientY;
+    }
+
+    function up() {
+        window.removeEventListener("mousemove", move);
+        window.removeEventListener("mouseup", up);
+    }
+
+    window.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", up);
+});
+</pre>
+<p>
+    <span class="zh-content">需要正交投影时不用另找矩阵库，相机自己就能出：<span class="special">camera.setProjection("orthographic", 3)</span> 之后 <span class="special">projection()</span>、<span class="special">matrix()</span> 自动切到正交，再把画布宽高交给 <span class="special">setSize()</span> 即可保持比例。</span>
+    <span class="en-content">Orthographic views need no extra matrix code: after <span class="special">camera.setProjection("orthographic", 3)</span> both <span class="special">projection()</span> and <span class="special">matrix()</span> switch over, and <span class="special">setSize()</span> keeps the aspect right.</span>
+</p>

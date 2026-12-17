@@ -2,10 +2,8 @@
     <span class="zh-content">缓冲区</span>
     <span class="en-content">Buffer</span>
 </header>
-<div class="version">
-    <span class="zh-content">0.3.0 新增</span>
-    <span class="en-content">Added in 0.3.0</span>
-</div>
+<p class="version-line"><span class="tag-version">0.3.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
 <h2>
     <span class="zh-content">引入</span>
     <span class="en-content">Import</span>
@@ -44,9 +42,7 @@
     <span class="zh-content">方法</span>
     <span class="en-content">Methods</span>
 </h2>
-<h3>
-    use
-</h3>
+<h3>use</h3>
 <p>
     <span class="zh-content">使用这个缓冲区对象：</span>
     <span class="en-content">Use this buffer object:</span>
@@ -58,13 +54,9 @@
     <span class="zh-content">温馨提示：应该先于写入write和分配divide。</span>
     <span class="en-content">Note: Should be called before write and divide.</span>
 </div>
-<h3>
-    write
-</h3>
-<div class="version">
-    <span class="zh-content">0.3.0 新增；2.0.0 支持 usage 参数</span>
-    <span class="en-content">Added in 0.3.0; usage parameter supported since 2.0.0</span>
-</div>
+<h3>write</h3>
+<p class="version-line"><span class="tag-version">0.3.0</span><span class="version-text"><span class="zh-content">新增；2.0.0 支持 usage 参数</span><span class="en-content">Added; usage parameter supported since 2.0.0</span></span></p>
+
 <p>
     <span class="zh-content">写入数据，数据data类型可以是 Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array；usage 可选，默认 STATIC_DRAW，动态数据可传 DYNAMIC_DRAW：</span>
     <span class="en-content">Write data. Data type can be Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array. usage is optional, defaults to STATIC_DRAW; pass DYNAMIC_DRAW for dynamic data:</span>
@@ -72,13 +64,9 @@
 <pre tag="javascript">
     buffer.write(data, usage)
 </pre>
-<h3>
-    divide
-</h3>
-<div class="version">
-    <span class="zh-content">0.3.0 新增；2.0.0 支持 type 和 normalized 参数</span>
-    <span class="en-content">Added in 0.3.0; type and normalized parameters supported since 2.0.0</span>
-</div>
+<h3>divide</h3>
+<p class="version-line"><span class="tag-version">0.3.0</span><span class="version-text"><span class="zh-content">新增；2.0.0 支持 type 和 normalized 参数</span><span class="en-content">Added; type and normalized parameters supported since 2.0.0</span></span></p>
+
 <p>
     <span class="zh-content">把缓冲区数据分配给着色器 attribute 变量：</span>
     <span class="en-content">Assign buffer data to a shader attribute variable:</span>
@@ -122,13 +110,9 @@
         <span class="en-content">type, whether to normalize non-floating-point data to [0,1] or [-1,1], optional, default false</span>
     </li>
 </ol>
-<h3>
-    update
-</h3>
-<div class="version">
-    <span class="zh-content">2.0.0 新增</span>
-    <span class="en-content">Added in 2.0.0</span>
-</div>
+<h3>update</h3>
+<p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
 <p>
     <span class="zh-content">更新缓冲区的部分数据，内部会先绑定当前缓冲区。offset 是字节偏移，可选，默认 0：</span>
     <span class="en-content">Update part of the buffer data. The current buffer is bound internally first. offset is a byte offset, optional, default 0:</span>
@@ -136,17 +120,39 @@
 <pre tag="javascript">
     buffer.update(data, offset)
 </pre>
-<h3>
-    dispose
-</h3>
-<div class="version">
-    <span class="zh-content">2.0.0 新增</span>
-    <span class="en-content">Added in 2.0.0</span>
-</div>
+<h3>dispose</h3>
+<p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
 <p>
     <span class="zh-content">释放缓冲区对象，通常在销毁渲染器或页面卸载时调用：</span>
     <span class="en-content">Release the buffer object, usually when destroying a renderer or unmounting a page:</span>
 </p>
 <pre tag="javascript">
     buffer.dispose()
+</pre>
+
+<h3>divideBytes</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">和 divide 一样把缓冲区按属性拆分，区别是 stride 和 offset 直接按字节计算，适合已经算好字节偏移的交错数据：</span>
+    <span class="en-content">Split the buffer by attribute like divide, except stride and offset are given in bytes, which suits interleaved data whose byte offsets are already known:</span>
+</p>
+<pre tag="javascript">
+    buffer.divideBytes(location, size, strideBytes, offsetBytes, type, normalized)
+</pre>
+<h3>count</h3>
+<p class="version-line"><span class="tag-version">0.3.0</span><span class="version-text"><span class="zh-content">新增；2.1.0 起支持 divideBytes 后的顶点数</span><span class="en-content">Added; since 2.1.0 it also counts vertices after divideBytes</span></span></p>
+<p>
+    <span class="zh-content">返回缓冲区中的数据量。元素缓冲返回索引个数；顶点缓冲在调用过 divide 或 divideBytes 后返回顶点数，否则返回元素总数：</span>
+    <span class="en-content">Return the amount of data in the buffer. Element buffers return the index count; vertex buffers return the vertex count after divide or divideBytes, otherwise the total number of elements:</span>
+</p>
+<pre tag="javascript">
+    buffer.count()
+</pre>
+<p>
+    <span class="zh-content">另外，元素缓冲通过构造函数的第二个参数创建，写法和顶点缓冲一致：</span>
+    <span class="en-content">Element buffers are created through the second constructor argument and written exactly like vertex buffers:</span>
+</p>
+<pre tag="javascript">
+    let indexBuffer = new Buffer(painter, true).use().write(new Uint16Array([0, 1, 2]));
 </pre>

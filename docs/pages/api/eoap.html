@@ -1,6 +1,6 @@
 <header>
     <span class="zh-content">等角斜方位投影</span>
-    <span class="en-content">Equidistant Oblique Azimuthal Projection</span>
+    <span class="en-content">Oblique Azimuthal Projection</span>
 </header>
 <h2>
     <span class="zh-content">引入</span>
@@ -14,8 +14,8 @@ import { Eoap } from 'vislite'
     <span class="en-content">Usage</span>
 </h2>
 <p>
-    <span class="zh-content">通过传递一个配置信息即可获取最终的实例函数：</span>
-    <span class="en-content">Pass configuration to get the final instance function:</span>
+    <span class="zh-content">通过配置创建投影实例，scale 是缩放倍率（默认 7），center 是投影中心的经纬度（默认 [107, 36]，大约是中国中心）：</span>
+    <span class="en-content">Create a projection instance from configuration. scale is the zoom factor (default 7) and center is the projection centre in [longitude, latitude] (default [107, 36], roughly the centre of China):</span>
 </p>
 <pre tag="javascript">
 let eoap = new Eoap(scale = 7, center = [107, 36])
@@ -28,3 +28,7 @@ let eoap = new Eoap(scale = 7, center = [107, 36])
 // 特别需要注意，计算出来的位置是偏离中心点的距离
 let d_xyz = eoap.use(longitude, latitude)
 </pre>
+<p>
+    <span class="zh-content">返回 [x, y, z]，其中 x、y 是相对中心点的偏移（x 已按浏览器坐标取反），z 是旋转后的深度，二维绘制时取前两个即可。实例上的 name 属性固定为 "Eoap"，便于按名字区分投影。</span>
+    <span class="en-content">Returns [x, y, z]; x and y are offsets from the centre (x is negated for browser coordinates) and z is the rotated depth, so use the first two for 2D drawing. The name property is always "Eoap" so projections can be told apart by name.</span>
+</p>

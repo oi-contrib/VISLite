@@ -2,10 +2,8 @@
     <span class="zh-content">着色器</span>
     <span class="en-content">Shader</span>
 </header>
-<div class="version">
-    <span class="zh-content">0.3.0 新增</span>
-    <span class="en-content">Added in 0.3.0</span>
-</div>
+<p class="version-line"><span class="tag-version">0.3.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
 <h2>
     <span class="zh-content">引入</span>
     <span class="en-content">Import</span>
@@ -63,13 +61,9 @@ let shader = new Shader(painter)
 <pre tag="javascript">
     shader.compile(vshaderSource, fshaderSource)
 </pre>
-<h3>
-    attribute
-</h3>
-<div class="version">
-    <span class="zh-content">2.0.0 新增</span>
-    <span class="en-content">Added in 2.0.0</span>
-</div>
+<h3>attribute</h3>
+<p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
 <p>
     <span class="zh-content">获取 attribute 变量的位置，结果会按变量名缓存；未找到时返回 -1。compile 重新编译后会清空缓存：</span>
     <span class="en-content">Get the location of an attribute variable. The result is cached by name and returns -1 when not found. Recompiling with compile clears the cache:</span>
@@ -77,13 +71,9 @@ let shader = new Shader(painter)
 <pre tag="javascript">
     const location = shader.attribute("aPosition")
 </pre>
-<h3>
-    uniform
-</h3>
-<div class="version">
-    <span class="zh-content">2.0.0 新增</span>
-    <span class="en-content">Added in 2.0.0</span>
-</div>
+<h3>uniform</h3>
+<p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
 <p>
     <span class="zh-content">获取 uniform 变量的位置，结果会按变量名缓存；未找到时返回 null：</span>
     <span class="en-content">Get the location of a uniform variable. The result is cached by name and returns null when not found:</span>
@@ -91,13 +81,9 @@ let shader = new Shader(painter)
 <pre tag="javascript">
     const location = shader.uniform("uMvp")
 </pre>
-<h3>
-    matrix4 / float / int / vec3
-</h3>
-<div class="version">
-    <span class="zh-content">2.0.0 新增</span>
-    <span class="en-content">Added in 2.0.0</span>
-</div>
+<h3>matrix4 / float / int / vec3</h3>
+<p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
 <p>
     <span class="zh-content">直接按 uniform 变量名设置值，内部会复用 uniform 位置缓存；如果变量不存在则安全忽略，并返回当前实例，支持链式调用。matrix4 接受 Float32Array 或 number[]，float / int 接受 number，vec3 接受三个 number：</span>
     <span class="en-content">Set a uniform by name. The uniform location cache is reused internally; missing variables are ignored safely. Returns the current instance for chaining. matrix4 accepts Float32Array or number[], float / int accept a number, and vec3 accepts three numbers:</span>
@@ -108,13 +94,9 @@ let shader = new Shader(painter)
     shader.int("uMode", 1)
     shader.vec3("uLight", 0.2, 0.4, 0.8)
 </pre>
-<h3>
-    destroy
-</h3>
-<div class="version">
-    <span class="zh-content">2.0.0 新增</span>
-    <span class="en-content">Added in 2.0.0</span>
-</div>
+<h3>destroy</h3>
+<p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
 <p>
     <span class="zh-content">释放着色器程序，并清空 attribute / uniform 位置缓存：</span>
     <span class="en-content">Release the shader program and clear the attribute / uniform location caches:</span>
@@ -122,3 +104,48 @@ let shader = new Shader(painter)
 <pre tag="javascript">
     shader.destroy()
 </pre>
+
+<h3>check</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">校验着色器程序是否已编译并链接成功。链接成功返回 true；链接失败、或还没调用过 compile 时返回 false：</span>
+    <span class="en-content">Check whether the program is compiled and linked. Returns true when linked; false when linking failed or compile has not been called yet:</span>
+</p>
+<pre tag="javascript">
+    if (!shader.check()) {
+        // 链接失败，或还没有 compile
+    }
+</pre>
+<h3>matrix3</h3>
+<p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">设置 mat3 类型的 uniform，参数为长度为 9 的数组（列主序）：</span>
+    <span class="en-content">Set a mat3 uniform from an array of nine numbers (column-major):</span>
+</p>
+<pre tag="javascript">
+    shader.matrix3(name, value)
+</pre>
+<h3>vec2 / vec4</h3>
+<p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">设置 vec2、vec4 类型的 uniform，省去手动取 location：</span>
+    <span class="en-content">Set vec2 and vec4 uniforms without fetching locations manually:</span>
+</p>
+<pre tag="javascript">
+    shader.vec2(name, x, y)
+    shader.vec4(name, x, y, z, w)
+</pre>
+<h3>texture</h3>
+<p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">把采样器（sampler2D / samplerCube）指向某个纹理单元，unit 是纹理单元编号（从 0 开始），与 Texture 的 unit 方法对应：</span>
+    <span class="en-content">Point a sampler (sampler2D / samplerCube) at a texture unit. unit is the texture unit index (starting at 0) and matches Texture's unit method:</span>
+</p>
+<pre tag="javascript">
+    texture.useImage(image).unit(0)
+    shader.texture("uMap", 0)
+</pre>
+<p>
+    <span class="zh-content">另外，compile 完成后会自动释放两个 shader 对象，只保留 program，显存占用更小，写法不变。</span>
+    <span class="en-content">compile also releases the two shader objects after linking and keeps only the program, saving GPU memory with no change in usage.</span>
+</p>

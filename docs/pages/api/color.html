@@ -24,6 +24,10 @@ import { getLoopColors } from "vislite"
 <pre tag="javascript">
 let colors = getLoopColors(num, alpha=1)
 </pre>
+<p>
+    <span class="zh-content">返回值一定不少于 num 个：当 num 不超过基础色数量（9 个）时，直接返回全部基础色，不做裁剪；超过时按基础色循环拼接。alpha 是透明度，默认 1。</span>
+    <span class="en-content">The result never has fewer than num entries: when num is within the nine base colors the whole palette is returned without trimming; otherwise the palette is repeated. alpha is opacity, default 1.</span>
+</p>
 <h3>
     <span class="zh-content">基础色</span>
     <span class="en-content">Base Colors</span>
@@ -46,3 +50,25 @@ let colors = getLoopColors(num, alpha, function(alpha){
     return []
 })
 </pre>
+<h2>
+    <span class="zh-content">颜色工具</span>
+    <span class="en-content">Color helpers</span>
+</h2>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">除了循环取色，颜色模块还提供三个基础函数，绘制 3D 场景时用来算明暗、做渐变很顺手。<span class="special">parse</span> 返回 <span class="special">[r, g, b, a]</span>（0 ~ 255）；<span class="special">shade</span> 与 <span class="special">mix</span> 直接返回颜色字符串（<span class="special">rgb()</span> / <span class="special">rgba()</span>），可以直接塞给 <span class="special">fillStyle</span> 或顶点色。</span>
+    <span class="en-content">Besides looping palettes, the module exposes three helpers that come in handy for shading and gradients. <span class="special">parse</span> returns <span class="special">[r, g, b, a]</span> in 0–255, while <span class="special">shade</span> and <span class="special">mix</span> return color strings (<span class="special">rgb()</span> / <span class="special">rgba()</span>) you can hand to <span class="special">fillStyle</span> or vertex colors directly.</span>
+</p>
+<pre tag="javascript">
+import color from "vislite/color"
+
+color.parse("#4a90d9")                 // [74, 144, 217, 255]
+color.parse("rgba(0,0,0,.5)")          // [0, 0, 0, 128]
+color.shade("#4a90d9", 0.75)           // "rgb(56, 108, 163)"        整体压暗到 75%
+color.mix("#4a90d9", "#ffffff", 0.3)   // "rgba(128, 177, 228, 1)"   朝白色混 30%
+</pre>
+<ol>
+    <li><span class="zh-content"><span class="special">parse(value)</span>：支持 #rgb / #rrggbb / rgb() / rgba() 与常用颜色名，无法识别时返回黑色；</span><span class="en-content"><span class="special">parse(value)</span>: accepts #rgb, #rrggbb, rgb(), rgba() and common color names; unknown input yields black.</span></li>
+    <li><span class="zh-content"><span class="special">shade(value, k)</span>：把颜色按 k 缩放（k &lt; 1 变暗，&gt; 1 提亮），返回 <span class="special">rgb()</span> 字符串，常用于同一色系的受光面与背光面；</span><span class="en-content"><span class="special">shade(value, k)</span>: scales brightness by k and returns an <span class="special">rgb()</span> string, handy for lit and shadowed faces.</span></li>
+    <li><span class="zh-content"><span class="special">mix(a, b, t)</span>：按 t（0 ~ 1，越界自动夹紧）在两色之间插值，返回 <span class="special">rgba()</span> 字符串，做渐变和雾色过渡用。</span><span class="en-content"><span class="special">mix(a, b, t)</span>: interpolates between two colors by t (clamped to 0–1) and returns an <span class="special">rgba()</span> string for gradients and fog.</span></li>
+</ol>
