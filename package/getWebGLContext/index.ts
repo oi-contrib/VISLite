@@ -64,5 +64,9 @@ export default (el: HTMLElement | null, scale: number = 1, mode?: WebGLmodeType,
         ViewCanvas.style.zIndex = options.zIndex + ""
     }
 
-    return getWebGLContext(ViewCanvas, scale, context, mode)
+    // 把 VisLite 自己的开关作为独立参数传入，context 原样透传给 getContext
+    return getWebGLContext(ViewCanvas, scale, context, mode, {
+        webgl2: options ? options.webgl2 === true : false,
+        autoResize: options ? options.autoResize === true : false
+    })
 }

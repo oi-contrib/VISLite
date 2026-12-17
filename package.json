@@ -1,11 +1,52 @@
 {
   "name": "vislite",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "灵活、快速、简单的数据可视化交互式跨端前端库",
   "main": "./lib/index.umd.min.js",
   "module": "./lib/index.es.js",
   "types": "./types/index.d.ts",
   "typings": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./lib/index.es.js",
+      "require": "./lib/index.umd.min.js",
+      "default": "./lib/index.umd.min.js"
+    },
+    "./geometry": {
+      "types": "./lib/geometry/index.es.d.ts",
+      "import": "./lib/geometry/index.es.js",
+      "require": "./lib/geometry/index.umd.min.js",
+      "default": "./lib/geometry/index.es.min.js"
+    },
+    "./camera": {
+      "types": "./lib/camera/index.es.d.ts",
+      "import": "./lib/camera/index.es.js",
+      "require": "./lib/camera/index.umd.min.js",
+      "default": "./lib/camera/index.es.min.js"
+    },
+    "./orbit": {
+      "types": "./lib/orbit/index.es.d.ts",
+      "import": "./lib/orbit/index.es.js",
+      "require": "./lib/orbit/index.umd.min.js",
+      "default": "./lib/orbit/index.es.min.js"
+    },
+    "./pick": {
+      "types": "./lib/pick/index.es.d.ts",
+      "import": "./lib/pick/index.es.js",
+      "require": "./lib/pick/index.umd.min.js",
+      "default": "./lib/pick/index.es.min.js"
+    },
+    "./color": {
+      "types": "./lib/color/index.es.d.ts",
+      "import": "./lib/color/index.es.js",
+      "require": "./lib/color/index.umd.min.js",
+      "default": "./lib/color/index.es.min.js"
+    },
+    "./package.json": "./package.json",
+    "./types/*": "./types/*.d.ts",
+    "./*": "./*"
+  },
   "unpkg": "./lib/index.umd.min.js",
   "jsdelivr": "./lib/index.umd.min.js",
   "sideEffects": false,
@@ -31,6 +72,7 @@
     "dev": "webpack serve --config ./build/webpack.config.js",
     "build": "npm run sync:version && oipage-cli disk -d ./lib && node ./build/pkg.js",
     "test:unit": "npm run test --workspace @vislite/unit-test",
+    "test:ci": "npm run test --workspace @vislite/unit-test",
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"src/**/*.ts\" \"package/**/*.ts\" --fix",
     "pack:check": "npm pack --dry-run",

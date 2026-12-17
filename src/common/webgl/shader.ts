@@ -18,8 +18,12 @@ const loadShader = (painter: WebGLRenderingContext, type: number, source: string
     painter.compileShader(shader)
 
     // 检测着色器编译是否成功
-    if (!painter.getShaderParameter(shader, painter.COMPILE_STATUS))
-        throw new Error('Failed to compile shader:' + painter.getShaderInfoLog(shader))
+    if (!painter.getShaderParameter(shader, painter.COMPILE_STATUS)) {
+        const log = painter.getShaderInfoLog(shader)
+        painter.deleteShader(shader)
+        // 文案与旧版保持一致，避免影响依赖异常信息的调用方
+        throw new Error('Failed to compile shader:' + log)
+    }
 
     return shader
 }
@@ -32,7 +36,12 @@ const useShader = (painter: WebGLRenderingContext, vshaderSource: string, fshade
     const fragmentShader = loadShader(painter, painter.FRAGMENT_SHADER, fshaderSource)
 
     // 创建一个着色器程序
-    const glProgram = painter.createProgram() as WebGLProgram
+    const glProgram = painter.createProgram()
+    if (glProgram == null) {
+        painter.deleteShader(vertexShader)
+        painter.deleteShader(fragmentShader)
+        throw new Error('Unable to create program!')
+    }
 
     // 把前面创建的两个着色器对象添加到着色器程序中
     painter.attachShader(glProgram, vertexShader)
@@ -42,8 +51,18 @@ const useShader = (painter: WebGLRenderingContext, vshaderSource: string, fshade
     painter.linkProgram(glProgram)
 
     // 检测着色器程序链接是否成功
-    if (!painter.getProgramParameter(glProgram, painter.LINK_STATUS))
-        throw new Error('Failed to link program: ' + painter.getProgramInfoLog(glProgram))
+    const linked = painter.getProgramParameter(glProgram, painter.LINK_STATUS)
+    const log = linked ? '' : painter.getProgramInfoLog(glProgram)
+
+    // 链接完成后着色器对象就不再被需要，立即释放，避免每次 compile 都泄漏两个 shader
+    // （按规范，attach 且 link 之后再 delete 是安全的，程序仍然可用）
+    painter.deleteShader(vertexShader)
+    painter.deleteShader(fragmentShader)
+
+    if (!linked) {
+        painter.deleteProgram(glProgram)
+        throw new Error('Failed to link program: ' + log)
+    }
 
     return glProgram
 }
@@ -66,6 +85,12 @@ class ShaderObject {
     use() {
         this.__painter.useProgram(this.program)
         return this
+    }
+
+    // 当前程序是否已编译并链接成功
+    check() {
+        if (!this.program) return false
+        return !!this.__painter.getProgramParameter(this.program, this.__painter.LINK_STATUS)
     }
 
     // 编译着色器程序
@@ -108,6 +133,13 @@ class ShaderObject {
         return this
     }
 
+    // 设置mat3
+    matrix3(name: string, value: Float32Array | number[]) {
+        const location = this.uniform(name)
+        if (location) this.__painter.uniformMatrix3fv(location, false, value)
+        return this
+    }
+
     // 设置float
     float(name: string, value: number) {
         const location = this.uniform(name)
@@ -122,10 +154,31 @@ class ShaderObject {
         return this
     }
 
+    // 设置vec2
+    vec2(name: string, x: number, y: number) {
+        const location = this.uniform(name)
+        if (location) this.__painter.uniform2f(location, x, y)
+        return this
+    }
+
     // 设置vec3
     vec3(name: string, x: number, y: number, z: number) {
         const location = this.uniform(name)
         if (location) this.__painter.uniform3f(location, x, y, z)
+        return this
+    }
+
+    // 设置vec4
+    vec4(name: string, x: number, y: number, z: number, w: number) {
+        const location = this.uniform(name)
+        if (location) this.__painter.uniform4f(location, x, y, z, w)
+        return this
+    }
+
+    // 设置采样器（sampler2D/samplerCube）使用的纹理单元编号
+    texture(name: string, unit: number) {
+        const location = this.uniform(name)
+        if (location) this.__painter.uniform1i(location, unit)
         return this
     }
 

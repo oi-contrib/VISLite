@@ -82,7 +82,9 @@ describe("WebGL Shader 兼容基线", function () {
             shaderSource: [] as any[],
             attachShader: [] as any[],
             linkProgram: [] as any[],
-            useProgram: [] as any[]
+            useProgram: [] as any[],
+            deleteShader: [] as any[],
+            deleteProgram: [] as any[]
         }
         let shaderIndex = 0
 
@@ -121,7 +123,26 @@ describe("WebGL Shader 兼容基线", function () {
             },
             useProgram: function (programObject: any) {
                 calls.useProgram.push([programObject])
-            }
+            },
+            deleteShader: function (shader: any) {
+                calls.deleteShader.push([shader])
+            },
+            deleteProgram: function (programObject: any) {
+                calls.deleteProgram.push([programObject])
+            },
+            getAttribLocation: function () {
+                return 0
+            },
+            getUniformLocation: function () {
+                return {}
+            },
+            uniformMatrix4fv: function () { },
+            uniform1f: function () { },
+            uniform1i: function () { },
+            uniform2f: function () { },
+            uniform3f: function () { },
+            uniform4f: function () { },
+            uniformMatrix3fv: function () { }
         }
 
         return { gl: gl, calls: calls, program: program }
@@ -141,6 +162,10 @@ describe("WebGL Shader 兼容基线", function () {
         expect(env.calls.linkProgram).toEqual([[env.program]])
         expect(env.calls.useProgram).toEqual([[env.program]])
         expect(shader.program).toBe(env.program)
+
+        // 链接完成后两个着色器对象都应被释放
+        expect(env.calls.deleteShader.length).toBe(2)
+        expect(env.calls.deleteProgram.length).toBe(0)
     })
 
     it("着色器编译失败保持原有异常文案", function () {

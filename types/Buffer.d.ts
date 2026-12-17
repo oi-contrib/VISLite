@@ -32,6 +32,26 @@ export default interface BufferType {
     divide(location: number, size: number, stride: number, offset?: number, type?: number, normalized?: boolean): this
 
     /**
+     * 分配缓冲区数据到着色器变量（字节版本）
+     * 与 divide 的区别是 stride 和 offset 直接以字节为单位
+     * @param location 着色器变量位置
+     * @param size 每个顶点的数据分量数
+     * @param strideBytes 相邻两个顶点数据项之间的字节数
+     * @param offsetBytes 数据起点字节偏移，可选，默认 0
+     * @param type 数据类型，可选，默认 FLOAT
+     * @param normalized 是否归一化，可选，默认 false
+     * @returns 返回当前实例，支持链式调用
+     */
+    divideBytes(location: number, size: number, strideBytes: number, offsetBytes?: number, type?: number, normalized?: boolean): this
+
+    /**
+     * 缓冲区中的数据量
+     * 元素缓冲返回索引个数；顶点缓冲在分配过 divide/divideBytes 后返回顶点数，否则返回元素总数
+     * @returns 数量
+     */
+    count(): number
+
+    /**
      * 更新缓冲区部分数据
      * @param data 具体的数据内容
      * @param offset 字节偏移，可选，默认 0

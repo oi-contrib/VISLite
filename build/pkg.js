@@ -3,6 +3,7 @@ const path = require("path")
 const { rollup } = require('rollup')
 const { minify } = require("terser")
 const rollupConfig = require('./rollup.config.js')
+const standaloneModules = require('./standalone-modules.js')
 const packageJson = require("../package.json")
 
 let banner = (bundleName) => `/*!
@@ -90,9 +91,36 @@ async function buildModule(folder, index) {
     console.log(`✔ [${index}] ${sourceFile} → ${targetFile}`)
 }
 
+// 独立子路径模块额外产出一份 UMD：
+// script 标签直接引入时全局是 VISLite.camera / VISLite.geometry 这类命名空间成员，
+// 入口 package/<folder>/umd.ts 只导出默认值，所以全局拿到的就是对象/类/函数本体。
+async function buildModuleUmd(folder, index) {
+    const sourceFile = "./package/" + folder + "/umd.ts"
+    const targetFile = "./lib/" + folder + "/index.umd.js"
+
+    const bundle = await rollup({
+        input: sourceFile,
+        plugins: rollupConfig.plugins
+    })
+
+    await bundle.write({
+        name: "VISLite." + folder,
+        format: "umd",
+        exports: "default",
+        banner: banner(folder + " of "),
+        file: targetFile
+    })
+
+    console.log(`✔ [${index}] ${sourceFile} → ${targetFile}`)
+}
+
 async function build() {
     for (let index = 0; index < moduleDirs.length; index++) {
         await buildModule(moduleDirs[index], index)
+    }
+
+    for (let index = 0; index < standaloneModules.length; index++) {
+        await buildModuleUmd(standaloneModules[index], index)
     }
 
     for (let index = 0; index < entries.length; index++) {
@@ -111,7 +139,12 @@ async function compress() {
         let targetFile = "./lib/" + folder + "/index.es.min.js"
 
         // 准备types文件
-        let typesCode = `import { ${folder} } from "../../types/index"
+        // 主包模块从统一的 types/index 取类型；独立子路径模块从自己的类型文件取
+        let typesCode = standaloneModules.indexOf(folder) >= 0
+            ? `import ${folder} from "../../types/${folder}"
+
+export default ${folder}`
+            : `import { ${folder} } from "../../types/index"
 
 export default ${folder}`
 
@@ -136,6 +169,21 @@ export default ${folder}`
     })
     fs.writeFileSync("./lib/index.umd.min.js", umdData.code)
     console.log(`✔ ./lib/index.umd.js → ./lib/index.umd.min.js`)
+
+    // 独立子路径模块的 UMD 也压一份
+    for (let index = 0; index < standaloneModules.length; index++) {
+        const folder = standaloneModules[index]
+        const sourceFile = "./lib/" + folder + "/index.umd.js"
+        const targetFile = "./lib/" + folder + "/index.umd.min.js"
+
+        if (!fs.existsSync(sourceFile)) continue
+
+        const subData = await minify(fs.readFileSync(sourceFile, "utf-8"), {
+            toplevel: true,
+        })
+        fs.writeFileSync(targetFile, subData.code)
+        console.log(`✔ [${index}] ${sourceFile} → ${targetFile}`)
+    }
 }
 
 build().then(compress).then(() => {

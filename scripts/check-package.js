@@ -15,13 +15,20 @@ const rootDir = join(__dirname, "..")
 const forbidden = ["src/", "package/", "build/", "docs/", "test/", "bin/", "skills/", "scripts/"]
 const required = ["lib/index.umd.min.js", "lib/index.es.js", "types/index.d.ts", "miniprogram/", "minialipay/", "uni-app/", ".mailmap"]
 
+// Windows 下 npm 是 npm.cmd，直接 spawn 会 ENOENT / EINVAL，需交给 shell 解析
 const result = spawnSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], {
     cwd: rootDir,
-    encoding: "utf-8"
+    encoding: "utf-8",
+    shell: process.platform === "win32"
 })
 
+if (result.error) {
+    console.error("✘ 无法执行 npm pack：" + result.error.message)
+    process.exit(1)
+}
+
 if (result.status !== 0) {
-    console.error(result.stderr)
+    console.error(result.stderr || ("✘ npm pack 退出码 " + result.status))
     process.exit(1)
 }
 

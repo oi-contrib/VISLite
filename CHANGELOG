@@ -451,3 +451,83 @@ v2.0.0:
         7、getWebGLContext
             * 新增第4个可选参数 options
             * 支持 pixelRatio、prepend、zIndex、context
+v2.1.0:
+    date:
+    changes:
+      - 修复bug
+        1、Matrix4
+            * move 传入零向量时除以 0，得到全 NaN 矩阵
+            * perspective 不校验参数，near/far 不合理时静默产出无效矩阵
+        2、Shader
+            * 链接完成后未释放顶点/片元着色器对象，反复 compile 会持续泄漏
+        3、Texture
+            * 立方体贴图无条件生成 mipmap，非 2 的幂尺寸在 WebGL1 下会报错
+        4、getWebGLContext
+            * 先申请 webgl 上下文，又被循环里的 experimental-webgl 覆盖同一个变量
+              （原本依赖浏览器把两者当作同一上下文才不会出错）
+      - 优化改造
+        1、Matrix4.rotate 改用 Rodrigues 公式一次构造旋转矩阵，去掉单次调用的多个中间数组
+          （旋转结果与旧实现一致，由单元测试锁定）
+        2、WebGL 示例统一改为标准透视投影（projection × view × model），替换原先按距离手写的伪透视
+        3、示例与内置绘制循环改为首帧写入顶点数据，避免每帧重复上传
+        4、Buffer.divide 保持原语义，内部额外记录数据量用于 count
+        5、文档站 24 个 WebGL 示例全部改成直接用 2.1.0 的子模块
+            * 相机就是 vislite/camera 的 OrbitCamera，手势就是 vislite/orbit 的 orbitControl；
+              原先的 docs/tools/webgl/orbit.js 适配层（还带一份 yaw/pitch/zoom 换算与指针记账）整份删除
+            * 自渲染的 galaxy / point-wave，以及只画几何体的 primitives，也一并换成 OrbitCamera + orbitControl，
+              示例里不再留任何手写拖拽、滚轮或双击复位代码
+            * 屏幕拾取与投影统一交给 vislite/pick + Matrix4（docs/tools/webgl/interaction.js 去掉自写的重心坐标与线段求交）
+            * 示例的几何助手改为复用 vislite/geometry：立方体、球体的顶点与法线直接取 geometry.box / geometry.sphere，
+              示例侧只保留逐面配色与摆放；新增 L.fromGeometry 把索引几何烘成逐顶点色的三角形汤
+            * 示例入口统一挂 window.VLCamera / window.VLOrbit / window.VLPick / window.VLGeometry，供 classic script 读取
+            * scene.js 不再保留「没有子模块就用 Matrix4.perspective / lookAt 自己拼相机」的兜底，
+              缺 vislite/camera 或 vislite/orbit 时直接抛错，避免示例偷偷跑在两套实现上
+            * bar3d-myth、globe-scatter、surface-mollusc-shell 补齐 VLCamera / VLOrbit 挂载
+              （此前靠上面的兜底静默生效）
+        6、文档按版本标注 API 出处
+            * 颜色工具、课程页的 orbit / pick / geometry 小节统一加 2.1.0 版本标签
+              （写法沿用旧的 version-line + tag-version，不再把版本号写进标题）
+            * 订正 geometry API 页「索引固定 16 位、不能超过 65535 顶点」的过时说法
+        7、教程补齐「颜色与配色」一章
+            * 新增 docs/pages/course/webgl-color.html 与配套示例 demo/course/webgl-color_1.html
+              （分类取色 getLoopColors、同色系深浅 shade、连续数值 mix、parse 的边界与坑）
+            * 课程目录把新章节放在「着色器与纹理」之后，与相机、几何、拾取三章一起构成 3D 子模块的完整讲解
+      - 新增功能
+        1、Matrix4
+            * transpose 转置
+            * invert 求逆（不可逆时抛出错误）
+            * ortho 正交投影
+            * clone 复制矩阵
+            * toFloat32Array 导出 Float32Array，支持复用目标数组
+            * useArray 无分配版坐标变换
+            * scale 的 zTimes 改为可选，默认 1
+        2、Shader
+            * matrix3、vec2、vec4、texture 设置方法
+            * check 检查程序是否链接成功
+        3、Buffer
+            * divideBytes 按字节设置 stride/offset
+            * count 获取数据量
+            * createBuffer 失败时抛出错误
+        4、Texture
+            * wrap、filter、mipmap、flipY、unit、dispose
+        5、getWebGLContext
+            * 上下文对象新增 updateViewport，可手动重算视口
+            * options 新增 webgl2、autoResize（均默认关闭）
+            * 上下文对象新增 dispose，用于停止 autoResize 监听
+        6、3D 基础子模块（不进主包，各自带 UMD）
+            * vislite/camera：OrbitCamera 轨道相机
+              （orthoSize、projectionType、setSize、setProjection、zoomTo、fit、projection()、matrix()、matrixValues()、project()）
+            * vislite/orbit：轨道交互
+              （拖拽旋转、滚轮缩放、右键平移、触摸手势；惯性阻尼默认关闭，由 damping 开启；destroy 会解绑并还原样式）
+            * vislite/pick：拾取工具
+              （projector、screenTriangle、screenPolyline、hull、insidePolygon、rayTriangle、segmentTriangle、segmentBox、bounds）
+            * vislite/color：色彩工具
+              （parse、shade、mix，与既有 getLoopColors 同模块）
+            * vislite/geometry：扩到 12 个几何
+              （box、sphere、plane、torus、cylinder、cone、capsule、ring、tube、lathe、torusKnot、heightmap）
+          （透视与正交的投影数值、几何顶点数据均与原实现一致，由单元测试锁定）
+      - 构建
+        1、每个独立子模块产出 index.umd(.min).js，全局挂到 VISLite.camera / VISLite.orbit / VISLite.pick / VISLite.color / VISLite.geometry
+        2、package.json exports 补 ./orbit、./pick、./color；camera 与 geometry 补 require / default 条件
+      - 兼容性
+        1、以上均为新增，既有 API 与产物路径不变，2.0.0 的用法可原样升级

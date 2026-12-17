@@ -149,7 +149,7 @@ export default function (maxValue: number, minValue: number, num: number, option
 
                 // 再判断max调整是否可行
                 const rulerArray_min = balanceMin()
-                if (rulerArray_min[0] >= (option.min as number) && rulerArray_min[rulerArray_max.length - 1] <= (option.max as number)) {
+                if (rulerArray_min[0] >= (option.min as number) && rulerArray_min[rulerArray_min.length - 1] <= (option.max as number)) {
                     rulerArray = rulerArray_min
                     return true
                 }

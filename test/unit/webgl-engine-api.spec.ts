@@ -47,6 +47,7 @@ describe("Shader 增量能力", function () {
                 return ""
             },
             useProgram: function () { },
+            deleteShader: function () { },
             getAttribLocation: function (programObject: any, name: string) {
                 attribLookups.push(name)
                 return name === "aPosition" ? 0 : 3

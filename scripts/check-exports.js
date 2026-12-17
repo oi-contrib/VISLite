@@ -15,6 +15,10 @@ const path = require("path")
 const rootDir = path.join(__dirname, "..")
 const packageDir = path.join(rootDir, "package")
 
+// 独立子路径模块：只通过 "vislite/<name>" 引入，不进入主包聚合对象与具名导出
+const standaloneModules = require("../build/standalone-modules.js")
+const isStandalone = name => standaloneModules.indexOf(name) >= 0
+
 const moduleDirs = fs.readdirSync(packageDir, { withFileTypes: true })
     .filter(entry => entry.isDirectory())
     .map(entry => entry.name)
@@ -62,6 +66,12 @@ matchAll(esmSource, /export\s*\{\s*default\s+as\s+(\w+)\s*\}\s*from\s*"(\S+?)"/g
 })
 
 moduleDirs.forEach(dir => {
+    if (isStandalone(dir)) {
+        if (esmExports.has(dir)) {
+            fail(`package/${dir} 是独立子路径模块，不应出现在 package/index.esm.ts 的具名导出中`)
+        }
+        return
+    }
     if (!esmExports.has(dir)) {
         fail(`package/${dir} 缺少具名导出（package/index.esm.ts 未导出 ${dir}）`)
     }
@@ -91,6 +101,10 @@ matchAll(mainSource, /^import\s+(\w+)\s+from\s+"(\S+)"/gm).forEach(match => {
 
 aggregateKeys.forEach(key => {
     if (key !== key.trim()) return
+    if (isStandalone(key)) {
+        fail(`package/index.ts 聚合对象不应包含独立子路径模块：${key}`)
+        return
+    }
     if (!imports.has(key)) {
         fail(`package/index.ts 聚合对象中的 ${key} 没有对应的 import`)
     }
@@ -104,6 +118,7 @@ aggregateKeys.forEach(key => {
 })
 
 moduleDirs.forEach(dir => {
+    if (isStandalone(dir)) return
     if (aggregateKeys.indexOf(dir) < 0) {
         fail(`package/${dir} 未出现在 package/index.ts 的聚合对象中`)
     }
@@ -114,6 +129,17 @@ const typeExports = new Set(
     matchAll(typeSource, /^export\s+(?:let|const|var|class|function)\s+(\w+)/gm).map(match => match[1])
 )
 moduleDirs.forEach(dir => {
+    if (isStandalone(dir)) {
+        // 独立模块需要自己的类型文件，并且不能被合并进 types/index.d.ts
+        const standaloneTypeFile = path.join(rootDir, "types", dir + ".d.ts")
+        if (!fs.existsSync(standaloneTypeFile)) {
+            fail(`独立子路径模块 types/${dir}.d.ts 不存在`)
+        }
+        if (typeExports.has(dir)) {
+            fail(`types/index.d.ts 不应导出独立子路径模块：${dir}`)
+        }
+        return
+    }
     if (!typeExports.has(dir)) {
         fail(`types/index.d.ts 缺少类型导出：${dir}`)
     }

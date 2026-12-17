@@ -14,6 +14,12 @@ export default interface ShaderType {
     use(): this
 
     /**
+     * 当前程序是否已编译并链接成功
+     * @returns 链接成功返回 true
+     */
+    check(): boolean
+
+    /**
      * 编译着色器程序
      * @param vshaderSource 顶点着色器源码
      * @param fshaderSource 片段着色器源码
@@ -44,6 +50,14 @@ export default interface ShaderType {
     matrix4(name: string, value: Float32Array | number[]): this
 
     /**
+     * 设置 mat3 uniform
+     * @param name 变量名
+     * @param value 矩阵值
+     * @returns 返回当前实例，支持链式调用
+     */
+    matrix3(name: string, value: Float32Array | number[]): this
+
+    /**
      * 设置 float uniform
      * @param name 变量名
      * @param value 值
@@ -60,6 +74,15 @@ export default interface ShaderType {
     int(name: string, value: number): this
 
     /**
+     * 设置 vec2 uniform
+     * @param name 变量名
+     * @param x x分量
+     * @param y y分量
+     * @returns 返回当前实例，支持链式调用
+     */
+    vec2(name: string, x: number, y: number): this
+
+    /**
      * 设置 vec3 uniform
      * @param name 变量名
      * @param x x分量
@@ -68,6 +91,25 @@ export default interface ShaderType {
      * @returns 返回当前实例，支持链式调用
      */
     vec3(name: string, x: number, y: number, z: number): this
+
+    /**
+     * 设置 vec4 uniform
+     * @param name 变量名
+     * @param x x分量
+     * @param y y分量
+     * @param z z分量
+     * @param w w分量
+     * @returns 返回当前实例，支持链式调用
+     */
+    vec4(name: string, x: number, y: number, z: number, w: number): this
+
+    /**
+     * 设置采样器（sampler2D / samplerCube）使用的纹理单元编号
+     * @param name 变量名
+     * @param unit 纹理单元编号
+     * @returns 返回当前实例，支持链式调用
+     */
+    texture(name: string, unit: number): this
 
     /**
      * 释放着色器程序

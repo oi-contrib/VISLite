@@ -5,7 +5,9 @@
 // 获取一个新的缓冲区
 // isElement默认false，创建第一种缓冲区，为true创建第二种
 const newBuffer = (painter: WebGLRenderingContext) => {
-    return painter.createBuffer()
+    const buffer = painter.createBuffer()
+    if (buffer == null) throw new Error('Unable to create buffer!')
+    return buffer
 }
 
 // 数据写入缓冲区
@@ -46,6 +48,8 @@ class BufferObject {
     private __buffer: WebGLBuffer
     private __type: number
     private __fsize: number
+    private __length: number = 0
+    private __size: number = 0
 
     constructor(painter: WebGLRenderingContext, isElement: boolean = false) {
         this.__painter = painter
@@ -67,15 +71,34 @@ class BufferObject {
     write(data: Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array, usage: number = this.__painter.STATIC_DRAW) {
         writeBuffer(this.__painter, data, this.__isElement, usage)
         this.__fsize = data.BYTES_PER_ELEMENT
+        this.__length = data.length
         return this
     }
 
     // 分配使用
     // 第2～4位参数分别表示：一个完整数据的长度、一组数据的长度、读取位置偏移
+    // 这里的 stride 与 offset 都按"元素个数"计，内部乘以 BYTES_PER_ELEMENT
     // type默认FLOAT，normalized默认false
     divide(location: number, size: number, stride: number, offset: number = 0, type: number = this.__painter.FLOAT, normalized: boolean = false) {
         useBuffer(this.__painter, location, size, type, stride * this.__fsize, offset * this.__fsize, normalized)
+        this.__size = size
         return this
+    }
+
+    // 分配使用（字节版本）
+    // 和 divide 的区别是 stride 与 offset 直接就是字节数，不再乘以 BYTES_PER_ELEMENT
+    // 适合交错顶点数据里已经算好字节偏移的场景
+    divideBytes(location: number, size: number, strideBytes: number, offsetBytes: number = 0, type: number = this.__painter.FLOAT, normalized: boolean = false) {
+        useBuffer(this.__painter, location, size, type, strideBytes, offsetBytes, normalized)
+        this.__size = size
+        return this
+    }
+
+    // 缓冲区中的数据量
+    // 元素缓冲返回索引个数；顶点缓冲在调用过 divide/divideBytes 后返回顶点数，否则返回元素总数
+    count() {
+        if (this.__isElement || this.__size === 0) return this.__length
+        return this.__length / this.__size
     }
 
     // 更新缓冲区部分数据
