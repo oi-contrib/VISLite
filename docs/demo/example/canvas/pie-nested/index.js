@@ -14,40 +14,81 @@ var inner = [
 ];
 
 var content = document.getElementById("content");
-var painter = new Canvas(content);
-var width = content.clientWidth, height = content.clientHeight;
-var cx = width * 0.4, cy = height * 0.56, r1 = 66, r2 = 118;
 
-painter.config({ fontSize: 18, fontWeight: 700, fillStyle: "#1f2d3d", textAlign: "left", textBaseline: "middle" })
-    .fillText("嵌套饼图", 44, 38)
-    .config({ fontSize: 12, fontWeight: 400, fillStyle: "#9aa0ad" })
-    .fillText("内圈明细 / 外圈汇总", 44, 62);
+var painter, width, height, cx, cy, r1, r2, lx, ly, wide, legendStep;
 
-var start = -Math.PI / 2;
-for (var i = 0; i < outer.length; i++) {
-    var sweep = outer[i].value / 100 * Math.PI * 2;
-    painter.config({ fillStyle: outer[i].color }).fillArc(cx, cy, r2, r2 + 34, start + 0.025, sweep - 0.05);
-    start += sweep;
+function draw() {
+    painter.config({ fontSize: 18, fontWeight: 700, fillStyle: "#1f2d3d", textAlign: "left", textBaseline: "middle" })
+        .fillText("嵌套饼图", 44, 38)
+        .config({ fontSize: 12, fontWeight: 400, fillStyle: "#9aa0ad" })
+        .fillText("内圈明细 / 外圈汇总", 44, 62);
+
+    var start = -Math.PI / 2;
+    for (var i = 0; i < outer.length; i++) {
+        var sweep = outer[i].value / 100 * Math.PI * 2;
+        painter.config({ fillStyle: outer[i].color }).fillArc(cx, cy, r2, r2 + 34, start + 0.025, sweep - 0.05);
+        start += sweep;
+    }
+
+    start = -Math.PI / 2;
+    for (var j = 0; j < inner.length; j++) {
+        var sweep2 = inner[j].value / 100 * Math.PI * 2;
+        painter.config({ fillStyle: inner[j].color }).fillArc(cx, cy, r1, r2 - 6, start + 0.015, sweep2 - 0.03);
+        start += sweep2;
+    }
+
+    painter.config({ fontSize: 12, fillStyle: "#8c98a8", textAlign: "center", textBaseline: "middle" })
+        .fillText("总营收", cx, cy - 8);
+    painter.config({ fontSize: 24, fillStyle: "#1f2d3d" }).fillText("1.86 亿", cx, cy + 20);
+
+    // 宽屏：图例靠右排一列；窄屏：图例挪到圆环下方排一行，避免压到扇形
+    if (wide) {
+        for (var k = 0; k < outer.length; k++) {
+            painter.config({ fillStyle: outer[k].color }).fillRect(lx, ly + k * 34 - 5, 10, 10);
+            painter.config({ fontSize: 12, fillStyle: "#5a6a7d", textAlign: "left", textBaseline: "middle" })
+                .fillText(outer[k].name, lx + 18, ly + k * 34);
+            painter.config({ fillStyle: "#1f2d3d" }).fillText(outer[k].value + "%", lx + 92, ly + k * 34);
+        }
+    } else {
+        for (var m = 0; m < outer.length; m++) {
+            var ix = 40 + m * legendStep;
+            painter.config({ fillStyle: outer[m].color }).fillRect(ix, ly - 5, 10, 10);
+            painter.config({ fontSize: 11, fillStyle: "#5a6a7d", textAlign: "left", textBaseline: "middle" })
+                .fillText(outer[m].name, ix + 16, ly);
+            painter.config({ fontSize: 11, fillStyle: "#1f2d3d" }).fillText(outer[m].value + "%", ix + 16, ly + 17);
+        }
+    }
 }
 
-start = -Math.PI / 2;
-for (var j = 0; j < inner.length; j++) {
-    var sweep2 = inner[j].value / 100 * Math.PI * 2;
-    painter.config({ fillStyle: inner[j].color }).fillArc(cx, cy, r1, r2 - 6, start + 0.015, sweep2 - 0.03);
-    start += sweep2;
+// 按当前容器尺寸重新排版：宽屏图例靠右、窄屏图例落在下方
+function mount() {
+    width = content.clientWidth;
+    height = content.clientHeight;
+
+    wide = width >= 600;
+
+    if (wide) {
+        r2 = Math.max(76, Math.min(152, Math.min(width * 0.3, height * 0.36)));
+        lx = Math.max(width * 0.66, width - 200);
+        cx = Math.max(r2 + 48, Math.min(width * 0.4, lx - r2 - 56));
+        cy = height * 0.56;
+        ly = cy - 60;
+    } else {
+        r2 = Math.max(66, Math.min(140, Math.min(width * 0.34, height * 0.3)));
+        cx = width * 0.5;
+        cy = height * 0.46;
+        legendStep = (width - 80) / outer.length;
+        ly = cy + r2 + 70;
+    }
+
+    r1 = r2 * 0.56;
+
+    painter = new Canvas(content);
+    draw();
 }
 
-painter.config({ fontSize: 12, fillStyle: "#8c98a8", textAlign: "center", textBaseline: "middle" })
-    .fillText("总营收", cx, cy - 8);
-painter.config({ fontSize: 24, fillStyle: "#1f2d3d" }).fillText("1.86 亿", cx, cy + 20);
-
-var lx = width * 0.66, ly = cy - 60;
-for (var k = 0; k < outer.length; k++) {
-    painter.config({ fillStyle: outer[k].color }).fillRect(lx, ly + k * 34 - 5, 10, 10);
-    painter.config({ fontSize: 12, fillStyle: "#5a6a7d", textAlign: "left", textBaseline: "middle" })
-        .fillText(outer[k].name, lx + 18, ly + k * 34);
-    painter.config({ fillStyle: "#1f2d3d" }).fillText(outer[k].value + "%", lx + 92, ly + k * 34);
-}
+mount();
+window.onCanvasResize(mount);
 
 window.createChartHover(content, function (x, y) {
     var dx = x - cx, dy = y - cy;

@@ -2,22 +2,23 @@
  * WebGL 通用交互工具
  * ------------------------------------------------------------
  * 给 docs/demo/example/webgl 下的示例复用：
- *   - CPU 投影 + 屏幕三角形/线段/散点命中
+ *   - 屏幕命中（三角形 / 折线 / 散点）
  *   - 悬浮提示（DOM）
  *   - 点击选中，选中对象用叠加层轻微提亮
  *
- * 这套拾取方式参考 vislite-plugin-renderer3d：
- *   1. 渲染和拾取共用同一个 MVP（这里由示例在每帧 setMatrix）；
- *   2. 先投影到屏幕并缓存，再用 AABB 预筛；
- *   3. 三角形用重心坐标、线用屏幕距离、点用圆心半径；
- *   4. 深度取 NDC z，越小越近。
+ * 其中「世界坐标 → 屏幕坐标 → 命中哪个三角形/线段」这段数学全部来自 vislite/pick，
+ * 投影用的 MVP 相乘来自 vislite 的 Matrix4；这个文件只负责示例侧的部分：
+ *   1. 每帧从 gl 拿 viewport，把 NDC 换算成元素像素（pick 不碰 DOM）；
+ *   2. AABB 预筛与多物体取最近命中；
+ *   3. tooltip / marker / 叠加层。
  *
- * 用法（示例里的投影是“自定义 dist”写法，默认 distance=5）：
+ * 用法（示例统一使用标准透视，MVP 由示例每帧 setMatrix 传入）：
  *
  *   var picker = createWebGLInteraction(gl, {
- *       distance: 5,
  *       Shader: Shader,   // VISLite.Shader
- *       Buffer: Buffer    // VISLite.Buffer
+ *       Buffer: Buffer,   // VISLite.Buffer
+ *       Matrix4: Matrix4, // VISLite.Matrix4
+ *       pick: pick        // VISLite.pick（vislite/pick 子模块）
  *   });
  *
  *   picker.add({
@@ -41,14 +42,14 @@
  * 说明：
  *   - tooltip 和 marker 由工具自己创建，不依赖其他脚本；
  *   - 叠加层的 shader 与 buffer 使用 VISLite 的 Shader / Buffer，必须通过 options 传入；
+ *   - Matrix4 / pick 不传时退回 window.Matrix4 / window.VLPick（示例入口统一挂好）；
  *   - render() 会临时切换 shader / BLEND / DEPTH 状态，结束后恢复；
  *   - 示例动画每帧改变矩阵时，必须每帧 setMatrix 再 render。
  */
 (function () {
 
     var STYLE_ID = "vislite-webgl-interaction-style";
-    var EPSILON = 1e-4;
-    var LINE_TOLERANCE = 6;
+    var LINE_TOLERANCE = 6;   // 折线命中容差（像素），传给 vislite/pick 的 screenPolyline
 
     function injectStyle() {
         if (document.getElementById(STYLE_ID)) return;
@@ -93,8 +94,6 @@
         injectStyle();
 
         var canvas = gl.canvas;
-        var distance = options.distance === undefined ? 5 : options.distance;
-        var projection = options.projection || "custom"; // custom / standard
         var projectOverride = options.project || null;
         var ShaderCtor = options.Shader;
         var BufferCtor = options.Buffer;
@@ -103,10 +102,20 @@
         }
         var targets = [];
         var matrix = null;
+
+        // MVP 作用到顶点用 vislite 的 Matrix4，屏幕命中用 vislite/pick，
+        // 这里只保留「NDC → 元素像素」这段和 DOM 相关的换算
+        var Matrix4Ctor = options.Matrix4 || window.Matrix4;
+        var pickCtor = options.pick || window.VLPick || null;
+        var matrixInst = typeof Matrix4Ctor === "function" ? new Matrix4Ctor() : null;
+
         var lastPointer = null;
         var pointerInside = false;
         var hover = null;
         var selected = null;
+        // 命中丢失的起始时间：物体一直在缓慢自转/粒子一直在动，
+        // 指针停在边缘处会一帧命中、一帧丢失，直接隐藏会让提示框和高亮疯狂闪烁
+        var hoverMissSince = 0;
         var renderPending = false;
         var destroyed = false;
 
@@ -124,26 +133,12 @@
         var aPosition = shader.attribute("a_position");
 
         function initOverlayShader() {
-            var vs = projection === "standard" ? [
+            var vs = [
                 "attribute vec3 a_position;",
                 "uniform mat4 u_matrix;",
                 "uniform float u_pointSize;",
                 "void main(){",
                 "    gl_Position = u_matrix * vec4(a_position, 1.0);",
-                "    gl_PointSize = u_pointSize;",
-                "}"
-            ].join("\n") : [
-                "attribute vec3 a_position;",
-                "uniform mat4 u_matrix;",
-                "uniform float u_dist;",
-                "uniform float u_pointSize;",
-                "void main(){",
-                "    vec4 temp = u_matrix * vec4(a_position, 1.0);",
-                "    temp.z = -1.0 * temp.z;",
-                "    float dist = u_dist;",
-                "    gl_Position = vec4((dist + 1.0) * temp.x, (dist + 1.0) * temp.y,",
-                "        dist * (dist + temp.z) + 1.0 - dist * dist,",
-                "        temp.w * 2.0 * (dist + temp.z));",
                 "    gl_PointSize = u_pointSize;",
                 "}"
             ].join("\n");
@@ -176,54 +171,45 @@
             };
         }
 
-        // 与示例着色器完全一致的自定义透视：z 轴先翻转，再按 dist 做投影
+        // 把 MVP 作用到顶点，再换算到画布像素坐标（矩阵乘法交给 vislite 的 Matrix4）
         function project(x, y, z, viewport) {
             if (projectOverride) {
-                return projectOverride(matrix, x, y, z, distance, viewport);
+                return projectOverride(matrix, x, y, z, viewport);
+            }
+            if (!matrix) return null;
+
+            if (!matrixInst) matrixInst = new Matrix4Ctor().setValue(matrix);
+
+            var q = matrixInst.use(x, y, z, 1);
+            var sw0 = q[3];
+            if (sw0 === 0) return null;
+
+            var xx = (viewport.x + (q[0] / sw0 + 1) * 0.5 * viewport.width) / viewport.bw * viewport.cw;
+            var yy = 1 - (viewport.y + (q[1] / sw0 + 1) * 0.5 * viewport.height) / viewport.bh;
+            yy *= viewport.ch;
+            return [xx, yy, q[2] / sw0];
+        }
+
+        /**
+         * 给 vislite/pick 用的投影函数：世界坐标 → [屏幕 x, 屏幕 y, NDC 深度]
+         * pick 的每个命中函数都接收它，所以投影只写这一份
+         */
+        function makeProjector(viewport) {
+            if (!pickCtor) return null;
+
+            if (projectOverride) {
+                return pickCtor.projector({
+                    project: function (point) {
+                        return projectOverride(matrix, point[0], point[1], point[2], viewport) || null;
+                    }
+                });
             }
 
-            if (projection === "standard") {
-                var sx0 = matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12];
-                var sy0 = matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13];
-                var sz0 = matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14];
-                var sw0 = matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15];
-                if (sw0 === 0) return null;
-
-                var nx0 = sx0 / sw0;
-                var ny0 = sy0 / sw0;
-                var nz0 = sz0 / sw0;
-
-                var xx = (viewport.x + (nx0 + 1) * 0.5 * viewport.width) / viewport.bw * viewport.cw;
-                var yy = 1 - (viewport.y + (ny0 + 1) * 0.5 * viewport.height) / viewport.bh;
-                yy *= viewport.ch;
-                return [xx, yy, nz0];
-            }
-
-            var px = matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12];
-            var py = matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13];
-            var pz = matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14];
-            var pw = matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15];
-
-            // 与 GLSL 中 temp.z = -1.0 * temp.z 保持一致
-            pz = -pz;
-
-            var cx = (distance + 1) * px;
-            var cy = (distance + 1) * py;
-            var cz = distance * (distance + pz) + 1 - distance * distance;
-            var cw = pw * 2 * (distance + pz);
-
-            if (cw === 0) return null;
-
-            var nx = cx / cw;
-            var ny = cy / cw;
-
-            var vp = viewport;
-            var sx = (vp.x + (nx + 1) * 0.5 * vp.width) / vp.bw * vp.cw;
-            var sy = 1 - (vp.y + (ny + 1) * 0.5 * vp.height) / vp.bh;
-            sy *= vp.ch;
-
-            // NDC z 越小越靠近相机（OpenGL 的约定）
-            return [sx, sy, cz / cw];
+            return pickCtor.projector({
+                project: function (point) {
+                    return project(point[0], point[1], point[2], viewport);
+                }
+            });
         }
 
         function countOf(target) {
@@ -237,7 +223,7 @@
             return [target.data[base], target.data[base + 1], target.data[base + 2]];
         }
 
-        function projectTarget(target, viewport) {
+        function projectTarget(target, viewport, projector) {
             var count = countOf(target);
             var screen = new Array(count);
             var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -259,6 +245,7 @@
             }
 
             target._screen = screen;
+            target._project = projector;
             target._world = null;
             target._minX = minX;
             target._maxX = maxX;
@@ -267,84 +254,53 @@
             target._minDepth = minDepth;
         }
 
-        function barycentric(px, py, a, b, c) {
-            var denominator = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
-            if (Math.abs(denominator) < 1e-9) return null;
-
-            var u = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / denominator;
-            var v = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / denominator;
-            var w = 1 - u - v;
-
-            if (u < -EPSILON || v < -EPSILON || w < -EPSILON) return null;
-            return [u, v, w];
-        }
-
         function hitTriangle(target, indexA, indexB, indexC, x, y) {
-            var a = target._screen[indexA];
-            var b = target._screen[indexB];
-            var c = target._screen[indexC];
-            if (!a || !b || !c) return null;
+            if (!pickCtor) return null;
 
-            var weights = barycentric(x, y, a, b, c);
-            if (!weights) return null;
-
-            var wa = weights[0], wb = weights[1], wc = weights[2];
-            if (wa === undefined) return null;
-
-            var pa = positionAt(target, indexA);
-            var pb = positionAt(target, indexB);
-            var pc = positionAt(target, indexC);
+            var hit = pickCtor.screenTriangle(
+                target._project,
+                positionAt(target, indexA),
+                positionAt(target, indexB),
+                positionAt(target, indexC),
+                x, y
+            );
+            if (!hit) return null;
 
             return {
-                depth: wa * a[2] + wb * b[2] + wc * c[2],
-                world: [
-                    wa * pa[0] + wb * pb[0] + wc * pc[0],
-                    wa * pa[1] + wb * pb[1] + wc * pc[1],
-                    wa * pa[2] + wb * pb[2] + wc * pc[2]
-                ],
+                depth: hit.depth,
+                world: hit.point,
                 screen: [x, y]
             };
         }
 
         function hitLine(target, x, y) {
+            if (!pickCtor) return null;
+
             var screen = target._screen;
-            var best = null;
+            var count = screen.length;
+            if (count < 2) return null;
 
-            for (var i = 0; i + 1 < screen.length; i++) {
-                var a = screen[i];
-                var b = screen[i + 1];
-                if (!a || !b) continue;
+            // vislite/pick 的折线命中要求屏幕点、世界点、深度三组一一对应
+            var screenPoints = new Array(count);
+            var worldPoints = new Array(count);
+            var depths = new Array(count);
 
-                var dx = b[0] - a[0];
-                var dy = b[1] - a[1];
-                var length2 = dx * dx + dy * dy;
-                if (length2 === 0) continue;
-
-                var t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / length2));
-                var px = a[0] + dx * t;
-                var py = a[1] + dy * t;
-                var dist2 = (x - px) * (x - px) + (y - py) * (y - py);
-                if (dist2 > LINE_TOLERANCE * LINE_TOLERANCE) continue;
-
-                var wa = positionAt(target, i);
-                var wb = positionAt(target, i + 1);
-                var depth = a[2] + (b[2] - a[2]) * t;
-
-                if (!best || depth < best.depth) {
-                    best = {
-                        depth: depth,
-                        world: [
-                            wa[0] + (wb[0] - wa[0]) * t,
-                            wa[1] + (wb[1] - wa[1]) * t,
-                            wa[2] + (wb[2] - wa[2]) * t
-                        ],
-                        screen: [px, py],
-                        index: i
-                    };
-                }
+            for (var i = 0; i < count; i++) {
+                if (!screen[i]) return null;
+                screenPoints[i] = screen[i];
+                worldPoints[i] = positionAt(target, i);
+                depths[i] = screen[i][2];
             }
 
-            return best;
+            var hit = pickCtor.screenPolyline(screenPoints, worldPoints, depths, x, y, LINE_TOLERANCE);
+            if (!hit) return null;
+
+            return {
+                depth: hit.depth,
+                world: hit.point,
+                screen: [x, y],
+                index: hit.segmentIndex
+            };
         }
 
         function hitPoint(target, x, y) {
@@ -540,6 +496,8 @@
 
         function onPointerUp(event) {
             if (!matrix) return;
+            // 刚拖拽旋转过，这次抬手不算“点选”
+            if (canvas.__orbitDragged) return;
             var p = updatePointer(event);
 
             // 动画场景里，按下瞬间可能又转了一帧；优先用当前 hover 的结果，
@@ -625,7 +583,6 @@
             overlayBuffer.use().write(positions).divide(aPosition, 3, 3);
             shader.use()
                 .matrix4("u_matrix", matrix)
-                .float("u_dist", distance)
                 .float("u_pointSize", (target.pointSize || 6) + 2)
                 .float("u_isPoint", isPoint);
             gl.uniform4f(shader.uniform("u_color"), 1, 1, 1, alpha);
@@ -634,14 +591,10 @@
             gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
             gl.depthMask(false);
 
-            if (projection === "standard") {
-                // 标准投影示例往往只有薄薄一层几何，深度值和原图完全相等，
-                // 浮点误差会让高亮整片被判定为“更深”，所以这一层不做深度测试。
-                gl.disable(gl.DEPTH_TEST);
-            } else {
-                gl.enable(gl.DEPTH_TEST);
-                gl.depthFunc(gl.LEQUAL);
-            }
+            // 标准投影示例往往只有薄薄一层几何，深度值和原图完全相等，
+            // 浮点误差会让高亮整片被判定为“更深”，所以这一层不做深度测试。
+            gl.disable(gl.DEPTH_TEST);
+
             gl.drawArrays(mode, 0, count);
         }
 
@@ -703,14 +656,22 @@
             if (destroyed || !matrix) return;
 
             var viewport = readViewport();
+            var projector = makeProjector(viewport);
             for (var i = 0; i < targets.length; i++) {
-                projectTarget(targets[i], viewport);
+                projectTarget(targets[i], viewport, projector);
             }
 
-            // 物体自身在动，鼠标不动时也要重新算命中
-            if (pointerInside && lastPointer) {
+            // 拖拽旋转期间一律不做命中：否则提示框会跟着手势满屏跳，看着像在闪。
+            // scene.js 在 pointerdown / pointerup 里维护 canvas.__orbitDragging。
+            if (canvas.__orbitDragging) {
+                hover = null;
+                hoverMissSince = 0;
+                tooltip.style.display = "none";
+                marker.style.display = "none";
+            } else if (pointerInside && lastPointer) {
                 var freshHover = pick(lastPointer.x, lastPointer.y);
                 if (freshHover) {
+                    hoverMissSince = 0;
                     var atSelectedAnchor = selected && lastPointer &&
                         Math.abs(lastPointer.clientX - selected.clientX) < 2 &&
                         Math.abs(lastPointer.clientY - selected.clientY) < 2;
@@ -740,16 +701,28 @@
                     }
                     showMarker(freshHover);
                 } else {
-                    hover = null;
-
-                    // 物体在动时，点击后下一帧可能已经不在指针下面。
-                    // 选中状态仍然保留，提示框固定在点击位置，避免“刚选中就消失”。
-                    if (selected) {
-                        showTooltip(selected, selected.clientX, selected.clientY, true);
-                        showMarker(selected);
+                    // 指针没动但物体在动：命中会一帧有一帧无。给 140ms 容差，
+                    // 期间保持上一帧的提示与高亮，避免边缘处疯狂闪
+                    var now = Date.now();
+                    if (!hoverMissSince) hoverMissSince = now;
+                    if (now - hoverMissSince < 140) {
+                        if (hover) {
+                            positionTooltip(lastPointer.clientX, lastPointer.clientY);
+                            showMarker(hover);
+                        }
                     } else {
-                        tooltip.style.display = "none";
-                        marker.style.display = "none";
+                        hover = null;
+                        hoverMissSince = 0;
+
+                        // 物体在动时，点击后下一帧可能已经不在指针下面。
+                        // 选中状态仍然保留，提示框固定在点击位置，避免“刚选中就消失”。
+                        if (selected) {
+                            showTooltip(selected, selected.clientX, selected.clientY, true);
+                            showMarker(selected);
+                        } else {
+                            tooltip.style.display = "none";
+                            marker.style.display = "none";
+                        }
                     }
                 }
             }
@@ -790,6 +763,8 @@
 
         function setMatrix(value) {
             matrix = value;
+            // 矩阵每帧都在变，Matrix4 实例跟着更新，投影时就不用每顶点重建
+            if (matrixInst && value) matrixInst.setValue(value);
             return api;
         }
 

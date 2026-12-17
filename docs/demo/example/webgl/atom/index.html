@@ -1,8 +1,26 @@
 <link rel="stylesheet" href="./index.css">
 
+<style>
+    /* 浮层必须叠在画布之上，否则会被 canvas 整块盖住 */
+    .overlay, .legend { z-index: 2; }
+</style>
+
+<!-- 深色底，浮层文字提亮 -->
+<style>
+    .overlay h3 { color: #e8f2ff; }
+    .overlay p { color: #7f93ad; }
+</style>
+
 <div id="content" class="content"></div>
 
-<script src="../../../../tools/webgl/interaction.js"></script>
-<script type="module" src="./index.js"></script>
+<div class="overlay">
+    <h3>原子模型</h3>
+    <p>三条互不平行的电子轨道 · 电子带渐隐尾迹</p>
+</div>
 
+
+<script src="../../../../tools/webgl/color.js?v=1"></script>
+<script src="../../../../tools/webgl/lit-geometry.js?v=3"></script>
+<script src="../../../../tools/webgl/scene.js?v=9"></script>
+<script type="module" src="./index.js?v=7"></script>
 

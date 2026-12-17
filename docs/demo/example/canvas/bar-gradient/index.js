@@ -145,10 +145,20 @@
         });
     };
 
+    // 首次进入才播"柱子长出来"，窗口改尺寸时直接出终态，
+    // 否则每次拉伸都会重播一遍入场动画，看起来像闪了一下
+    var firstRun = true;
+
     var doit = function () {
         layout();
         painter = new Canvas(mycontent);
-        start();
+        if (firstRun) {
+            firstRun = false;
+            start();
+        } else {
+            deepValue = 1;
+            render();
+        }
     };
 
     window.addEventListener("resize", doit);

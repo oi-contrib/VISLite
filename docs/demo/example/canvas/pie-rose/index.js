@@ -144,7 +144,9 @@ window.createChartHover(content, function (x, y) {
 });
 
 window.addEventListener("resize", function () {
+    // 重建画布让 backing store 跟上容器新宽高
     layout();
+    painter = new Canvas(content);
     scale = 1;
     render(1);
 });

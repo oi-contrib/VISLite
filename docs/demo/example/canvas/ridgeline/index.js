@@ -9,36 +9,55 @@ var groups = [
 ];
 
 var content = document.getElementById("content");
-var painter = new Canvas(content);
-var width = content.clientWidth, height = content.clientHeight;
-var left = 64, right = 50, top = 100, bottom = 50;
-var plotW = width - left - right, plotH = height - top - bottom;
-var step = plotH / groups.length;
 
-painter.config({ fontSize: 18, fontWeight: 700, fillStyle: "#1f2d3d", textAlign: "left", textBaseline: "middle" })
-    .fillText("年代收入分布", left, 38)
-    .config({ fontSize: 12, fontWeight: 400, fillStyle: "#9aa0ad" })
-    .fillText("五组样本 · 山脊式密度", left, 62);
+var painter, width, height, left, right, top, bottom, plotW, plotH, step;
 
-for (var i = 0; i < groups.length; i++) {
-    var baseline = top + step * (i + 0.8);
-    var amp = step * 0.9;
+function draw() {
+    painter.config({ fontSize: 18, fontWeight: 700, fillStyle: "#1f2d3d", textAlign: "left", textBaseline: "middle" })
+        .fillText("年代收入分布", left, 38)
+        .config({ fontSize: 12, fontWeight: 400, fillStyle: "#9aa0ad" })
+        .fillText("五组样本 · 山脊式密度", left, 62);
 
-    painter.config({ fillStyle: groups[i].color })
-        .beginPath().moveTo(left, baseline);
+    for (var i = 0; i < groups.length; i++) {
+        var baseline = top + step * (i + 0.8);
+        var amp = step * 0.9;
 
-    for (var k = 0; k <= 60; k++) {
-        var t = k / 60;
-        var d = Math.exp(-Math.pow((t - groups[i].mu) / 0.18, 2)) + 0.35 * Math.exp(-Math.pow((t - 0.25) / 0.1, 2));
-        painter.lineTo(left + t * plotW, baseline - d * amp);
+        painter.config({ fillStyle: groups[i].color })
+            .beginPath().moveTo(left, baseline);
+
+        for (var k = 0; k <= 60; k++) {
+            var t = k / 60;
+            var d = Math.exp(-Math.pow((t - groups[i].mu) / 0.18, 2)) + 0.35 * Math.exp(-Math.pow((t - 0.25) / 0.1, 2));
+            painter.lineTo(left + t * plotW, baseline - d * amp);
+        }
+
+        painter.lineTo(left + plotW, baseline);
+        painter.closePath().fill();
+
+        painter.config({ fontSize: 10, fillStyle: "#6b7a8d", textAlign: "right", textBaseline: "middle" })
+            .fillText(groups[i].name, left - 10, baseline - amp * 0.35);
     }
-
-    painter.lineTo(left + plotW, baseline);
-    painter.closePath().fill();
-
-    painter.config({ fontSize: 10, fillStyle: "#6b7a8d", textAlign: "right", textBaseline: "middle" })
-        .fillText(groups[i].name, left - 10, baseline - amp * 0.35);
 }
+
+// 按当前容器尺寸重新排版：每条山脊的高度随容器缩放
+function mount() {
+    width = content.clientWidth;
+    height = content.clientHeight;
+
+    left = 64;
+    right = 50;
+    top = 100;
+    bottom = 50;
+    plotW = width - left - right;
+    plotH = height - top - bottom;
+    step = plotH / groups.length;
+
+    painter = new Canvas(content);
+    draw();
+}
+
+mount();
+window.onCanvasResize(mount);
 
 window.createChartHover(content, function (x, y) {
     if (x < left || x > left + plotW || y < top || y > top + plotH) return null;

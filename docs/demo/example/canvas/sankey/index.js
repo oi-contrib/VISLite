@@ -124,7 +124,7 @@ var layout = function () {
             best = Math.min(best, (availHeight - (counts[i] - 1) * gap) / totals[i]);
         }
     }
-    scale = best === Infinity ? 1 : best;
+    scale = best === Infinity ? 1 : best * 0.78;
 
     var columnWidth = width - box.left - box.right - nodeWidth;
     var step = layerCount > 1 ? columnWidth / (layerCount - 1) : 0;
@@ -170,14 +170,14 @@ var render = function () {
 
     // 标题
     painter.config({
-        textAlign: "center",
+        textAlign: "left",
         textBaseline: "middle",
-        fontWeight: 600,
+        fontWeight: 700,
         fontSize: 18,
         fillStyle: "#1f2d3d"
-    }).fillText("能源流向图", width / 2, 32)
-        .config({ fontWeight: 400, fontSize: 11, fillStyle: "#9aa5b1" })
-        .fillText("Node Align Left · 2026", width / 2, 54);
+    }).fillText("能源流向图", box.left - nodeWidth, 34)
+        .config({ fontWeight: 400, fontSize: 12, fillStyle: "#9aa6b5" })
+        .fillText("一次能源 → 转换 → 输配 → 终端用能 · 2026", box.left - nodeWidth, 58);
 
     // 细流带
     for (i = 0; i < links.length; i++) {
@@ -193,7 +193,7 @@ var render = function () {
         painter.setRegion("link-" + i);
 
         painter.config({
-            fillStyle: toRgba(s.color, hover === -1 || hover === i ? 0.24 : 0.1)
+            fillStyle: toRgba(s.color, hover === -1 || hover === i ? 0.34 : 0.12)
         }).beginPath();
 
         painter.moveTo(s.x + s.w, sy);
@@ -203,17 +203,17 @@ var render = function () {
             t.x, ty
         );
 
-        painter.lineTo(t.x, ty + thickness);
+        painter.lineTo(t.x, ty + thickness - 1.4);
         painter.bezierCurveTo(
-            s.x + s.w + (t.x - s.x - s.w) * 0.5, ty + thickness,
-            s.x + s.w + (t.x - s.x - s.w) * 0.5, sy + thickness,
-            s.x + s.w, sy + thickness
+            s.x + s.w + (t.x - s.x - s.w) * 0.5, ty + thickness - 1.4,
+            s.x + s.w + (t.x - s.x - s.w) * 0.5, sy + thickness - 1.4,
+            s.x + s.w, sy + thickness - 1.4
         );
 
         painter.closePath().fill();
 
-        s.outY += thickness;
-        t.inY += thickness;
+        s.outY += thickness + 1.2;
+        t.inY += thickness + 1.2;
     }
 
     // 节点与文字
@@ -222,26 +222,19 @@ var render = function () {
         var node = nodes[i];
 
         painter.config({
-            fillStyle: hover === -1 ? node.color : toRgba(node.color, 0.75)
+            fillStyle: hover === -1 ? node.color : toRgba(node.color, 0.72),
+            rectRadius: 2
         }).fillRect(node.x, node.y, node.w, node.h);
 
         var isLast = node.layer === layerCount - 1;
-        var label = node.name;
-        var labelWidth = painter.textWidth(label) + 10;
-        var labelX = isLast ? node.x - 6 - labelWidth : node.x + node.w + 4;
-        var labelY = node.y + node.h / 2 - 8;
-
-        painter.config({
-            fillStyle: "rgba(255, 255, 255, 0.82)",
-            rectRadius: [3]
-        }).fillRect(labelX, labelY, labelWidth, 16);
+        var labelY = node.y + node.h / 2;
 
         painter.config({
             textAlign: isLast ? "right" : "left",
             textBaseline: "middle",
-            fillStyle: "#425466",
-            fontSize: 11
-        }).fillText(label, isLast ? labelX + labelWidth - 5 : labelX + 5, labelY + 8);
+            fillStyle: "#6b7a8d",
+            fontSize: 10.5
+        }).fillText(node.name, isLast ? node.x - 8 : node.x + node.w + 6, labelY);
     }
 };
 
@@ -291,6 +284,8 @@ content.addEventListener("mouseleave", function () {
 });
 
 window.addEventListener("resize", function () {
+    // 重建画布，避免新坐标画到旧尺寸的缓冲区外
     layout();
+    painter = new Canvas(content);
     render();
 });

@@ -1,110 +1,82 @@
 import { getWebGLContext, Shader, Buffer, Matrix4 } from "vislite";
+import OrbitCamera from "vislite/camera";
+import geometry from "vislite/geometry";
+import orbitControl from "vislite/orbit";
+import pick from "vislite/pick";
 
-var vertexSource = "attribute vec3 a_position;\n" +
-    "attribute vec3 a_color;\n" +
-    "uniform mat4 u_matrix;\n" +
-    "varying vec3 v_color;\n" +
-    "void main()\n" +
-    "{\n" +
-    "    vec4 temp = u_matrix * vec4(a_position, 1.0);\n" +
-    "    temp.z = -1.0 * temp.z;\n" +
-    "    float dist = 5.0;\n" +
-    "    gl_Position = vec4((dist + 1.0) * temp.x, (dist + 1.0) * temp.y, dist * (dist + temp.z) + 1.0 - dist * dist, temp.w * 2.0 * (dist + temp.z));\n" +
-    "    v_color = a_color;\n" +
-    "}";
+// 公共工具（tools/webgl）通过 window 拿这些能力，避免在 classic script 里重复 import：
+// Matrix4 / Shader / Buffer 是绘图基础，轨道手势（orbit）与屏幕拾取（pick）直接用 vislite 子模块
+window.getWebGLContext = getWebGLContext;
+window.Shader = Shader;
+window.Buffer = Buffer;
+window.Matrix4 = Matrix4;
+window.VLOrbit = orbitControl;
+window.VLCamera = OrbitCamera;
+window.VLGeometry = geometry;
+window.VLPick = pick;
 
-var fragmentSource = "precision mediump float;\n" +
-    "varying vec3 v_color;\n" +
-    "void main()\n" +
-    "{\n" +
-    "    gl_FragColor = vec4(v_color, 1.0);\n" +
-    "}";
+var L = window.WGLit;
+var C = window.WGColor;
+var mix = C.mixColor;
 
+var scene = window.WGScene.create(document.getElementById("content"), {
+    clear: [0.968, 0.974, 0.988],
+    camera: { scale: 1.30, rx: -0.24, speed: 0.0018 }
+});
+
+// ---------- 偶极磁力线：r = L·sin²θ，两层壳、六个经度方向 ----------
+// 层数和经度都不能多：再多就互相穿插，看上去像一团乱麻而不是磁场
+var SHELLS = [0.62, 1.10];
+var LONGITUDES = 6;
 var lines = [];
-var shellLines = [[], [], []];
-var shells = [0.55, 0.85, 1.15];
 
-for (var s = 0; s < shells.length; s++) {
-    var L = shells[s];
-    var color = [0.2 + s * 0.06, 0.5 + s * 0.05, 0.92 - s * 0.1];
+SHELLS.forEach(function (shell, si) {
+    var color = mix([0.20, 0.48, 0.92], [0.42, 0.78, 0.98], si / (SHELLS.length - 1));
 
-    for (var a = 0; a < 8; a++) {
-        var phi = a / 8 * Math.PI * 2;
-        var prev = null;
+    for (var a = 0; a < LONGITUDES; a++) {
+        var phi = a / LONGITUDES * Math.PI * 2 + si * 0.16;
+        var path = [];
 
-        for (var k = 0; k <= 70; k++) {
-            var theta = 0.16 + k / 70 * (Math.PI - 0.32);
-            var r = L * Math.sin(theta) * Math.sin(theta);
-            var p = [
+        for (var k = 0; k <= 48; k++) {
+            var theta = 0.14 + k / 48 * (Math.PI - 0.28);
+            var r = shell * Math.sin(theta) * Math.sin(theta);
+            path.push([
                 r * Math.sin(theta) * Math.cos(phi),
                 r * Math.cos(theta),
                 r * Math.sin(theta) * Math.sin(phi)
-            ];
-
-            if (prev) {
-                lines.push(prev[0], prev[1], prev[2], color[0], color[1], color[2]);
-                lines.push(p[0], p[1], p[2], color[0], color[1], color[2]);
-                shellLines[s].push(prev[0], prev[1], prev[2]);
-                shellLines[s].push(p[0], p[1], p[2]);
-            }
-            prev = p;
+            ]);
         }
+
+        // 管内径随壳层加粗一点，近处那层更"亮"
+        lines.push(L.tube(path, function () { return 0.012 + si * 0.004; },
+            function (t) { return mix(color, [0.92, 0.97, 1.0], Math.sin(Math.PI * t) * 0.35); },
+            10));
     }
-}
-
-// 磁轴
-for (var y = -0.5; y <= 0.5; y += 0.02) {
-    lines.push(0, y, 0, 0.95, 0.55, 0.2);
-    lines.push(0, y + 0.02, 0, 0.95, 0.55, 0.2);
-}
-
-var el = document.getElementById("content");
-el.insertAdjacentHTML("beforeend",
-    "<div class=\"overlay\"><h3>偶极磁场</h3><p>三层磁力线 · 八个经度方向</p></div>");
-
-var gl = getWebGLContext(el, 1, "aspectFill");
-gl.enable(gl.DEPTH_TEST);
-gl.depthFunc(gl.LEQUAL);
-gl.clearColor(1, 1, 1, 1);
-
-var picker = window.createWebGLInteraction(gl, { el: el, distance: 5, Shader: Shader, Buffer: Buffer });
-["内层", "中层", "外层"].forEach(function (name, index) {
-    picker.add({
-        id: "magnetic-field-" + index,
-        label: name + "磁力线",
-        detail: "8 条经度方向 · 球面磁力线",
-        data: shellLines[index],
-        stride: 3,
-        mode: "lines"
-    });
 });
 
-var shader = new Shader(gl).compile(vertexSource, fragmentSource).use();
-var a_position = gl.getAttribLocation(shader.program, "a_position");
-var a_color = gl.getAttribLocation(shader.program, "a_color");
-var u_matrix = gl.getUniformLocation(shader.program, "u_matrix");
+scene.lit(L.merge(lines), { shine: 0.9 });
 
-var buffer = new Buffer(gl).use();
-var angle = 0;
+// ---------- 磁体本体：上下两段分色的柱，北极暖红、南极冷蓝 ----------
+// 一根管子上两种颜色会被采样错过中点，所以上下各做一段，接缝正好落在 y=0
+var NORTH = [0.94, 0.36, 0.32];
+var SOUTH = [0.26, 0.46, 0.94];
 
-var frame = function () {
-    angle += 0.003;
+function halfAxis(from, to) {
+    var pts = [];
+    for (var ay = 0; ay <= 8; ay++) pts.push([0, from + ay / 8 * (to - from), 0]);
+    return pts;
+}
 
-    var matrix = new Matrix4()
-        .scale(0.98, 0.98, 0.98)
-        .rotate(angle, 0, 1, 0)
-        .rotate(0.4, 1, 0, 0);
+var magnet = L.merge([
+    L.tube(halfAxis(0, 0.40), function () { return 0.105; }, function () { return NORTH; }, 20),
+    L.tube(halfAxis(-0.40, 0), function () { return 0.105; }, function () { return SOUTH; }, 20)
+]);
 
-    picker.setMatrix(matrix.value());
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniformMatrix4fv(u_matrix, false, matrix.value());
+var caps = [
+    L.transform(L.sphere(14, 20, 0.135, function () { return [1.0, 0.46, 0.38]; }), [1, 1, 1], [0, 0.40, 0]),
+    L.transform(L.sphere(14, 20, 0.135, function () { return [0.34, 0.56, 1.0]; }), [1, 1, 1], [0, -0.40, 0])
+];
 
-    buffer.write(new Float32Array(lines)).divide(a_position, 3, 6, 0).divide(a_color, 3, 6, 3);
-    gl.drawArrays(gl.LINES, 0, lines.length / 6);
+scene.lit(L.merge([magnet].concat(caps)), { shine: 1.0 });
 
-    picker.render();
-
-    requestAnimationFrame(frame);
-};
-
-frame();
+scene.start();

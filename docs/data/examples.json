@@ -12,7 +12,8 @@
       "BarLayout",
       "animation"
     ],
-    "thumb": "images/examples/canvas/bar-gradient.webp"
+    "thumb": "images/examples/canvas/bar-gradient.webp",
+    "entry": "demo/example/canvas/bar-gradient/index.html"
   },
   {
     "tag": "canvas/bar-stack",
@@ -28,7 +29,8 @@
       "getLoopColors",
       "animation"
     ],
-    "thumb": "images/examples/canvas/bar-stack.webp"
+    "thumb": "images/examples/canvas/bar-stack.webp",
+    "entry": "demo/example/canvas/bar-stack/index.html"
   },
   {
     "tag": "canvas/bar-rank",
@@ -44,7 +46,8 @@
       "getLoopColors",
       "animation"
     ],
-    "thumb": "images/examples/canvas/bar-rank.webp"
+    "thumb": "images/examples/canvas/bar-rank.webp",
+    "entry": "demo/example/canvas/bar-rank/index.html"
   },
   {
     "tag": "canvas/bar-polar-real-estate",
@@ -60,7 +63,8 @@
       "ruler",
       "getLoopColors"
     ],
-    "thumb": "images/examples/canvas/bar-polar-real-estate.webp"
+    "thumb": "images/examples/canvas/bar-polar-real-estate.webp",
+    "entry": "demo/example/canvas/bar-polar-real-estate/index.html"
   },
   {
     "tag": "canvas/bar-waterfall",
@@ -75,7 +79,8 @@
       "ruler",
       "animation"
     ],
-    "thumb": "images/examples/canvas/bar-waterfall.webp"
+    "thumb": "images/examples/canvas/bar-waterfall.webp",
+    "entry": "demo/example/canvas/bar-waterfall/index.html"
   },
   {
     "tag": "canvas/bar-negative",
@@ -89,7 +94,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/bar-negative.webp"
+    "thumb": "images/examples/canvas/bar-negative.webp",
+    "entry": "demo/example/canvas/bar-negative/index.html"
   },
   {
     "tag": "canvas/bar-diverging",
@@ -103,7 +109,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/bar-diverging.webp"
+    "thumb": "images/examples/canvas/bar-diverging.webp",
+    "entry": "demo/example/canvas/bar-diverging/index.html"
   },
   {
     "tag": "canvas/bar-lollipop",
@@ -116,7 +123,8 @@
     "apis": [
       "Canvas"
     ],
-    "thumb": "images/examples/canvas/bar-lollipop.webp"
+    "thumb": "images/examples/canvas/bar-lollipop.webp",
+    "entry": "demo/example/canvas/bar-lollipop/index.html"
   },
   {
     "tag": "canvas/bar-dumbbell",
@@ -129,7 +137,8 @@
     "apis": [
       "Canvas"
     ],
-    "thumb": "images/examples/canvas/bar-dumbbell.webp"
+    "thumb": "images/examples/canvas/bar-dumbbell.webp",
+    "entry": "demo/example/canvas/bar-dumbbell/index.html"
   },
   {
     "tag": "canvas/histogram",
@@ -142,7 +151,8 @@
     "apis": [
       "Canvas"
     ],
-    "thumb": "images/examples/canvas/histogram.webp"
+    "thumb": "images/examples/canvas/histogram.webp",
+    "entry": "demo/example/canvas/histogram/index.html"
   },
   {
     "tag": "canvas/line-gradient-area",
@@ -158,7 +168,8 @@
       "ruler",
       "animation"
     ],
-    "thumb": "images/examples/canvas/line-gradient-area.webp"
+    "thumb": "images/examples/canvas/line-gradient-area.webp",
+    "entry": "demo/example/canvas/line-gradient-area/index.html"
   },
   {
     "tag": "canvas/line-crosshair",
@@ -175,7 +186,8 @@
       "getLoopColors",
       "animation"
     ],
-    "thumb": "images/examples/canvas/line-crosshair.webp"
+    "thumb": "images/examples/canvas/line-crosshair.webp",
+    "entry": "demo/example/canvas/line-crosshair/index.html"
   },
   {
     "tag": "canvas/line-multiple-xAxis",
@@ -192,7 +204,8 @@
       "Cardinal",
       "animation"
     ],
-    "thumb": "images/examples/canvas/line-multiple-xAxis.webp"
+    "thumb": "images/examples/canvas/line-multiple-xAxis.webp",
+    "entry": "demo/example/canvas/line-multiple-xAxis/index.html"
   },
   {
     "tag": "canvas/line-step",
@@ -207,7 +220,8 @@
       "ruler",
       "animation"
     ],
-    "thumb": "images/examples/canvas/line-step.webp"
+    "thumb": "images/examples/canvas/line-step.webp",
+    "entry": "demo/example/canvas/line-step/index.html"
   },
   {
     "tag": "canvas/line-dual-axis",
@@ -222,7 +236,8 @@
       "Cardinal",
       "animation"
     ],
-    "thumb": "images/examples/canvas/line-dual-axis.webp"
+    "thumb": "images/examples/canvas/line-dual-axis.webp",
+    "entry": "demo/example/canvas/line-dual-axis/index.html"
   },
   {
     "tag": "canvas/line-confidence",
@@ -236,7 +251,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/line-confidence.webp"
+    "thumb": "images/examples/canvas/line-confidence.webp",
+    "entry": "demo/example/canvas/line-confidence/index.html"
   },
   {
     "tag": "canvas/line-bump",
@@ -249,7 +265,8 @@
     "apis": [
       "Canvas"
     ],
-    "thumb": "images/examples/canvas/line-bump.webp"
+    "thumb": "images/examples/canvas/line-bump.webp",
+    "entry": "demo/example/canvas/line-bump/index.html"
   },
   {
     "tag": "canvas/line-slope",
@@ -262,7 +279,8 @@
     "apis": [
       "Canvas"
     ],
-    "thumb": "images/examples/canvas/line-slope.webp"
+    "thumb": "images/examples/canvas/line-slope.webp",
+    "entry": "demo/example/canvas/line-slope/index.html"
   },
   {
     "tag": "canvas/ridgeline",
@@ -275,7 +293,8 @@
     "apis": [
       "Canvas"
     ],
-    "thumb": "images/examples/canvas/ridgeline.webp"
+    "thumb": "images/examples/canvas/ridgeline.webp",
+    "entry": "demo/example/canvas/ridgeline/index.html"
   },
   {
     "tag": "canvas/candlestick",
@@ -290,23 +309,8 @@
       "animation",
       "ruler"
     ],
-    "thumb": "images/examples/canvas/candlestick.webp"
-  },
-  {
-    "tag": "canvas/pie-simple",
-    "group": "canvas",
-    "type": "pie",
-    "titleZh": "饼图",
-    "titleEn": "Pie Chart",
-    "descZh": "网站来源占比 · 图例标注",
-    "descEn": "Share and hierarchy at a glance.",
-    "apis": [
-      "Canvas",
-      "animation",
-      "rotate",
-      "getLoopColors"
-    ],
-    "thumb": "images/examples/canvas/pie-simple.webp"
+    "thumb": "images/examples/canvas/candlestick.webp",
+    "entry": "demo/example/canvas/candlestick/index.html"
   },
   {
     "tag": "canvas/pie-doughnut",
@@ -321,7 +325,8 @@
       "animation",
       "getLoopColors"
     ],
-    "thumb": "images/examples/canvas/pie-doughnut.webp"
+    "thumb": "images/examples/canvas/pie-doughnut.webp",
+    "entry": "demo/example/canvas/pie-doughnut/index.html"
   },
   {
     "tag": "canvas/pie-rose",
@@ -336,7 +341,8 @@
       "animation",
       "getLoopColors"
     ],
-    "thumb": "images/examples/canvas/pie-rose.webp"
+    "thumb": "images/examples/canvas/pie-rose.webp",
+    "entry": "demo/example/canvas/pie-rose/index.html"
   },
   {
     "tag": "canvas/sunburst-visualMap",
@@ -351,7 +357,8 @@
       "animation",
       "rotate"
     ],
-    "thumb": "images/examples/canvas/sunburst-visualMap.webp"
+    "thumb": "images/examples/canvas/sunburst-visualMap.webp",
+    "entry": "demo/example/canvas/sunburst-visualMap/index.html"
   },
   {
     "tag": "canvas/pie-nested",
@@ -364,7 +371,8 @@
     "apis": [
       "Canvas"
     ],
-    "thumb": "images/examples/canvas/pie-nested.webp"
+    "thumb": "images/examples/canvas/pie-nested.webp",
+    "entry": "demo/example/canvas/pie-nested/index.html"
   },
   {
     "tag": "canvas/radar",
@@ -379,7 +387,8 @@
       "animation",
       "getLoopColors"
     ],
-    "thumb": "images/examples/canvas/radar.webp"
+    "thumb": "images/examples/canvas/radar.webp",
+    "entry": "demo/example/canvas/radar/index.html"
   },
   {
     "tag": "canvas/scatter-bubble-gradient",
@@ -394,7 +403,8 @@
       "animation",
       "ruler"
     ],
-    "thumb": "images/examples/canvas/scatter-bubble-gradient.webp"
+    "thumb": "images/examples/canvas/scatter-bubble-gradient.webp",
+    "entry": "demo/example/canvas/scatter-bubble-gradient/index.html"
   },
   {
     "tag": "canvas/scatter-regression",
@@ -408,7 +418,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/scatter-regression.webp"
+    "thumb": "images/examples/canvas/scatter-regression.webp",
+    "entry": "demo/example/canvas/scatter-regression/index.html"
   },
   {
     "tag": "canvas/china",
@@ -422,7 +433,8 @@
       "Canvas",
       "Mercator"
     ],
-    "thumb": "images/examples/canvas/china.webp"
+    "thumb": "images/examples/canvas/china.webp",
+    "entry": "demo/example/canvas/china/index.html"
   },
   {
     "tag": "canvas/map-flyline",
@@ -436,7 +448,8 @@
       "Canvas",
       "Mercator"
     ],
-    "thumb": "images/examples/canvas/map-flyline.webp"
+    "thumb": "images/examples/canvas/map-flyline.webp",
+    "entry": "demo/example/canvas/map-flyline/index.html"
   },
   {
     "tag": "canvas/beeswarm",
@@ -449,7 +462,8 @@
     "apis": [
       "Canvas"
     ],
-    "thumb": "images/examples/canvas/beeswarm.webp"
+    "thumb": "images/examples/canvas/beeswarm.webp",
+    "entry": "demo/example/canvas/beeswarm/index.html"
   },
   {
     "tag": "canvas/bubble-pack",
@@ -462,7 +476,8 @@
     "apis": [
       "Canvas"
     ],
-    "thumb": "images/examples/canvas/bubble-pack.webp"
+    "thumb": "images/examples/canvas/bubble-pack.webp",
+    "entry": "demo/example/canvas/bubble-pack/index.html"
   },
   {
     "tag": "canvas/scatter-cluster",
@@ -475,22 +490,8 @@
     "apis": [
       "Canvas"
     ],
-    "thumb": "images/examples/canvas/scatter-cluster.webp"
-  },
-  {
-    "tag": "canvas/gauge-barometer",
-    "group": "canvas",
-    "type": "dashboard",
-    "titleZh": "气压表",
-    "titleEn": "Barometer",
-    "descZh": "气压表式仪表盘 · 指针读数",
-    "descEn": "Scores and progress at a glance.",
-    "apis": [
-      "Canvas",
-      "rotate",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/gauge-barometer.webp"
+    "thumb": "images/examples/canvas/scatter-cluster.webp",
+    "entry": "demo/example/canvas/scatter-cluster/index.html"
   },
   {
     "tag": "canvas/funnel",
@@ -503,7 +504,8 @@
     "apis": [
       "Canvas"
     ],
-    "thumb": "images/examples/canvas/funnel.webp"
+    "thumb": "images/examples/canvas/funnel.webp",
+    "entry": "demo/example/canvas/funnel/index.html"
   },
   {
     "tag": "canvas/gantt",
@@ -516,7 +518,8 @@
     "apis": [
       "Canvas"
     ],
-    "thumb": "images/examples/canvas/gantt.webp"
+    "thumb": "images/examples/canvas/gantt.webp",
+    "entry": "demo/example/canvas/gantt/index.html"
   },
   {
     "tag": "svg/pie-basic",
@@ -529,7 +532,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/pie-basic.webp"
+    "thumb": "images/examples/svg/pie-basic.webp",
+    "entry": "demo/example/svg/pie-basic/index.html"
   },
   {
     "tag": "svg/gauge-dashboard",
@@ -542,7 +546,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/gauge-dashboard.webp"
+    "thumb": "images/examples/svg/gauge-dashboard.webp",
+    "entry": "demo/example/svg/gauge-dashboard/index.html"
   },
   {
     "tag": "svg/money-schedule",
@@ -557,7 +562,8 @@
       "animation",
       "rotate"
     ],
-    "thumb": "images/examples/svg/money-schedule.webp"
+    "thumb": "images/examples/svg/money-schedule.webp",
+    "entry": "demo/example/svg/money-schedule/index.html"
   },
   {
     "tag": "svg/line-area",
@@ -571,7 +577,8 @@
       "SVG",
       "animation"
     ],
-    "thumb": "images/examples/svg/line-area.webp"
+    "thumb": "images/examples/svg/line-area.webp",
+    "entry": "demo/example/svg/line-area/index.html"
   },
   {
     "tag": "svg/radial-progress",
@@ -585,7 +592,8 @@
       "SVG",
       "animation"
     ],
-    "thumb": "images/examples/svg/radial-progress.webp"
+    "thumb": "images/examples/svg/radial-progress.webp",
+    "entry": "demo/example/svg/radial-progress/index.html"
   },
   {
     "tag": "svg/treemap",
@@ -599,7 +607,8 @@
       "SVG",
       "animation"
     ],
-    "thumb": "images/examples/svg/treemap.webp"
+    "thumb": "images/examples/svg/treemap.webp",
+    "entry": "demo/example/svg/treemap/index.html"
   },
   {
     "tag": "svg/line-step",
@@ -612,7 +621,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/line-step.webp"
+    "thumb": "images/examples/svg/line-step.webp",
+    "entry": "demo/example/svg/line-step/index.html"
   },
   {
     "tag": "svg/area-stack",
@@ -625,7 +635,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/area-stack.webp"
+    "thumb": "images/examples/svg/area-stack.webp",
+    "entry": "demo/example/svg/area-stack/index.html"
   },
   {
     "tag": "svg/line-multi",
@@ -638,7 +649,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/line-multi.webp"
+    "thumb": "images/examples/svg/line-multi.webp",
+    "entry": "demo/example/svg/line-multi/index.html"
   },
   {
     "tag": "svg/funnel",
@@ -652,7 +664,8 @@
       "SVG",
       "animation"
     ],
-    "thumb": "images/examples/svg/funnel.webp"
+    "thumb": "images/examples/svg/funnel.webp",
+    "entry": "demo/example/svg/funnel/index.html"
   },
   {
     "tag": "svg/bar-grouped",
@@ -666,7 +679,8 @@
       "SVG",
       "animation"
     ],
-    "thumb": "images/examples/svg/bar-grouped.webp"
+    "thumb": "images/examples/svg/bar-grouped.webp",
+    "entry": "demo/example/svg/bar-grouped/index.html"
   },
   {
     "tag": "svg/bar-horizontal",
@@ -679,7 +693,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/bar-horizontal.webp"
+    "thumb": "images/examples/svg/bar-horizontal.webp",
+    "entry": "demo/example/svg/bar-horizontal/index.html"
   },
   {
     "tag": "svg/radar",
@@ -693,7 +708,8 @@
       "SVG",
       "animation"
     ],
-    "thumb": "images/examples/svg/radar.webp"
+    "thumb": "images/examples/svg/radar.webp",
+    "entry": "demo/example/svg/radar/index.html"
   },
   {
     "tag": "svg/boxplot",
@@ -707,7 +723,8 @@
       "SVG",
       "animation"
     ],
-    "thumb": "images/examples/svg/boxplot.webp"
+    "thumb": "images/examples/svg/boxplot.webp",
+    "entry": "demo/example/svg/boxplot/index.html"
   },
   {
     "tag": "svg/calendar-heatmap",
@@ -720,20 +737,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/calendar-heatmap.webp"
-  },
-  {
-    "tag": "svg/heatmap-matrix",
-    "group": "svg",
-    "type": "distribution",
-    "titleZh": "矩阵热力图",
-    "titleEn": "Matrix Heatmap",
-    "descZh": "渠道 × 时段流量密度",
-    "descEn": "Distributions, quartiles and density.",
-    "apis": [
-      "SVG"
-    ],
-    "thumb": "images/examples/svg/heatmap-matrix.webp"
+    "thumb": "images/examples/svg/calendar-heatmap.webp",
+    "entry": "demo/example/svg/calendar-heatmap/index.html"
   },
   {
     "tag": "svg/parallel",
@@ -747,7 +752,8 @@
       "SVG",
       "animation"
     ],
-    "thumb": "images/examples/svg/parallel.webp"
+    "thumb": "images/examples/svg/parallel.webp",
+    "entry": "demo/example/svg/parallel/index.html"
   },
   {
     "tag": "svg/donut",
@@ -760,7 +766,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/donut.webp"
+    "thumb": "images/examples/svg/donut.webp",
+    "entry": "demo/example/svg/donut/index.html"
   },
   {
     "tag": "svg/stacked-bar",
@@ -773,7 +780,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/stacked-bar.webp"
+    "thumb": "images/examples/svg/stacked-bar.webp",
+    "entry": "demo/example/svg/stacked-bar/index.html"
   },
   {
     "tag": "svg/waterfall",
@@ -786,7 +794,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/waterfall.webp"
+    "thumb": "images/examples/svg/waterfall.webp",
+    "entry": "demo/example/svg/waterfall/index.html"
   },
   {
     "tag": "svg/lollipop",
@@ -799,7 +808,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/lollipop.webp"
+    "thumb": "images/examples/svg/lollipop.webp",
+    "entry": "demo/example/svg/lollipop/index.html"
   },
   {
     "tag": "svg/dumbbell",
@@ -812,7 +822,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/dumbbell.webp"
+    "thumb": "images/examples/svg/dumbbell.webp",
+    "entry": "demo/example/svg/dumbbell/index.html"
   },
   {
     "tag": "svg/slope",
@@ -825,7 +836,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/slope.webp"
+    "thumb": "images/examples/svg/slope.webp",
+    "entry": "demo/example/svg/slope/index.html"
   },
   {
     "tag": "svg/bump",
@@ -838,7 +850,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/bump.webp"
+    "thumb": "images/examples/svg/bump.webp",
+    "entry": "demo/example/svg/bump/index.html"
   },
   {
     "tag": "svg/sunburst",
@@ -851,7 +864,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/sunburst.webp"
+    "thumb": "images/examples/svg/sunburst.webp",
+    "entry": "demo/example/svg/sunburst/index.html"
   },
   {
     "tag": "svg/streamgraph",
@@ -864,7 +878,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/streamgraph.webp"
+    "thumb": "images/examples/svg/streamgraph.webp",
+    "entry": "demo/example/svg/streamgraph/index.html"
   },
   {
     "tag": "svg/violin",
@@ -877,7 +892,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/violin.webp"
+    "thumb": "images/examples/svg/violin.webp",
+    "entry": "demo/example/svg/violin/index.html"
   },
   {
     "tag": "svg/error-bar",
@@ -890,7 +906,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/error-bar.webp"
+    "thumb": "images/examples/svg/error-bar.webp",
+    "entry": "demo/example/svg/error-bar/index.html"
   },
   {
     "tag": "svg/histogram",
@@ -903,7 +920,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/histogram.webp"
+    "thumb": "images/examples/svg/histogram.webp",
+    "entry": "demo/example/svg/histogram/index.html"
   },
   {
     "tag": "svg/scatter-basic",
@@ -916,7 +934,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/scatter-basic.webp"
+    "thumb": "images/examples/svg/scatter-basic.webp",
+    "entry": "demo/example/svg/scatter-basic/index.html"
   },
   {
     "tag": "svg/bubble",
@@ -929,7 +948,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/bubble.webp"
+    "thumb": "images/examples/svg/bubble.webp",
+    "entry": "demo/example/svg/bubble/index.html"
   },
   {
     "tag": "svg/gantt",
@@ -942,7 +962,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/gantt.webp"
+    "thumb": "images/examples/svg/gantt.webp",
+    "entry": "demo/example/svg/gantt/index.html"
   },
   {
     "tag": "svg/timeline",
@@ -955,7 +976,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/timeline.webp"
+    "thumb": "images/examples/svg/timeline.webp",
+    "entry": "demo/example/svg/timeline/index.html"
   },
   {
     "tag": "svg/radial-bar",
@@ -968,7 +990,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/radial-bar.webp"
+    "thumb": "images/examples/svg/radial-bar.webp",
+    "entry": "demo/example/svg/radial-bar/index.html"
   },
   {
     "tag": "svg/bar-diverging",
@@ -981,7 +1004,8 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/bar-diverging.webp"
+    "thumb": "images/examples/svg/bar-diverging.webp",
+    "entry": "demo/example/svg/bar-diverging/index.html"
   },
   {
     "tag": "canvas/line-race",
@@ -997,7 +1021,8 @@
       "ruler",
       "getLoopColors"
     ],
-    "thumb": "images/examples/canvas/line-race.webp"
+    "thumb": "images/examples/canvas/line-race.webp",
+    "entry": "demo/example/canvas/line-race/index.html"
   },
   {
     "tag": "canvas/theme-river",
@@ -1011,7 +1036,26 @@
       "Canvas",
       "getLoopColors"
     ],
-    "thumb": "images/examples/canvas/theme-river.webp"
+    "thumb": "images/examples/canvas/theme-river.webp",
+    "entry": "demo/example/canvas/theme-river/index.html"
+  },
+  {
+    "tag": "webgl/primitives",
+    "group": "webgl",
+    "type": "three",
+    "titleZh": "基础几何体",
+    "titleEn": "Primitive Shapes",
+    "descZh": "五个基础几何体 · 一次讲完 geometry 模块",
+    "descEn": "Five primitives, straight from the geometry module.",
+    "apis": [
+      "getWebGLContext",
+      "Shader",
+      "Buffer",
+      "Matrix4",
+      "geometry"
+    ],
+    "thumb": "images/examples/webgl/primitives.webp",
+    "entry": "demo/example/webgl/primitives/index.html"
   },
   {
     "tag": "webgl/ring3d",
@@ -1019,8 +1063,8 @@
     "type": "three",
     "titleZh": "3D环图",
     "titleEn": "3D Ring Chart",
-    "descZh": "环体分段 · 视角旋转",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descZh": "五段环实体 · 顶面高光、侧壁压暗",
+    "descEn": "Five solid segments with bright tops and shaded walls",
     "apis": [
       "getWebGLContext",
       "Shader",
@@ -1028,7 +1072,8 @@
       "rotate",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/ring3d.webp"
+    "thumb": "images/examples/webgl/ring3d.webp",
+    "entry": "demo/example/webgl/ring3d/index.html"
   },
   {
     "tag": "webgl/scatter3d",
@@ -1037,30 +1082,15 @@
     "titleZh": "三维散点",
     "titleEn": "3D Scatter",
     "descZh": "空间分布 · 深度着色",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descEn": "3D scatter · shaded by depth",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/scatter3d.webp"
-  },
-  {
-    "tag": "webgl/surface3d",
-    "group": "webgl",
-    "type": "three",
-    "titleZh": "三维曲面",
-    "titleEn": "3D Surface",
-    "descZh": "高程网格 · 实时旋转",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/surface3d.webp"
+    "thumb": "images/examples/webgl/scatter3d.webp",
+    "entry": "demo/example/webgl/scatter3d/index.html"
   },
   {
     "tag": "webgl/globe-scatter",
@@ -1068,15 +1098,16 @@
     "type": "three",
     "titleZh": "地球散点",
     "titleEn": "Globe Scatter",
-    "descZh": "按纬度着色 · 620 个监测点",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descZh": "真实海岸线 · 620 个监测点按纬度着色",
+    "descEn": "620 stations on a real-coastline globe, coloured by latitude",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/globe-scatter.webp"
+    "thumb": "images/examples/webgl/globe-scatter.webp",
+    "entry": "demo/example/webgl/globe-scatter/index.html"
   },
   {
     "tag": "webgl/line3d",
@@ -1085,46 +1116,15 @@
     "titleZh": "3D 折线",
     "titleEn": "3D Line",
     "descZh": "三地月度趋势 · 单位万元",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descEn": "Monthly trend for three cities (10k CNY)",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/line3d.webp"
-  },
-  {
-    "tag": "webgl/surface-sphere",
-    "group": "webgl",
-    "type": "three",
-    "titleZh": "球面高程",
-    "titleEn": "Sphere Surface",
-    "descZh": "顶点色带 · 自动旋转",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/surface-sphere.webp"
-  },
-  {
-    "tag": "webgl/globe-arcs",
-    "group": "webgl",
-    "type": "three",
-    "titleZh": "全球航线",
-    "titleEn": "Globe Arcs",
-    "descZh": "以南京为枢纽 · 6 条洲际航线",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/globe-arcs.webp"
+    "thumb": "images/examples/webgl/line3d.webp",
+    "entry": "demo/example/webgl/line3d/index.html"
   },
   {
     "tag": "webgl/galaxy",
@@ -1133,30 +1133,15 @@
     "titleZh": "旋涡星系",
     "titleEn": "Spiral Galaxy",
     "descZh": "粒子旋臂 · 纵深动画",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descEn": "Particle spiral arms, animating in depth",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/galaxy.webp"
-  },
-  {
-    "tag": "webgl/torus",
-    "group": "webgl",
-    "type": "three",
-    "titleZh": "环面曲面",
-    "titleEn": "Torus Surface",
-    "descZh": "60 × 24 网格 · 顶点渐变",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/torus.webp"
+    "thumb": "images/examples/webgl/galaxy.webp",
+    "entry": "demo/example/webgl/galaxy/index.html"
   },
   {
     "tag": "webgl/helix",
@@ -1164,15 +1149,16 @@
     "type": "three",
     "titleZh": "双螺旋结构",
     "titleEn": "DNA Helix",
-    "descZh": "3 圈 · 25 组碱基对",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descZh": "3 圈 · 22 组碱基对 · 悬停看结构",
+    "descEn": "3 turns · 22 base pairs, hover to inspect",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/helix.webp"
+    "thumb": "images/examples/webgl/helix.webp",
+    "entry": "demo/example/webgl/helix/index.html"
   },
   {
     "tag": "webgl/mobius",
@@ -1180,15 +1166,16 @@
     "type": "three",
     "titleZh": "莫比乌斯环",
     "titleEn": "Möbius Strip",
-    "descZh": "单侧曲面 · 72 × 10 网格",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descZh": "单侧曲面 · 实体厚度 + 圆边，双面都受光",
+    "descEn": "One-sided strip with real thickness, rounded rims and two-sided shading",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/mobius.webp"
+    "thumb": "images/examples/webgl/mobius.webp",
+    "entry": "demo/example/webgl/mobius/index.html"
   },
   {
     "tag": "webgl/point-wave",
@@ -1196,15 +1183,16 @@
     "type": "three",
     "titleZh": "粒子波面",
     "titleEn": "Particle Wave",
-    "descZh": "42 × 42 点阵 · 实时起伏",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descZh": "48 × 48 点阵 · 实时起伏，带光晕",
+    "descEn": "48 × 48 point grid with a live wave and glow",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/point-wave.webp"
+    "thumb": "images/examples/webgl/point-wave.webp",
+    "entry": "demo/example/webgl/point-wave/index.html"
   },
   {
     "tag": "webgl/terrain-wire",
@@ -1212,15 +1200,16 @@
     "type": "three",
     "titleZh": "线框地形",
     "titleEn": "Wireframe Terrain",
-    "descZh": "34 × 34 网格 · 高程着色",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descZh": "60 × 60 曲面 · 高程着色 · 立体地块带岩层断面",
+    "descEn": "60 × 60 surface, coloured by height with contour mesh",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/terrain-wire.webp"
+    "thumb": "images/examples/webgl/terrain-wire.webp",
+    "entry": "demo/example/webgl/terrain-wire/index.html"
   },
   {
     "tag": "webgl/lorenz",
@@ -1228,15 +1217,16 @@
     "type": "three",
     "titleZh": "洛伦兹吸引子",
     "titleEn": "Lorenz Attractor",
-    "descZh": "混沌轨迹 · 6000 步积分",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descZh": "洛伦兹吸引子 · 9000 步积分光管",
+    "descEn": "Lorenz attractor traced by a glowing tube over 9000 steps",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/lorenz.webp"
+    "thumb": "images/examples/webgl/lorenz.webp",
+    "entry": "demo/example/webgl/lorenz/index.html"
   },
   {
     "tag": "webgl/atom",
@@ -1244,63 +1234,16 @@
     "type": "three",
     "titleZh": "原子模型",
     "titleEn": "Atom Model",
-    "descZh": "原子核 + 三条椭圆轨道",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descZh": "三条互相斜穿的电子轨道 · 电子带彗尾",
+    "descEn": "Three orbits in different planes, electrons trailing comet tails",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/atom.webp"
-  },
-  {
-    "tag": "webgl/cylinder",
-    "group": "webgl",
-    "type": "three",
-    "titleZh": "圆柱曲面",
-    "titleEn": "Cylinder Surface",
-    "descZh": "56 × 12 网格 · 法线光照",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/cylinder.webp"
-  },
-  {
-    "tag": "webgl/cone",
-    "group": "webgl",
-    "type": "three",
-    "titleZh": "圆锥曲面",
-    "titleEn": "Cone Surface",
-    "descZh": "由底到顶收束 · 56 等分",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/cone.webp"
-  },
-  {
-    "tag": "webgl/cube",
-    "group": "webgl",
-    "type": "three",
-    "titleZh": "立方体",
-    "titleEn": "Cube",
-    "descZh": "六个面 · 法线明暗",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/cube.webp"
+    "thumb": "images/examples/webgl/atom.webp",
+    "entry": "demo/example/webgl/atom/index.html"
   },
   {
     "tag": "webgl/ribbon",
@@ -1308,15 +1251,16 @@
     "type": "three",
     "titleZh": "丝带曲面",
     "titleEn": "Ribbon Surface",
-    "descZh": "正弦摆动 + 轻微扭转",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descZh": "真丝带 · 正弦摆动、微微后仰 · 双面带厚、布边圆口",
+    "descEn": "Silk ribbon with a sine-wave spine, real thickness on both faces and rolled edges",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/ribbon.webp"
+    "thumb": "images/examples/webgl/ribbon.webp",
+    "entry": "demo/example/webgl/ribbon/index.html"
   },
   {
     "tag": "webgl/spring",
@@ -1324,31 +1268,16 @@
     "type": "three",
     "titleZh": "螺旋弹簧",
     "titleEn": "Coil Spring",
-    "descZh": "7.5 圈 · 管状螺旋线",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descZh": "6.5 圈冷轧钢弹簧 · 带中轴",
+    "descEn": "6.5-turn cold-rolled steel spring with a centre shaft",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/spring.webp"
-  },
-  {
-    "tag": "webgl/pyramid",
-    "group": "webgl",
-    "type": "three",
-    "titleZh": "四棱锥",
-    "titleEn": "Pyramid",
-    "descZh": "四个侧面 + 底面",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/pyramid.webp"
+    "thumb": "images/examples/webgl/spring.webp",
+    "entry": "demo/example/webgl/spring/index.html"
   },
   {
     "tag": "webgl/tunnel",
@@ -1356,47 +1285,16 @@
     "type": "three",
     "titleZh": "隧道透视",
     "titleEn": "Tunnel",
-    "descZh": "26 个渐远圆环 · 视差推进",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descZh": "22 圈渐远光管 + 28 道纵向龙骨 · 视差推进",
+    "descEn": "22 receding light rings braced by 28 longitudinal ribs, parallax fly-through",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/tunnel.webp"
-  },
-  {
-    "tag": "webgl/orbit",
-    "group": "webgl",
-    "type": "three",
-    "titleZh": "行星轨道",
-    "titleEn": "Planetary Orbit",
-    "descZh": "球体自转 · 卫星沿椭圆运行",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/orbit.webp"
-  },
-  {
-    "tag": "webgl/starfield",
-    "group": "webgl",
-    "type": "three",
-    "titleZh": "星流场",
-    "titleEn": "Starfield",
-    "descZh": "520 颗星 · 纵深推进",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/starfield.webp"
+    "thumb": "images/examples/webgl/tunnel.webp",
+    "entry": "demo/example/webgl/tunnel/index.html"
   },
   {
     "tag": "webgl/magnetic-field",
@@ -1404,15 +1302,16 @@
     "type": "three",
     "titleZh": "偶极磁场",
     "titleEn": "Dipole Field",
-    "descZh": "三层磁力线 · 八个经度方向",
-    "descEn": "Real-time 3D scenes rendered with WebGL.",
+    "descZh": "两层磁力线 · 六个经度方向 · 北极暖红 / 南极冷蓝",
+    "descEn": "Two field shells across six longitudes, warm north and cool south poles",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/magnetic-field.webp"
+    "thumb": "images/examples/webgl/magnetic-field.webp",
+    "entry": "demo/example/webgl/magnetic-field/index.html"
   },
   {
     "tag": "canvas/tree-layout-lr",
@@ -1426,7 +1325,8 @@
       "Canvas",
       "TreeLayout"
     ],
-    "thumb": "images/examples/canvas/tree-layout-lr.webp"
+    "thumb": "images/examples/canvas/tree-layout-lr.webp",
+    "entry": "demo/example/canvas/tree-layout-lr/index.html"
   },
   {
     "tag": "canvas/sankey",
@@ -1439,471 +1339,144 @@
     "apis": [
       "Canvas"
     ],
-    "thumb": "images/examples/canvas/sankey.webp"
-  },
-  {
-    "tag": "webgl/bar3d-global-population",
-    "group": "webgl",
-    "type": "bar3d",
-    "titleZh": "全球人口 3D 柱",
-    "titleEn": "Bar3D - Global Population",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/bar3d-global-population.webp"
+    "thumb": "images/examples/canvas/sankey.webp",
+    "entry": "demo/example/canvas/sankey/index.html"
   },
   {
     "tag": "webgl/bar3d-myth",
     "group": "webgl",
-    "type": "bar3d",
+    "type": "bar",
     "titleZh": "径向 3D 柱",
     "titleEn": "Bar3D - Myth",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "descZh": "4 环 24 柱 · 径向排布 · 高度沿圆周成波",
+    "descEn": "24 columns in 4 rings with a smooth height wave",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/bar3d-myth.webp"
-  },
-  {
-    "tag": "webgl/bar3d-punch-card",
-    "group": "webgl",
-    "type": "bar3d",
-    "titleZh": "打卡 3D 柱",
-    "titleEn": "Bar3D - Punch Card",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/bar3d-punch-card.webp"
-  },
-  {
-    "tag": "webgl/bar3d-simplex-noise",
-    "group": "webgl",
-    "type": "bar3d",
-    "titleZh": "单纯形噪声柱",
-    "titleEn": "Bar3D - Simplex Noise",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/bar3d-simplex-noise.webp"
-  },
-  {
-    "tag": "webgl/bar3d-voxelize-image",
-    "group": "webgl",
-    "type": "bar3d",
-    "titleZh": "体素图像柱",
-    "titleEn": "Voxelize image",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/bar3d-voxelize-image.webp"
-  },
-  {
-    "tag": "webgl/global-population-bar3d-on-globe",
-    "group": "webgl",
-    "type": "bar3d",
-    "titleZh": "地球人口柱",
-    "titleEn": "Global Population - Bar3D on Globe",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/global-population-bar3d-on-globe.webp"
-  },
-  {
-    "tag": "webgl/image-to-bar3d",
-    "group": "webgl",
-    "type": "bar3d",
-    "titleZh": "图像转 3D 柱",
-    "titleEn": "Image to Bar3D",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/image-to-bar3d.webp"
-  },
-  {
-    "tag": "webgl/metal-bar3d",
-    "group": "webgl",
-    "type": "bar3d",
-    "titleZh": "金属 3D 柱",
-    "titleEn": "Metal Bar3D",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/metal-bar3d.webp"
+    "thumb": "images/examples/webgl/bar3d-myth.webp",
+    "entry": "demo/example/webgl/bar3d-myth/index.html"
   },
   {
     "tag": "webgl/transparent-bar3d",
     "group": "webgl",
-    "type": "bar3d",
+    "type": "bar",
     "titleZh": "透明 3D 柱",
     "titleEn": "Transparent Bar3D",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "descZh": "13 × 13 玻璃柱阵 · 深度叠层",
+    "descEn": "13 × 13 glass columns, depth stacking",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/transparent-bar3d.webp"
-  },
-  {
-    "tag": "webgl/scatter3d-orthographic",
-    "group": "webgl",
-    "type": "scatter3d",
-    "titleZh": "正交 3D 散点",
-    "titleEn": "Scatter3D - Orthographic",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/scatter3d-orthographic.webp"
-  },
-  {
-    "tag": "webgl/scatter3d-scatter",
-    "group": "webgl",
-    "type": "scatter3d",
-    "titleZh": "三维散点矩阵",
-    "titleEn": "3D Scatter with Scatter Matrix",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/scatter3d-scatter.webp"
-  },
-  {
-    "tag": "webgl/scatter3d-simplex-noise",
-    "group": "webgl",
-    "type": "scatter3d",
-    "titleZh": "单纯形噪声散点",
-    "titleEn": "Scatter3D - Simplex Noise",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/scatter3d-simplex-noise.webp"
-  },
-  {
-    "tag": "webgl/image-surface-sushuang",
-    "group": "webgl",
-    "type": "surface",
-    "titleZh": "图像纹理曲面",
-    "titleEn": "Image Surface Sushuang",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/image-surface-sushuang.webp"
-  },
-  {
-    "tag": "webgl/metal-surface",
-    "group": "webgl",
-    "type": "surface",
-    "titleZh": "金属曲面",
-    "titleEn": "Metal Surface",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/metal-surface.webp"
-  },
-  {
-    "tag": "webgl/parametric-surface-rose",
-    "group": "webgl",
-    "type": "surface",
-    "titleZh": "玫瑰参数曲面",
-    "titleEn": "Parametric Surface Rose",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/parametric-surface-rose.webp"
+    "thumb": "images/examples/webgl/transparent-bar3d.webp",
+    "entry": "demo/example/webgl/transparent-bar3d/index.html"
   },
   {
     "tag": "webgl/surface-breather",
     "group": "webgl",
-    "type": "surface",
+    "type": "three",
     "titleZh": "呼吸曲面",
     "titleEn": "Breather",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "descZh": "中心涟漪 · 指数衰减 · 实体圆池",
+    "descEn": "Concentric ripples on a solid circular pool",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/surface-breather.webp"
+    "thumb": "images/examples/webgl/surface-breather.webp",
+    "entry": "demo/example/webgl/surface-breather/index.html"
   },
   {
-    "tag": "webgl/surface-golden-rose",
+    "tag": "webgl/rose",
     "group": "webgl",
-    "type": "surface",
-    "titleZh": "金色玫瑰曲面",
-    "titleEn": "Golden Rose",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "type": "three",
+    "titleZh": "玫瑰",
+    "titleEn": "Rose",
+    "descZh": "八层花瓣 · 花心丝绒深红到外缘浅粉的渐变",
+    "descEn": "Eight whorls of petals, velvet crimson at the heart shading to pale pink at the rim.",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/surface-golden-rose.webp"
-  },
-  {
-    "tag": "webgl/surface-leather",
-    "group": "webgl",
-    "type": "surface",
-    "titleZh": "皮革曲面",
-    "titleEn": "Leather Material",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/surface-leather.webp"
+    "thumb": "images/examples/webgl/rose.webp",
+    "entry": "demo/example/webgl/rose/index.html"
   },
   {
     "tag": "webgl/surface-mollusc-shell",
     "group": "webgl",
-    "type": "surface",
+    "type": "three",
     "titleZh": "贝壳曲面",
     "titleEn": "Mollusc Shell",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "descZh": "4 圈对数螺线层层上叠 · 螺层相切 · 26 道生长纹",
+    "descEn": "4 logarithmic turns stacking into a spire, whorls touching, 26 growth ribs",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/surface-mollusc-shell.webp"
-  },
-  {
-    "tag": "webgl/surface-theme-roses",
-    "group": "webgl",
-    "type": "surface",
-    "titleZh": "主题玫瑰曲面",
-    "titleEn": "Theme Roses",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/surface-theme-roses.webp"
+    "thumb": "images/examples/webgl/surface-mollusc-shell.webp",
+    "entry": "demo/example/webgl/surface-mollusc-shell/index.html"
   },
   {
     "tag": "webgl/surface-wave",
     "group": "webgl",
-    "type": "surface",
+    "type": "three",
     "titleZh": "波浪曲面",
     "titleEn": "Surface Wave",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "descZh": "双向正弦叠加 · 实体水板 · 圆边收口",
+    "descEn": "Double sine wave on a solid slab with rounded rims",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/surface-wave.webp"
-  },
-  {
-    "tag": "webgl/map3d-buildings",
-    "group": "webgl",
-    "type": "map3d",
-    "titleZh": "3D 城市建筑",
-    "titleEn": "Buildings",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/map3d-buildings.webp"
-  },
-  {
-    "tag": "webgl/map3d-wood-city",
-    "group": "webgl",
-    "type": "map3d",
-    "titleZh": "木质城市",
-    "titleEn": "Wood City",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/map3d-wood-city.webp"
-  },
-  {
-    "tag": "webgl/lines3d-flights",
-    "group": "webgl",
-    "type": "lines3d",
-    "titleZh": "三维飞线",
-    "titleEn": "Flights",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/lines3d-flights.webp"
-  },
-  {
-    "tag": "webgl/lines3d-flights-gl",
-    "group": "webgl",
-    "type": "lines3d",
-    "titleZh": "GL 飞线",
-    "titleEn": "Flights GL",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/lines3d-flights-gl.webp"
+    "thumb": "images/examples/webgl/surface-wave.webp",
+    "entry": "demo/example/webgl/surface-wave/index.html"
   },
   {
     "tag": "webgl/lines3d-flights-on-geo3d",
     "group": "webgl",
-    "type": "lines3d",
+    "type": "line",
     "titleZh": "地理飞线",
     "titleEn": "Flights on Geo3D",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "descZh": "海陆夜光地球 + 三枢纽 12 城大圆航线",
+    "descEn": "Night globe with real coastlines and great-circle routes from three hubs",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/lines3d-flights-on-geo3d.webp"
+    "thumb": "images/examples/webgl/lines3d-flights-on-geo3d.webp",
+    "entry": "demo/example/webgl/lines3d-flights-on-geo3d/index.html"
   },
   {
-    "tag": "webgl/scatterGL-gps",
+    "tag": "webgl/airplane",
     "group": "webgl",
-    "type": "gl",
-    "titleZh": "GPS 点云",
-    "titleEn": "10 million Bulk GPS points",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
+    "type": "three",
+    "titleZh": "客机巡航",
+    "titleEn": "Airliner Cruising",
+    "descZh": "亚光机身客机 · 夜航云海拖出引擎尾迹",
+    "descEn": "An airliner with shaded fuselage cruising above a sea of clouds.",
     "apis": [
       "getWebGLContext",
       "Shader",
       "Buffer",
       "Matrix4"
     ],
-    "thumb": "images/examples/webgl/scatterGL-gps.webp"
-  },
-  {
-    "tag": "webgl/linesGL-ny",
-    "group": "webgl",
-    "type": "gl",
-    "titleZh": "纽约街道",
-    "titleEn": "Use linesGL to draw 1 million New York streets",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/linesGL-ny.webp"
-  },
-  {
-    "tag": "webgl/flowGL-noise",
-    "group": "webgl",
-    "type": "gl",
-    "titleZh": "流场噪声",
-    "titleEn": "Flow on the cartesian",
-    "descZh": "着色器与矩阵驱动的三维图形",
-    "descEn": "Three-dimensional graphics driven by shaders and matrices.",
-    "apis": [
-      "getWebGLContext",
-      "Shader",
-      "Buffer",
-      "Matrix4"
-    ],
-    "thumb": "images/examples/webgl/flowGL-noise.webp"
+    "thumb": "images/examples/webgl/airplane.webp",
+    "entry": "demo/example/webgl/airplane/index.html"
   },
   {
     "tag": "canvas/area-stack-gradient",
@@ -1917,7 +1490,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/area-stack-gradient.webp"
+    "thumb": "images/examples/canvas/area-stack-gradient.webp",
+    "entry": "demo/example/canvas/area-stack-gradient/index.html"
   },
   {
     "tag": "canvas/line-marker",
@@ -1931,7 +1505,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/line-marker.webp"
+    "thumb": "images/examples/canvas/line-marker.webp",
+    "entry": "demo/example/canvas/line-marker/index.html"
   },
   {
     "tag": "canvas/area-pieces",
@@ -1945,35 +1520,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/area-pieces.webp"
-  },
-  {
-    "tag": "canvas/line-gradient",
-    "group": "canvas",
-    "type": "line",
-    "titleZh": "渐变折线",
-    "titleEn": "Line Gradient",
-    "descZh": "Canvas 2D 与动画交互",
-    "descEn": "Canvas 2D with animation and interaction.",
-    "apis": [
-      "Canvas",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/line-gradient.webp"
-  },
-  {
-    "tag": "canvas/line-sections",
-    "group": "canvas",
-    "type": "line",
-    "titleZh": "电力分布分段",
-    "titleEn": "Distribution of Electricity",
-    "descZh": "Canvas 2D 与动画交互",
-    "descEn": "Canvas 2D with animation and interaction.",
-    "apis": [
-      "Canvas",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/line-sections.webp"
+    "thumb": "images/examples/canvas/area-pieces.webp",
+    "entry": "demo/example/canvas/area-pieces/index.html"
   },
   {
     "tag": "canvas/line-function",
@@ -1987,21 +1535,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/line-function.webp"
-  },
-  {
-    "tag": "canvas/line-easing",
-    "group": "canvas",
-    "type": "line",
-    "titleZh": "缓动函数",
-    "titleEn": "Line Easing Visualizing",
-    "descZh": "Canvas 2D 与动画交互",
-    "descEn": "Canvas 2D with animation and interaction.",
-    "apis": [
-      "Canvas",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/line-easing.webp"
+    "thumb": "images/examples/canvas/line-function.webp",
+    "entry": "demo/example/canvas/line-function/index.html"
   },
   {
     "tag": "canvas/bar-stack-normalization-and-variation",
@@ -2015,7 +1550,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/bar-stack-normalization-and-variation.webp"
+    "thumb": "images/examples/canvas/bar-stack-normalization-and-variation.webp",
+    "entry": "demo/example/canvas/bar-stack-normalization-and-variation/index.html"
   },
   {
     "tag": "canvas/bar-drilldown",
@@ -2029,21 +1565,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/bar-drilldown.webp"
-  },
-  {
-    "tag": "canvas/bar-race-country",
-    "group": "canvas",
-    "type": "bar",
-    "titleZh": "动态排名柱",
-    "titleEn": "Bar Race",
-    "descZh": "Canvas 2D 与动画交互",
-    "descEn": "Canvas 2D with animation and interaction.",
-    "apis": [
-      "Canvas",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/bar-race-country.webp"
+    "thumb": "images/examples/canvas/bar-drilldown.webp",
+    "entry": "demo/example/canvas/bar-drilldown/index.html"
   },
   {
     "tag": "canvas/bar-rich-text",
@@ -2057,7 +1580,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/bar-rich-text.webp"
+    "thumb": "images/examples/canvas/bar-rich-text.webp",
+    "entry": "demo/example/canvas/bar-rich-text/index.html"
   },
   {
     "tag": "canvas/bar-animation-delay",
@@ -2071,77 +1595,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/bar-animation-delay.webp"
-  },
-  {
-    "tag": "canvas/pie-half-donut",
-    "group": "canvas",
-    "type": "pie",
-    "titleZh": "半圆环甜甜圈",
-    "titleEn": "Half Doughnut Chart",
-    "descZh": "Canvas 2D 与动画交互",
-    "descEn": "Canvas 2D with animation and interaction.",
-    "apis": [
-      "Canvas",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/pie-half-donut.webp"
-  },
-  {
-    "tag": "canvas/pie-padAngle",
-    "group": "canvas",
-    "type": "pie",
-    "titleZh": "间隙饼图",
-    "titleEn": "Pie with padAngle",
-    "descZh": "Canvas 2D 与动画交互",
-    "descEn": "Canvas 2D with animation and interaction.",
-    "apis": [
-      "Canvas",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/pie-padAngle.webp"
-  },
-  {
-    "tag": "canvas/pie-custom",
-    "group": "canvas",
-    "type": "pie",
-    "titleZh": "定制圆角饼图",
-    "titleEn": "Customized Pie",
-    "descZh": "Canvas 2D 与动画交互",
-    "descEn": "Canvas 2D with animation and interaction.",
-    "apis": [
-      "Canvas",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/pie-custom.webp"
-  },
-  {
-    "tag": "canvas/pie-pattern",
-    "group": "canvas",
-    "type": "pie",
-    "titleZh": "纹理饼图",
-    "titleEn": "Texture on Pie Chart",
-    "descZh": "Canvas 2D 与动画交互",
-    "descEn": "Canvas 2D with animation and interaction.",
-    "apis": [
-      "Canvas",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/pie-pattern.webp"
-  },
-  {
-    "tag": "canvas/calendar-pie",
-    "group": "canvas",
-    "type": "pie",
-    "titleZh": "日历饼图",
-    "titleEn": "Calendar Pie",
-    "descZh": "Canvas 2D 与动画交互",
-    "descEn": "Canvas 2D with animation and interaction.",
-    "apis": [
-      "Canvas",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/calendar-pie.webp"
+    "thumb": "images/examples/canvas/bar-animation-delay.webp",
+    "entry": "demo/example/canvas/bar-animation-delay/index.html"
   },
   {
     "tag": "canvas/scatter-effect",
@@ -2155,7 +1610,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/scatter-effect.webp"
+    "thumb": "images/examples/canvas/scatter-effect.webp",
+    "entry": "demo/example/canvas/scatter-effect/index.html"
   },
   {
     "tag": "canvas/scatter-punchCard",
@@ -2169,7 +1625,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/scatter-punchCard.webp"
+    "thumb": "images/examples/canvas/scatter-punchCard.webp",
+    "entry": "demo/example/canvas/scatter-punchCard/index.html"
   },
   {
     "tag": "canvas/scatter-nebula",
@@ -2183,7 +1640,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/scatter-nebula.webp"
+    "thumb": "images/examples/canvas/scatter-nebula.webp",
+    "entry": "demo/example/canvas/scatter-nebula/index.html"
   },
   {
     "tag": "canvas/scatter-stream-visual",
@@ -2197,7 +1655,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/scatter-stream-visual.webp"
+    "thumb": "images/examples/canvas/scatter-stream-visual.webp",
+    "entry": "demo/example/canvas/scatter-stream-visual/index.html"
   },
   {
     "tag": "canvas/scatter-symbol-morph",
@@ -2211,7 +1670,8 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/scatter-symbol-morph.webp"
+    "thumb": "images/examples/canvas/scatter-symbol-morph.webp",
+    "entry": "demo/example/canvas/scatter-symbol-morph/index.html"
   },
   {
     "tag": "canvas/scatter-matrix",
@@ -2225,26 +1685,13 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/scatter-matrix.webp"
-  },
-  {
-    "tag": "canvas/radar-custom",
-    "group": "canvas",
-    "type": "radar",
-    "titleZh": "定制雷达图",
-    "titleEn": "Customized Radar Chart",
-    "descZh": "Canvas 2D 与动画交互",
-    "descEn": "Canvas 2D with animation and interaction.",
-    "apis": [
-      "Canvas",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/radar-custom.webp"
+    "thumb": "images/examples/canvas/scatter-matrix.webp",
+    "entry": "demo/example/canvas/scatter-matrix/index.html"
   },
   {
     "tag": "canvas/gauge-speed",
     "group": "canvas",
-    "type": "gauge",
+    "type": "dashboard",
     "titleZh": "速度仪表盘",
     "titleEn": "Speed Gauge",
     "descZh": "Canvas 2D 与动画交互",
@@ -2253,54 +1700,13 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/gauge-speed.webp"
-  },
-  {
-    "tag": "canvas/gauge-ring",
-    "group": "canvas",
-    "type": "gauge",
-    "titleZh": "环形仪表盘",
-    "titleEn": "Ring Gauge",
-    "descZh": "Canvas 2D 与动画交互",
-    "descEn": "Canvas 2D with animation and interaction.",
-    "apis": [
-      "Canvas",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/gauge-ring.webp"
-  },
-  {
-    "tag": "canvas/gauge-clock",
-    "group": "canvas",
-    "type": "gauge",
-    "titleZh": "时钟仪表盘",
-    "titleEn": "Clock",
-    "descZh": "Canvas 2D 与动画交互",
-    "descEn": "Canvas 2D with animation and interaction.",
-    "apis": [
-      "Canvas",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/gauge-clock.webp"
-  },
-  {
-    "tag": "canvas/funnel-customize",
-    "group": "canvas",
-    "type": "funnel",
-    "titleZh": "定制漏斗",
-    "titleEn": "Customized Funnel",
-    "descZh": "Canvas 2D 与动画交互",
-    "descEn": "Canvas 2D with animation and interaction.",
-    "apis": [
-      "Canvas",
-      "animation"
-    ],
-    "thumb": "images/examples/canvas/funnel-customize.webp"
+    "thumb": "images/examples/canvas/gauge-speed.webp",
+    "entry": "demo/example/canvas/gauge-speed/index.html"
   },
   {
     "tag": "canvas/funnel-mutiple",
     "group": "canvas",
-    "type": "funnel",
+    "type": "other",
     "titleZh": "双漏斗对比",
     "titleEn": "Multiple Funnels",
     "descZh": "Canvas 2D 与动画交互",
@@ -2309,12 +1715,13 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/funnel-mutiple.webp"
+    "thumb": "images/examples/canvas/funnel-mutiple.webp",
+    "entry": "demo/example/canvas/funnel-mutiple/index.html"
   },
   {
     "tag": "canvas/heatmap-cartesian",
     "group": "canvas",
-    "type": "heatmap",
+    "type": "distribution",
     "titleZh": "笛卡尔热力图",
     "titleEn": "Heatmap on Cartesian",
     "descZh": "Canvas 2D 与动画交互",
@@ -2323,12 +1730,13 @@
       "Canvas",
       "animation"
     ],
-    "thumb": "images/examples/canvas/heatmap-cartesian.webp"
+    "thumb": "images/examples/canvas/heatmap-cartesian.webp",
+    "entry": "demo/example/canvas/heatmap-cartesian/index.html"
   },
   {
     "tag": "svg/geo-organ",
     "group": "svg",
-    "type": "map",
+    "type": "scatter",
     "titleZh": "器官数据人体图",
     "titleEn": "Organ Data with SVG",
     "descZh": "路径、图层与矢量布局",
@@ -2337,12 +1745,13 @@
       "SVG",
       "fetch"
     ],
-    "thumb": "images/examples/svg/geo-organ.webp"
+    "thumb": "images/examples/svg/geo-organ.webp",
+    "entry": "demo/example/svg/geo-organ/index.html"
   },
   {
     "tag": "svg/geo-seatmap-flight",
     "group": "svg",
-    "type": "map",
+    "type": "scatter",
     "titleZh": "航班座位图",
     "titleEn": "Flight Seatmap with SVG",
     "descZh": "路径、图层与矢量布局",
@@ -2351,67 +1760,13 @@
       "SVG",
       "fetch"
     ],
-    "thumb": "images/examples/svg/geo-seatmap-flight.webp"
-  },
-  {
-    "tag": "svg/geo-svg-lines",
-    "group": "svg",
-    "type": "map",
-    "titleZh": "地图飞线",
-    "titleEn": "GEO SVG Lines",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG",
-      "fetch"
-    ],
-    "thumb": "images/examples/svg/geo-svg-lines.webp"
-  },
-  {
-    "tag": "svg/geo-svg-map",
-    "group": "svg",
-    "type": "map",
-    "titleZh": "中国地图",
-    "titleEn": "GEO SVG Map",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG",
-      "fetch"
-    ],
-    "thumb": "images/examples/svg/geo-svg-map.webp"
-  },
-  {
-    "tag": "svg/geo-svg-scatter-simple",
-    "group": "svg",
-    "type": "map",
-    "titleZh": "地图散点",
-    "titleEn": "GEO SVG Scatter",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG",
-      "fetch"
-    ],
-    "thumb": "images/examples/svg/geo-svg-scatter-simple.webp"
-  },
-  {
-    "tag": "svg/geo-svg-custom-effect",
-    "group": "svg",
-    "type": "map",
-    "titleZh": "地图自定义特效",
-    "titleEn": "GEO SVG with Customized Effect",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG"
-    ],
-    "thumb": "images/examples/svg/geo-svg-custom-effect.webp"
+    "thumb": "images/examples/svg/geo-seatmap-flight.webp",
+    "entry": "demo/example/svg/geo-seatmap-flight/index.html"
   },
   {
     "tag": "svg/tree-basic",
     "group": "svg",
-    "type": "tree",
+    "type": "flow",
     "titleZh": "从左到右树",
     "titleEn": "From Left to Right Tree",
     "descZh": "路径、图层与矢量布局",
@@ -2420,12 +1775,13 @@
       "SVG",
       "fetch"
     ],
-    "thumb": "images/examples/svg/tree-basic.webp"
+    "thumb": "images/examples/svg/tree-basic.webp",
+    "entry": "demo/example/svg/tree-basic/index.html"
   },
   {
     "tag": "svg/tree-legend",
     "group": "svg",
-    "type": "tree",
+    "type": "flow",
     "titleZh": "多树图例",
     "titleEn": "Multiple Trees",
     "descZh": "路径、图层与矢量布局",
@@ -2434,54 +1790,13 @@
       "SVG",
       "fetch"
     ],
-    "thumb": "images/examples/svg/tree-legend.webp"
-  },
-  {
-    "tag": "svg/tree-orient-bottom-top",
-    "group": "svg",
-    "type": "tree",
-    "titleZh": "自下而上树",
-    "titleEn": "From Bottom to Top Tree",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG",
-      "fetch"
-    ],
-    "thumb": "images/examples/svg/tree-orient-bottom-top.webp"
-  },
-  {
-    "tag": "svg/tree-orient-right-left",
-    "group": "svg",
-    "type": "tree",
-    "titleZh": "从右到左树",
-    "titleEn": "From Right to Left Tree",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG",
-      "fetch"
-    ],
-    "thumb": "images/examples/svg/tree-orient-right-left.webp"
-  },
-  {
-    "tag": "svg/tree-polyline",
-    "group": "svg",
-    "type": "tree",
-    "titleZh": "折线树",
-    "titleEn": "Tree with Polyline Edge",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG",
-      "fetch"
-    ],
-    "thumb": "images/examples/svg/tree-polyline.webp"
+    "thumb": "images/examples/svg/tree-legend.webp",
+    "entry": "demo/example/svg/tree-legend/index.html"
   },
   {
     "tag": "svg/tree-radial",
     "group": "svg",
-    "type": "tree",
+    "type": "flow",
     "titleZh": "径向树",
     "titleEn": "Radial Tree",
     "descZh": "路径、图层与矢量布局",
@@ -2490,26 +1805,13 @@
       "SVG",
       "fetch"
     ],
-    "thumb": "images/examples/svg/tree-radial.webp"
-  },
-  {
-    "tag": "svg/tree-vertical",
-    "group": "svg",
-    "type": "tree",
-    "titleZh": "自上而下树",
-    "titleEn": "From Top to Bottom Tree",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG",
-      "fetch"
-    ],
-    "thumb": "images/examples/svg/tree-vertical.webp"
+    "thumb": "images/examples/svg/tree-radial.webp",
+    "entry": "demo/example/svg/tree-radial/index.html"
   },
   {
     "tag": "svg/treemap-disk",
     "group": "svg",
-    "type": "treemap",
+    "type": "pie",
     "titleZh": "磁盘占用树图",
     "titleEn": "Disk Usage",
     "descZh": "路径、图层与矢量布局",
@@ -2518,12 +1820,13 @@
       "SVG",
       "fetch"
     ],
-    "thumb": "images/examples/svg/treemap-disk.webp"
+    "thumb": "images/examples/svg/treemap-disk.webp",
+    "entry": "demo/example/svg/treemap-disk/index.html"
   },
   {
     "tag": "svg/treemap-obama",
     "group": "svg",
-    "type": "treemap",
+    "type": "pie",
     "titleZh": "预算矩形树图",
     "titleEn": "How $3.7 Trillion is Spent",
     "descZh": "路径、图层与矢量布局",
@@ -2532,67 +1835,13 @@
       "SVG",
       "fetch"
     ],
-    "thumb": "images/examples/svg/treemap-obama.webp"
-  },
-  {
-    "tag": "svg/treemap-show-parent",
-    "group": "svg",
-    "type": "treemap",
-    "titleZh": "父级标签树图",
-    "titleEn": "Show Parent Labels",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG",
-      "fetch"
-    ],
-    "thumb": "images/examples/svg/treemap-show-parent.webp"
-  },
-  {
-    "tag": "svg/treemap-visual",
-    "group": "svg",
-    "type": "treemap",
-    "titleZh": "渐变映射树图",
-    "titleEn": "Gradient Mapping",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG",
-      "fetch"
-    ],
-    "thumb": "images/examples/svg/treemap-visual.webp"
-  },
-  {
-    "tag": "svg/treemap-sunburst-transition",
-    "group": "svg",
-    "type": "treemap",
-    "titleZh": "树图转旭日",
-    "titleEn": "Transition between Treemap and Sunburst",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG",
-      "fetch"
-    ],
-    "thumb": "images/examples/svg/treemap-sunburst-transition.webp"
-  },
-  {
-    "tag": "svg/sankey-vertical",
-    "group": "svg",
-    "type": "sankey",
-    "titleZh": "纵向桑基图",
-    "titleEn": "Sankey Orient Vertical",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG"
-    ],
-    "thumb": "images/examples/svg/sankey-vertical.webp"
+    "thumb": "images/examples/svg/treemap-obama.webp",
+    "entry": "demo/example/svg/treemap-obama/index.html"
   },
   {
     "tag": "svg/sankey-levels",
     "group": "svg",
-    "type": "sankey",
+    "type": "flow",
     "titleZh": "层级桑基图",
     "titleEn": "Sankey with Levels Setting",
     "descZh": "路径、图层与矢量布局",
@@ -2600,12 +1849,13 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/sankey-levels.webp"
+    "thumb": "images/examples/svg/sankey-levels.webp",
+    "entry": "demo/example/svg/sankey-levels/index.html"
   },
   {
     "tag": "svg/sankey-energy",
     "group": "svg",
-    "type": "sankey",
+    "type": "flow",
     "titleZh": "渐变桑基图",
     "titleEn": "Gradient Edge",
     "descZh": "路径、图层与矢量布局",
@@ -2613,51 +1863,13 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/sankey-energy.webp"
-  },
-  {
-    "tag": "svg/sankey-nodeAlign-left",
-    "group": "svg",
-    "type": "sankey",
-    "titleZh": "左对齐桑基图",
-    "titleEn": "Node Align Left in Sankey",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG"
-    ],
-    "thumb": "images/examples/svg/sankey-nodeAlign-left.webp"
-  },
-  {
-    "tag": "svg/sankey-nodeAlign-right",
-    "group": "svg",
-    "type": "sankey",
-    "titleZh": "右对齐桑基图",
-    "titleEn": "Node Align Right in Sankey",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG"
-    ],
-    "thumb": "images/examples/svg/sankey-nodeAlign-right.webp"
-  },
-  {
-    "tag": "svg/chord-simple",
-    "group": "svg",
-    "type": "chord",
-    "titleZh": "和弦图",
-    "titleEn": "Chord Diagram",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG"
-    ],
-    "thumb": "images/examples/svg/chord-simple.webp"
+    "thumb": "images/examples/svg/sankey-energy.webp",
+    "entry": "demo/example/svg/sankey-energy/index.html"
   },
   {
     "tag": "svg/chord-style",
     "group": "svg",
-    "type": "chord",
+    "type": "flow",
     "titleZh": "渐变和弦图",
     "titleEn": "Chord Diagram with Gradient",
     "descZh": "路径、图层与矢量布局",
@@ -2665,12 +1877,13 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/chord-style.webp"
+    "thumb": "images/examples/svg/chord-style.webp",
+    "entry": "demo/example/svg/chord-style/index.html"
   },
   {
     "tag": "svg/chord-lineStyle-color",
     "group": "svg",
-    "type": "chord",
+    "type": "flow",
     "titleZh": "连线和弦图",
     "titleEn": "Chord Line Style",
     "descZh": "路径、图层与矢量布局",
@@ -2678,38 +1891,13 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/chord-lineStyle-color.webp"
-  },
-  {
-    "tag": "svg/candlestick-simple",
-    "group": "svg",
-    "type": "candlestick",
-    "titleZh": "基础 K 线",
-    "titleEn": "Basic Candlestick",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG"
-    ],
-    "thumb": "images/examples/svg/candlestick-simple.webp"
-  },
-  {
-    "tag": "svg/custom-ohlc",
-    "group": "svg",
-    "type": "candlestick",
-    "titleZh": "OHLC 图",
-    "titleEn": "OHLC Chart",
-    "descZh": "路径、图层与矢量布局",
-    "descEn": "Paths, layers and vector layouts.",
-    "apis": [
-      "SVG"
-    ],
-    "thumb": "images/examples/svg/custom-ohlc.webp"
+    "thumb": "images/examples/svg/chord-lineStyle-color.webp",
+    "entry": "demo/example/svg/chord-lineStyle-color/index.html"
   },
   {
     "tag": "svg/candlestick-sh",
     "group": "svg",
-    "type": "candlestick",
+    "type": "other",
     "titleZh": "上证指数 K 线",
     "titleEn": "ShangHai Index",
     "descZh": "路径、图层与矢量布局",
@@ -2717,6 +1905,9 @@
     "apis": [
       "SVG"
     ],
-    "thumb": "images/examples/svg/candlestick-sh.webp"
+    "thumb": "images/examples/svg/candlestick-sh.webp",
+    "entry": "demo/example/svg/candlestick-sh/index.html"
   }
 ]
+
+

@@ -1,4 +1,4 @@
-import { Canvas, animation, getLoopColors } from "vislite";
+import { Canvas, animation } from "vislite";
 
 var indicators = ["销售额", "利润", "客流", "复购率", "客单价", "满意度"];
 
@@ -7,7 +7,7 @@ var series = [
     { name: "2026 年", values: [94, 80, 88, 72, 76, 90] }
 ];
 
-var colors = getLoopColors(series.length);
+var colors = ["#b9c6dc", "#3b6cf6"];
 
 var content = document.getElementById("content");
 var tooltip = window.createChartTooltip();
@@ -109,9 +109,9 @@ var render = function () {
 
         // 只给最新一年铺底色：两层半透明叠在一起会发灰
         drawPolygon(sPoints, {
-            fillStyle: s === series.length - 1 ? toRgba(colors[s], 0.22) : "rgba(0, 0, 0, 0)",
+            fillStyle: s === series.length - 1 ? toRgba(colors[s], 0.20) : toRgba(colors[s], 0.10),
             strokeStyle: colors[s],
-            lineWidth: 2
+            lineWidth: s === series.length - 1 ? 2.4 : 1.6
         }).fill().stroke();
 
         // 顶点
@@ -210,7 +210,9 @@ content.addEventListener("mouseleave", function () {
 });
 
 window.addEventListener("resize", function () {
+    // 尺寸变了必须重开一次 Canvas：backing store 还是旧宽高的话，新坐标会画到画布外
     layout();
+    painter = new Canvas(content);
     scale = 1;
     render();
 });

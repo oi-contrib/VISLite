@@ -1,156 +1,151 @@
 import { getWebGLContext, Shader, Buffer, Matrix4 } from "vislite";
+import OrbitCamera from "vislite/camera";
+import geometry from "vislite/geometry";
+import orbitControl from "vislite/orbit";
 
-var vertexSource = "attribute vec3 a_position;\n" +
-    "attribute vec3 a_color;\n" +
-    "uniform mat4 u_matrix;\n" +
-    "uniform float u_size;\n" +
-    "varying vec3 v_color;\n" +
-    "void main()\n" +
-    "{\n" +
-    "    vec4 temp = u_matrix * vec4(a_position, 1.0);\n" +
-    "    temp.z = -1.0 * temp.z;\n" +
-    "    float dist = 5.0;\n" +
-    "    gl_Position = vec4((dist + 1.0) * temp.x, (dist + 1.0) * temp.y, dist * (dist + temp.z) + 1.0 - dist * dist, temp.w * 2.0 * (dist + temp.z));\n" +
-    "    gl_PointSize = u_size;\n" +
-    "    v_color = a_color;\n" +
-    "}";
+// 渲染器（tools/webgl 下的公共工具）通过 window 拿这四个构造器，避免在 classic script 里重复 import
+window.getWebGLContext = getWebGLContext;
+window.Shader = Shader;
+window.Buffer = Buffer;
+window.Matrix4 = Matrix4;
+window.VLOrbit = orbitControl;
+window.VLCamera = OrbitCamera;
+window.VLGeometry = geometry;
 
-var fragmentSource = "precision mediump float;\n" +
-    "uniform float u_round;\n" +
-    "varying vec3 v_color;\n" +
-    "void main()\n" +
-    "{\n" +
-    "    if (u_round > 0.5) {\n" +
-    "        vec2 c = gl_PointCoord - vec2(0.5);\n" +
-    "        if (dot(c, c) > 0.25) discard;\n" +
-    "    }\n" +
-    "    gl_FragColor = vec4(v_color, 1.0);\n" +
-    "}";
+var L = window.WGLit;
+var G = window.WGGeometry;
+var C = window.WGColor;
+var mix = C.mixColor;
+var TAU = C.TAU;
 
-var radius = 0.78;
-var points = [];
+var RADIUS = 0.78;
 
-// Fibonacci 球面均匀取点，颜色随纬度从冷到暖
-var count = 620;
-for (var i = 0; i < count; i++) {
-    var y = 1 - (i / (count - 1)) * 2;
+// ---------- 场景 ----------
+var scene = window.WGScene.create(document.getElementById("content"), {
+    clear: [0.973, 0.980, 0.992],
+    camera: { scale: 1.30, rx: -0.28, oy: -0.02, speed: 0.0022 }
+});
+
+// ---------- 球体：按真实海岸线上海陆色，海按纬度分层，陆按干燥度分植被与荒漠 ----------
+function smoothstep(a, b, x) {
+    var t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+}
+
+var globe = L.sphere(240, 480, RADIUS, function (lat, lon) {
+    var latD = lat * 180 / Math.PI, lonD = lon * 180 / Math.PI;
+    var cover = window.WGLand.sample(latD, lonD);
+    var land = smoothstep(0.28, 0.52, cover);            // 海岸线收一点，避免糊成一片
+
+    // 海：赤道浅、两极深
+    var sea = mix([0.16, 0.42, 0.66], [0.03, 0.13, 0.32], Math.pow(Math.abs(latD) / 90, 0.75));
+    sea = mix(sea, [0.08, 0.27, 0.52], 0.40);
+
+    // 陆：赤道雨林 → 中纬草原 → 副热带荒漠 → 高纬冻土
+    var dry = Math.exp(-Math.pow((Math.abs(latD) - 24) / 10, 2));
+    var ground = mix([0.20, 0.44, 0.24], [0.44, 0.54, 0.30], dry * 0.7);
+    ground = mix(ground, [0.80, 0.71, 0.48], dry * 0.80);
+    ground = mix(ground, [0.42, 0.46, 0.40], smoothstep(50, 70, Math.abs(latD)) * 0.9);
+
+    // 海岸线一圈浅滩，海外缘才不会像剪贴画
+    var shelf = (1 - land) * smoothstep(0.10, 0.30, cover);
+    var color = mix(sea, [0.28, 0.60, 0.66], shelf * 0.55);
+    color = mix(color, ground, land);
+
+    // 冰盖：南极整片、北极只压岛缘
+    var ice = latD < -62 ? 1 : smoothstep(74, 84, Math.abs(latD)) * land;
+    color = mix(color, [0.94, 0.965, 1.0], Math.min(1, ice));
+
+    return color;
+});
+scene.lit(globe, { shine: 0.10 });
+
+
+// ---------- 经纬网：贴在球面外侧一点，避免与球面打架 ----------
+var gridPos = [], gridCol = [];
+var gridR = RADIUS * 1.004;
+for (var lat = -75; lat <= 75; lat += 15) {
+    var phi = lat * Math.PI / 180;
+    var ring = Math.cos(phi) * gridR, ry = Math.sin(phi) * gridR;
+    var pts = [];
+    for (var a = 0; a <= 120; a++) {
+        var th = a / 120 * TAU;
+        pts.push([Math.cos(th) * ring, ry, Math.sin(th) * ring]);
+    }
+    G.lineStrip(gridPos, gridCol, pts, [0.74, 0.88, 1], lat % 30 === 0 ? 0.30 : 0.15);
+}
+for (var mer = 0; mer < 360; mer += 15) {
+    var m0 = mer * Math.PI / 180, mp = [];
+    for (var s = -90; s <= 90; s += 5) {
+        var p0 = s * Math.PI / 180;
+        mp.push([Math.cos(p0) * Math.cos(m0) * gridR, Math.sin(p0) * gridR, Math.cos(p0) * Math.sin(m0) * gridR]);
+    }
+    G.lineStrip(gridPos, gridCol, mp, [0.74, 0.88, 1], mer % 45 === 0 ? 0.30 : 0.13);
+}
+scene.lines(gridPos, gridCol, 1);
+
+// ---------- 监测站点：Fibonacci 球面均匀取点，按纬度着色 ----------
+var COUNT = 620;
+var dotPos = [], dotCol = [];        // 逐顶点 RGB，给命中检测用
+var dotRGBA = [];                    // 带 alpha，给绘制用
+
+for (var i = 0; i < COUNT; i++) {
+    var y = 1 - (i / (COUNT - 1)) * 2;
     var r = Math.sqrt(1 - y * y);
     var theta = i * 2.399963229728653;
-
-    var x = Math.cos(theta) * r;
-    var z = Math.sin(theta) * r;
+    var x = Math.cos(theta) * r, z = Math.sin(theta) * r;
 
     var t = (y + 1) / 2;
-    var red = 0.18 + t * 0.78;
-    var green = 0.45 + Math.sin(t * Math.PI) * 0.28;
-    var blue = 0.9 - t * 0.62;
+    // 高纬冷蓝 → 中纬青绿 → 低纬暖橙 → 赤道附近玫红，四段过渡不出现脏色
+    var color;
+    if (t < 0.34) color = mix([0.22, 0.60, 0.96], [0.30, 0.86, 0.80], t / 0.34);
+    else if (t < 0.68) color = mix([0.30, 0.86, 0.80], [1.0, 0.74, 0.24], (t - 0.34) / 0.34);
+    else color = mix([1.0, 0.74, 0.24], [0.96, 0.34, 0.42], (t - 0.68) / 0.32);
 
-    points.push(x * radius, y * radius, z * radius, red, green, blue);
+    var rr = RADIUS * 1.012;
+    dotPos.push(x * rr, y * rr, z * rr);
+    dotCol.push(color[0], color[1], color[2]);
+    dotRGBA.push(color[0], color[1], color[2], 1);
 }
 
-// 经纬线
-var lines = [];
-var lineColor = [0.66, 0.74, 0.88];
-
-var pushLine = function (a, b) {
-    lines.push(a[0], a[1], a[2], lineColor[0], lineColor[1], lineColor[2]);
-    lines.push(b[0], b[1], b[2], lineColor[0], lineColor[1], lineColor[2]);
-};
-
-for (var lat = -60; lat <= 60; lat += 30) {
-    var phi = lat * Math.PI / 180;
-    var ringRadius = Math.cos(phi) * radius;
-    var ringY = Math.sin(phi) * radius;
-
-    for (var lon = 0; lon < 360; lon += 12) {
-        var a0 = lon * Math.PI / 180, a1 = (lon + 12) * Math.PI / 180;
-        pushLine(
-            [Math.cos(a0) * ringRadius, ringY, Math.sin(a0) * ringRadius],
-            [Math.cos(a1) * ringRadius, ringY, Math.sin(a1) * ringRadius]
-        );
-    }
+// 外层先铺一层放大的淡光点，再画实心点，站点看起来有光晕
+var halo = [];
+for (var h = 0; h < dotRGBA.length; h += 4) {
+    halo.push(dotRGBA[h], dotRGBA[h + 1], dotRGBA[h + 2], 0.20);
 }
+scene.points(dotPos.concat([]), halo, 1, 9, 2);
+scene.points(dotPos.concat([]), dotRGBA, 1, 4, 2);
 
-for (var meridian = 0; meridian < 360; meridian += 30) {
-    var m0 = meridian * Math.PI / 180;
-
-    for (var step = -90; step < 90; step += 10) {
-        var p0 = step * Math.PI / 180, p1 = (step + 10) * Math.PI / 180;
-        pushLine(
-            [Math.cos(p0) * Math.cos(m0) * radius, Math.sin(p0) * radius, Math.cos(p0) * Math.sin(m0) * radius],
-            [Math.cos(p1) * Math.cos(m0) * radius, Math.sin(p1) * radius, Math.cos(p1) * Math.sin(m0) * radius]
-        );
-    }
-}
-
-var el = document.getElementById("content");
-var gl = getWebGLContext(el, 1, "aspectFill");
-
-el.insertAdjacentHTML("beforeend",
-    "<div class=\"overlay\"><h3>全球站点分布</h3><p>按纬度着色 · 620 个监测点</p></div>");
-
-gl.enable(gl.DEPTH_TEST);
-gl.depthFunc(gl.LEQUAL);
-gl.clearColor(1, 1, 1, 1);
-
-var picker = window.createWebGLInteraction(gl, { el: el, distance: 5, Shader: Shader, Buffer: Buffer });
+// ---------- 悬停说明 ----------
+var picker = window.createWebGLInteraction(scene.gl, {
+    el: document.getElementById("content"),
+    Shader: Shader,
+    Buffer: Buffer
+});
 picker.add({
     id: "globe-scatter",
-    label: "监测点",
+    label: "监测站点",
     detail: "620 个站点 · 按纬度着色",
-    data: points,
+    data: L.interleave(dotPos, dotCol),
     stride: 6,
     mode: "points",
     instance: true,
-    pointSize: 5,
-    hitRadius: 7,
+    pointSize: 5.5,
+    hitRadius: 8,
     instanceLabel: function (index, world) {
-        var lat = Math.asin(Math.max(-1, Math.min(1, world[1] / radius))) * 180 / Math.PI;
-        return "站点 #" + (index + 1) + " · 纬度 " + lat.toFixed(1) + "°";
+        var lat = Math.asin(Math.max(-1, Math.min(1, world[1] / (RADIUS * 1.012)))) * 180 / Math.PI;
+        var lon = Math.atan2(world[2], world[0]) * 180 / Math.PI;
+        return "站点 #" + (index + 1) + " · " + lat.toFixed(1) + "° / " + lon.toFixed(1) + "°";
     }
 });
 
-var shader = new Shader(gl).compile(vertexSource, fragmentSource).use();
-
-var a_position = gl.getAttribLocation(shader.program, "a_position");
-var a_color = gl.getAttribLocation(shader.program, "a_color");
-var u_matrix = gl.getUniformLocation(shader.program, "u_matrix");
-var u_size = gl.getUniformLocation(shader.program, "u_size");
-var u_round = gl.getUniformLocation(shader.program, "u_round");
-
-var buffer = new Buffer(gl).use();
-var angle = 0.8;
-
-var frame = function () {
-    angle += 0.0035;
-
-    var matrix = new Matrix4()
-        .scale(0.94, 0.94, 0.94)
-        .rotate(angle, 0, 1, 0)
-        .rotate(-0.42, 1, 0, 0);
-
+scene.onFrame(function (matrix) {
     picker.setMatrix(matrix.value());
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-
-    gl.uniformMatrix4fv(u_matrix, false, matrix.value());
-    gl.uniform1f(u_size, 1);
-    gl.uniform1f(u_round, 0);
-
-    // 经纬线
-    buffer.write(new Float32Array(lines)).divide(a_position, 3, 6, 0).divide(a_color, 3, 6, 3);
-    gl.drawArrays(gl.LINES, 0, lines.length / 6);
-
-    // 点云：大小随屏幕高度微调
-    gl.uniform1f(u_size, Math.max(2.5, el.clientHeight / 240));
-    gl.uniform1f(u_round, 1);
-    buffer.write(new Float32Array(points)).divide(a_position, 3, 6, 0).divide(a_color, 3, 6, 3);
-    gl.drawArrays(gl.POINTS, 0, points.length / 6);
-
     picker.render();
+});
 
-    requestAnimationFrame(frame);
-};
+scene.start();
 
-frame();
+
 
 

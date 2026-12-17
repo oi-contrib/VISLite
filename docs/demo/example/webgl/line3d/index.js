@@ -1,151 +1,136 @@
 import { getWebGLContext, Shader, Buffer, Matrix4 } from "vislite";
+import OrbitCamera from "vislite/camera";
+import geometry from "vislite/geometry";
+import orbitControl from "vislite/orbit";
+import pick from "vislite/pick";
 
-var vertexSource = "attribute vec3 a_position;\n" +
-    "uniform mat4 u_matrix;\n" +
-    "uniform float u_size;\n" +
-    "void main()\n" +
-    "{\n" +
-    "    vec4 temp = u_matrix * vec4(a_position, 1.0);\n" +
-    "    temp.z = -1.0 * temp.z;\n" +
-    "    float dist = 5.0;\n" +
-    "    gl_Position = vec4((dist + 1.0) * temp.x, (dist + 1.0) * temp.y, dist * (dist + temp.z) + 1.0 - dist * dist, temp.w * 2.0 * (dist + temp.z));\n" +
-    "    gl_PointSize = u_size;\n" +
-    "}";
+// 公共工具（tools/webgl）通过 window 拿这些能力，避免在 classic script 里重复 import：
+// Matrix4 / Shader / Buffer 是绘图基础，轨道手势（orbit）与屏幕拾取（pick）直接用 vislite 子模块
+window.getWebGLContext = getWebGLContext;
+window.Shader = Shader;
+window.Buffer = Buffer;
+window.Matrix4 = Matrix4;
+window.VLOrbit = orbitControl;
+window.VLCamera = OrbitCamera;
+window.VLGeometry = geometry;
+window.VLPick = pick;
 
-var fragmentSource = "precision mediump float;\n" +
-    "uniform vec4 u_color;\n" +
-    "uniform float u_round;\n" +
-    "void main()\n" +
-    "{\n" +
-    "    if (u_round > 0.5) {\n" +
-    "        vec2 c = gl_PointCoord - vec2(0.5);\n" +
-    "        if (dot(c, c) > 0.25) discard;\n" +
-    "    }\n" +
-    "    gl_FragColor = u_color;\n" +
-    "}";
+var L = window.WGLit;
+var G = window.WGGeometry;
 
-var series = [
-    { name: "华东", color: [0.23, 0.42, 0.96], offset: -0.38, phase: 0.0 },
-    { name: "华南", color: [0.25, 0.75, 0.56], offset: 0.0, phase: 1.1 },
-    { name: "华北", color: [0.96, 0.62, 0.2], offset: 0.38, phase: 2.2 }
+var SERIES = [
+    { name: "华东", color: [0.20, 0.40, 0.94], z: -0.62, phase: 0.0 },
+    { name: "华南", color: [0.16, 0.72, 0.52], z: 0.0, phase: 1.1 },
+    { name: "华北", color: [0.98, 0.60, 0.16], z: 0.62, phase: 2.2 }
 ];
 
-var pointsPerLine = 26;
+var NODE = 26;
+var X0 = -1.35, X1 = 1.35, BASE = -0.62;
 
-series.forEach(function (item) {
-    item.positions = [];
-    item.markers = [];
+var scene = window.WGScene.create(document.getElementById("content"), {
+    clear: [0.972, 0.976, 0.988],
+    camera: { scale: 0.94, rx: 0.45, oy: -0.04, speed: 0.0016 }
+});
 
-    for (var i = 0; i < pointsPerLine; i++) {
-        var x = -1 + i * 2 / (pointsPerLine - 1);
-        var y = -0.35 + Math.sin(i * 0.52 + item.phase) * 0.28 + 0.1 * Math.cos(i * 0.9);
-
-        item.positions.push(x, y, item.offset);
-        item.markers.push(x, y, item.offset);
+// ---------- 数据点：缓慢起伏的三条趋势 ----------
+SERIES.forEach(function (item) {
+    item.points = [];
+    for (var i = 0; i < NODE; i++) {
+        var t = i / (NODE - 1);
+        // 以原点为纵向中心起伏，画面里曲线才不会整条压在下方
+        var y = Math.sin(i * 0.52 + item.phase) * 0.30
+            + 0.12 * Math.cos(i * 0.9);
+        item.points.push([X0 + (X1 - X0) * t, y, item.z]);
     }
 });
 
-// 底面网格
-var grid = [];
-var gridColor = [0.86, 0.9, 0.96];
+// ---------- 曲线：Catmull-Rom 加密成平滑路径，再拉成有粗细的圆管 ----------
+function smooth(points, per) {
+    var out = [];
+    var at = function (i) { return points[Math.max(0, Math.min(points.length - 1, i))]; };
 
-var pushLine = function (a, b) {
-    grid.push(a[0], a[1], a[2], gridColor[0], gridColor[1], gridColor[2]);
-    grid.push(b[0], b[1], b[2], gridColor[0], gridColor[1], gridColor[2]);
-};
-
-for (var z = -0.5; z <= 0.51; z += 0.25) {
-    for (var x = -1; x < 1; x += 0.25) {
-        pushLine([x, -0.8, z], [x + 0.25, -0.8, z]);
+    for (var i = 0; i < points.length - 1; i++) {
+        var p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+        for (var s = 0; s < per; s++) {
+            var t = s / per, t2 = t * t, t3 = t2 * t;
+            var f = function (k) {
+                return 0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t
+                    + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2
+                    + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3);
+            };
+            out.push([f(0), f(1), f(2)]);
+        }
     }
+    out.push(points[points.length - 1]);
+    return out;
 }
 
-for (var gx = -1; gx <= 1.01; gx += 0.5) {
-    for (var gz = -0.5; gz < 0.5; gz += 0.25) {
-        pushLine([gx, -0.8, gz], [gx, -0.8, gz + 0.25]);
-    }
+var tubes = [], nodes = [];
+
+SERIES.forEach(function (item) {
+    var path = smooth(item.points, 10);
+
+    tubes.push(L.tube(path, function () { return 0.032; },
+        function (t) {
+            var k = 0.86 + 0.14 * Math.sin(Math.PI * Math.min(1, Math.max(0, t)));
+            return [item.color[0] * k, item.color[1] * k, item.color[2] * k];
+        }, 16));
+
+    // 数据点：小球 + 稍微提亮，看起来像串起来的珠子
+    item.points.forEach(function (p) {
+        nodes.push(L.transform(
+            L.sphere(10, 14, 0.055, function () {
+                return [Math.min(1, item.color[0] + 0.22), Math.min(1, item.color[1] + 0.22), Math.min(1, item.color[2] + 0.22)];
+            }),
+            [1, 1, 1], p
+        ));
+    });
+});
+
+scene.lit(L.merge(tubes), { shine: 0.85 });
+scene.lit(L.merge(nodes), { shine: 1.1 });
+
+// ---------- 底面：网格 + 三条竖向基准线，撑住三维空间感 ----------
+var gp = [], gc = [];
+var gridColor = [0.60, 0.68, 0.84];
+var FY = -0.78;
+
+for (var zz = -0.9; zz <= 0.91; zz += 0.36) {
+    G.lineStrip(gp, gc, [[-1.5, FY, zz], [1.5, FY, zz]], gridColor, 0.34);
 }
-
-// 三条竖向基准线
-for (var s = -1; s <= 1; s++) {
-    pushLine([s, -0.8, -0.5], [s, -0.8, 0.5]);
+for (var xx = -1.5; xx <= 1.51; xx += 0.3) {
+    G.lineStrip(gp, gc, [[xx, FY, -0.9], [xx, FY, 0.9]], gridColor, 0.34);
 }
+scene.lines(gp, gc, 0.9);
 
-var el = document.getElementById("content");
-var gl = getWebGLContext(el, 1, "aspectFill");
+// 每条曲线到地面的投影，提示"高度"这一维
+var tp = [], tc = [];
+SERIES.forEach(function (item) {
+    var drop = item.points.map(function (p) { return [p[0], FY, p[2]]; });
+    G.lineStrip(tp, tc, drop, item.color, 0.34);
+});
+scene.lines(tp, tc, 0.8);
 
-el.insertAdjacentHTML("beforeend",
-    "<div class=\"overlay\"><h3>三地月度趋势</h3><p>3D 折线 · 单位：万元</p></div>" +
-    "<div class=\"legend\">" +
-    "<span><i style=\"background:#3b6cf6\"></i>华东</span>" +
-    "<span><i style=\"background:#3fbf8f\"></i>华南</span>" +
-    "<span><i style=\"background:#f59e33\"></i>华北</span>" +
-    "</div>");
-
-gl.enable(gl.DEPTH_TEST);
-gl.depthFunc(gl.LEQUAL);
-gl.clearColor(1, 1, 1, 1);
-
-var picker = window.createWebGLInteraction(gl, { el: el, distance: 5, Shader: Shader, Buffer: Buffer });
-series.forEach(function (item) {
+// ---------- 悬停说明 ----------
+var picker = window.createWebGLInteraction(scene.gl, {
+    el: document.getElementById("content"),
+    Shader: Shader,
+    Buffer: Buffer
+});
+SERIES.forEach(function (item, i) {
     picker.add({
         id: "line3d-" + item.name,
         label: item.name,
         detail: "26 个数据点 · 单位：万元",
-        data: item.positions,
-        stride: 3,
-        mode: "line-strip"
+        data: L.interleave(tubes[i].pos, tubes[i].col),
+        stride: 6,
+        mode: "triangles"
     });
 });
 
-var shader = new Shader(gl).compile(vertexSource, fragmentSource).use();
-
-var a_position = gl.getAttribLocation(shader.program, "a_position");
-var u_matrix = gl.getUniformLocation(shader.program, "u_matrix");
-var u_color = gl.getUniformLocation(shader.program, "u_color");
-var u_size = gl.getUniformLocation(shader.program, "u_size");
-var u_round = gl.getUniformLocation(shader.program, "u_round");
-
-var buffer = new Buffer(gl).use();
-var angle = -0.5;
-
-var frame = function () {
-    angle += 0.002;
-
-    var matrix = new Matrix4()
-        .scale(0.94, 0.94, 0.94)
-        .rotate(angle, 0, 1, 0)
-        .rotate(-0.5, 1, 0, 0);
-
+scene.onFrame(function (matrix) {
     picker.setMatrix(matrix.value());
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-
-    gl.uniformMatrix4fv(u_matrix, false, matrix.value());
-    gl.uniform1f(u_size, 1);
-    gl.uniform1f(u_round, 0);
-    gl.uniform4f(u_color, gridColor[0], gridColor[1], gridColor[2], 1);
-    buffer.write(new Float32Array(grid)).divide(a_position, 3, 6, 0);
-    gl.drawArrays(gl.LINES, 0, grid.length / 6);
-
-    for (var i = 0; i < series.length; i++) {
-        var item = series[i];
-
-        gl.uniform4f(u_color, item.color[0], item.color[1], item.color[2], 1);
-        buffer.write(new Float32Array(item.positions)).divide(a_position, 3, 3, 0);
-        gl.drawArrays(gl.LINE_STRIP, 0, item.positions.length / 3);
-
-        gl.uniform1f(u_size, 6);
-        gl.uniform1f(u_round, 1);
-        buffer.write(new Float32Array(item.markers)).divide(a_position, 3, 3, 0);
-        gl.drawArrays(gl.POINTS, 0, item.markers.length / 3);
-        gl.uniform1f(u_size, 1);
-        gl.uniform1f(u_round, 0);
-    }
-
     picker.render();
+});
 
-    requestAnimationFrame(frame);
-};
-
-frame();
-
+scene.start();

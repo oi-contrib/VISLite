@@ -1,4 +1,18 @@
 import { getWebGLContext, Shader, Buffer, Matrix4 } from "vislite";
+import OrbitCamera from "vislite/camera";
+import geometry from "vislite/geometry";
+import orbitControl from "vislite/orbit";
+import pick from "vislite/pick";
+
+// 公共工具（tools/webgl）通过 window 拿这些能力，避免在 classic script 里重复 import
+window.getWebGLContext = getWebGLContext;
+window.Shader = Shader;
+window.Buffer = Buffer;
+window.Matrix4 = Matrix4;
+window.VLOrbit = orbitControl;
+window.VLCamera = OrbitCamera;
+window.VLGeometry = geometry;
+window.VLPick = pick;
 
 var vertexSource = "attribute vec3 a_position;\n" +
     "attribute vec3 a_color;\n" +
@@ -8,10 +22,7 @@ var vertexSource = "attribute vec3 a_position;\n" +
     "varying vec3 v_color;\n" +
     "void main()\n" +
     "{\n" +
-    "    vec4 temp = u_matrix * vec4(a_position, 1.0);\n" +
-    "    temp.z = -1.0 * temp.z;\n" +
-    "    float dist = 5.0;\n" +
-    "    gl_Position = vec4((dist + 1.0) * temp.x, (dist + 1.0) * temp.y, dist * (dist + temp.z) + 1.0 - dist * dist, temp.w * 2.0 * (dist + temp.z));\n" +
+    "    gl_Position = u_matrix * vec4(a_position, 1.0);\n" +
     "    gl_PointSize = u_size * a_size;\n" +
     "    v_color = a_color;\n" +
     "}";
@@ -35,7 +46,7 @@ var random = function () {
 
 var points = [];
 var arms = 4;
-var count = 3400;
+var count = 6200;
 
 var colorOf = function (t) {
     // 核心暖白 → 中段橙红 → 外缘蓝紫
@@ -62,14 +73,14 @@ for (var i = 0; i < count; i++) {
     var arm = i % arms;
     var t = Math.pow(random(), 1.75);
     var radius = 0.045 + t * 0.96;
-    var angle = radius * 7.6 + arm * Math.PI * 2 / arms + (random() + random() - 1) * 0.5;
-    var spread = 0.018 + t * 0.055;
+    var angle = radius * 7.6 + arm * Math.PI * 2 / arms + (random() + random() - 1) * 0.22;
+    var spread = 0.012 + t * 0.040;
 
     var x = Math.cos(angle) * radius + (random() - 0.5) * spread;
     var z = Math.sin(angle) * radius + (random() - 0.5) * spread;
     var y = (random() + random() - 1) * (0.07 - t * 0.055);
 
-    pushStar(x, y, z, colorOf(t), 1.9 + random() * 1.7);
+    pushStar(x, y, z, colorOf(t), 2.0 + random() * 1.4 - t * 0.7);
 }
 
 // 星系核心：几层柔光叠加
@@ -78,20 +89,33 @@ pushStar(0, 0, 0, [1.0, 0.8, 0.5], 26);
 pushStar(0, 0.01, 0, [1.0, 0.86, 0.6], 60);
 
 var el = document.getElementById("content");
-el.insertAdjacentHTML("beforeend",
-    "<div class=\"overlay\" style=\"color:#eef4ff\"><h3 style=\"color:#ffffff\">旋涡星系</h3><p style=\"color:rgba(226,236,255,0.66)\">3400 个粒子 · 四条旋臂</p></div>");
 
 var gl = getWebGLContext(el, 1, "aspectFill");
+
+// 相机与手势都用 vislite：OrbitCamera 管球坐标，orbitControl 管拖拽与滚轮
+var camera = new OrbitCamera({
+    target: [0, 0, 0],
+    distance: 4.0,
+    theta: 0,
+    phi: Math.PI / 2,
+    fov: Math.PI / 4,
+    near: 0.1,
+    far: 100
+});
+orbitControl(gl.canvas, camera, {
+    minDistance: 4.0 / 2.8,
+    maxDistance: 4.0 / 0.5
+});
 gl.disable(gl.DEPTH_TEST);
 gl.enable(gl.BLEND);
 gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 gl.clearColor(0.028, 0.042, 0.1, 1);
 
-var picker = window.createWebGLInteraction(gl, { el: el, distance: 5, Shader: Shader, Buffer: Buffer });
+var picker = window.createWebGLInteraction(gl, { el: el, Shader: Shader, Buffer: Buffer });
 picker.add({
     id: "galaxy",
     label: "旋涡星系",
-    detail: "3400 个粒子 · 四条旋臂",
+    detail: "6200 个粒子 · 四条旋臂",
     data: points,
     stride: 7,
     mode: "points",
@@ -117,12 +141,20 @@ var buffer = new Buffer(gl).use();
 var angle = 0.0;
 
 var frame = function () {
+    var viewport = gl.getParameter(gl.VIEWPORT);
+    var aspect = viewport[3] > 0 ? viewport[2] / viewport[3] : 1;
+
     angle += 0.0022;
 
-    var matrix = new Matrix4()
-        .scale(0.9, 0.9, 0.9)
+    // 星系偏小的话整屏都是空的，放大到差不多铺满画幅
+    var model = new Matrix4()
+        .scale(1.24, 1.24, 1.24)
         .rotate(angle, 0, 1, 0)
         .rotate(-0.58, 1, 0, 0);
+
+    // 视图矩阵来自 vislite/camera：拖拽改的是 theta / phi，模型只负责自转
+    camera.aspect = aspect;
+    var matrix = camera.matrix().multiply(model.value(), true);
 
     picker.setMatrix(matrix.value());
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -142,3 +174,5 @@ var frame = function () {
 };
 
 frame();
+
+

@@ -59,3 +59,12 @@ canvas, svg {
     border-radius: 50%;
     margin-right: 6px;
 }
+
+/* 标题 / 图例浮在 WebGL 画布之上 */
+.head,
+.overlay,
+.legend {
+    z-index: 5;
+}
+
+

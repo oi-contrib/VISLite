@@ -182,6 +182,8 @@ content.addEventListener("mouseleave", function () {
 
 // 容器尺寸变化后重算布局
 window.addEventListener("resize", function () {
+    // 先把画布按新尺寸重建，否则新坐标会落在旧缓冲区外面
     layout();
+    painter = new Canvas(content);
     render(1);
 });

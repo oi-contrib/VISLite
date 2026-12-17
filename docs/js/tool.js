@@ -170,24 +170,35 @@ window.addEventListener("resize", function () {
 });
 
 // 请求数据
+// 缓存键带版本号：示例源码结构大改（例如工具文件改名/拆分）时改这个数字，旧缓存自动失效
+var SOURCE_CACHE_VERSION = "v2";
+
 function fetchData(url) {
+    var cacheKey = "cache://" + SOURCE_CACHE_VERSION + "/" + url;
     return new Promise(function (resolve, reject) {
-        var cacheData = sessionStorage.getItem("cache://" + url);
+        var cacheData = sessionStorage.getItem(cacheKey);
         if (window.needCache && cacheData) {
             resolve(cacheData);
         } else {
+            // 示例源码改成"改了就要看到"：带 no-store，避免浏览器把旧 HTML 当成新鲜缓存，
+            // 出现「页面引用的公共脚本已不存在」之类的空白示例
             fetch(url, {
-                method: "GET"
+                method: "GET",
+                cache: "no-store"
             }).then(function (res) {
                 if (res.status === 200) {
                     return res.text();
                 } else {
-                    return Promise.reject(res.json());
+                    // 非 200 时先把响应体读完再拒绝：直接 reject(res.json()) 会在响应是 HTML 时
+                    // 产生一个没人处理的 JSON 解析异常（控制台里的 Uncaught SyntaxError）
+                    return res.text().then(function () {
+                        return Promise.reject(new Error("HTTP " + res.status + ": " + url));
+                    });
                 }
             }).then(function (res) {
 
                 if (window.needCache) {
-                    sessionStorage.setItem("cache://" + url, res);
+                    sessionStorage.setItem(cacheKey, res);
                 }
 
                 resolve(res);
@@ -199,20 +210,31 @@ function fetchData(url) {
 }
 
 function compilerImport(source, isOnline) {
+    // 根据开发环境和生产环境区别lib地址
+    var libSrc = isOnline ? "https://cdn.jsdelivr.net/npm/vislite@" + window.VISLite_system.version + "/lib/" : "../lib/";
+
+    // 子路径模块（vislite/geometry、vislite/camera 等），产物是默认导出的一个对象/类
+    //   import { torus } from "vislite/geometry"
+    //   import OrbitCamera from "vislite/camera"
+    source = source.replace(/import\s*\{([^}]+)\}\s*from\s*(["'])vislite\/([A-Za-z0-9_-]+)\2;?/g, function (match, names, quote, sub) {
+        var alias = "__vislite_" + sub.replace(/[^A-Za-z0-9_]/g, "_");
+        var code = "import " + alias + " from '" + libSrc + sub + "/index.es.js';\n";
+        names.split(",").forEach(function (name) {
+            name = name.trim();
+            if (name) code += "var " + name + " = " + alias + "." + name + ";\n";
+        });
+        return code;
+    });
+
+    source = source.replace(/import\s+([A-Za-z0-9_$]+)\s*from\s*(["'])vislite\/([A-Za-z0-9_-]+)\2;?/g, function (match, name, quote, sub) {
+        return "import " + name + " from '" + libSrc + sub + "/index.es.js';";
+    });
+
+    // 主包：把 import { A, B } from "vislite" 拆成逐个子模块
     var execResult = /import *\{([^}]+)\} *from *(["'])vislite\2;?/.exec(source);
     if (!execResult) {
         return source;
     }
-
-    // 根据开发环境和生产环境区别lib地址
-    var libSrc = isOnline ? "https://cdn.jsdelivr.net/npm/vislite@" + window.VISLite_system.version + "/lib/" : "../lib/";
-
-    // var items = execResult[1].trim().split(","), item, index, importCode = "import '" + libSrc + "index.umd.min.js';";
-    // for (index = 0; index < items.length; index++) {
-    //     item = items[index].trim();
-
-    //     importCode += "var " + item + " = window.VISLite." + item + ";\n"
-    // }
 
     var items = execResult[1].trim().split(","), item, index, importCode = "";
     for (index = 0; index < items.length; index++) {
@@ -244,10 +266,13 @@ function inlineToolScripts(source) {
 
         (function (item) {
 
-            // 只处理工程内的公共工具脚本（./tools/ 开头），外链脚本保持原样
-            if (!/^\.\/tools\//.test(item.src)) return;
+            // 只处理工程内的公共工具脚本，外链脚本保持原样。
+            // 示例可能位于 ./demo/course/ 这类子目录，引用会写成 ../../tools/xxx.js，
+            // 先去掉开头的 ./ 与 ../ 再判断，并统一用相对 docs 根的路径读取
+            var clean = item.src.replace(/^(?:\.\.?\/)+/, "");
+            if (!/^tools\//.test(clean)) return;
 
-            tasks.push(fetchData(item.src).then(function (code) {
+            tasks.push(fetchData("./" + clean).then(function (code) {
                 return {
                     tag: item.tag,
                     code: "<script>\n" + code.replace(/<\/script>/gi, "<\\/script>") + "\n</script>"
@@ -296,12 +321,14 @@ function getFileName(path) {
 }
 
 // 读取示例：优先「目录 + 多文件」，找不到再退回旧的单文件 .html
-function loadExampleSource(examplePath) {
+// entryPath 可选：examples.json 里记录的准确入口（相对 docs），传了就不再试探，避免无谓的 404
+function loadExampleSource(examplePath, entryPath) {
     var baseDir = "./demo/" + examplePath + "/";
-    var entryUrl = baseDir + "index.html";
+    var entryUrl = entryPath ? "./" + entryPath : baseDir + "index.html";
+    var legacyUrl = entryPath ? "./" + entryPath : "./demo/" + examplePath + ".html";
 
     var loadLegacy = function () {
-        return fetchData("./demo/" + examplePath + ".html").then(function (html) {
+        return fetchData(legacyUrl).then(function (html) {
             return inlineToolScripts(html).then(function (data) {
                 return {
                     legacy: true,
@@ -310,7 +337,7 @@ function loadExampleSource(examplePath) {
                     replacements: [],
                     files: [{
                         name: getFileName(examplePath) + ".html",
-                        path: "./demo/" + examplePath + ".html",
+                        path: legacyUrl,
                         lang: "html",
                         role: "entry",
                         code: data
@@ -320,7 +347,12 @@ function loadExampleSource(examplePath) {
         });
     };
 
-    return fetch(entryUrl).then(function (res) {
+    // 指定的入口本身就是单文件示例时，直接走旧的处理方式（整页编译 import）
+    if (entryPath && !/\/index\.html$/.test(entryPath)) return loadLegacy();
+
+    // 入口 HTML 也带 no-store：否则浏览器会按「启发式缓存」返回旧的示例页，
+    // 出现示例引用已删除脚本、页面空白这类问题
+    return fetch(entryUrl, { cache: "no-store" }).then(function (res) {
         if (res.status !== 200) throw new Error("example not found");
         return res.text();
     }).then(function (html) {
@@ -399,7 +431,7 @@ function loadExampleSource(examplePath) {
             };
         });
 
-    }).catch(loadLegacy);
+    }).catch(entryPath ? function (error) { throw error; } : loadLegacy);
 }
 
 // 把多文件合成为「一份可以直接运行的 HTML」
@@ -429,6 +461,13 @@ function buildExampleBundle(source, isOnline, asDocument) {
     // 兼容旧的单文件示例：import 直接写在 HTML 里
     if (source.legacy) html = compilerImport(html, isOnline);
 
+    // 无头截图（&bare=1）时浏览器不会跑 requestAnimationFrame，动画会停在首帧，
+    // 这里换成 setTimeout 驱动，让动画在虚拟时间里快进到结束帧，截图才是成图
+    if (!asDocument && window.__bareShotMode) {
+        html = "<script>(function(){window.__bareShotMode=true;var t0=Date.now();window.requestAnimationFrame=function(cb){return setTimeout(function(){cb(Date.now()-t0);},16);};window.cancelAnimationFrame=function(id){clearTimeout(id);};})();<\/script>"
+            + html;
+    }
+
     if (asDocument) {
         html = "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n"
             + "<meta charset=\"utf-8\">\n"
@@ -440,9 +479,24 @@ function buildExampleBundle(source, isOnline, asDocument) {
     return html;
 }
 
-// 生成底部统一内容
-function getFooterTemplate(path) {    path = "https://github.com/oi-contrib/VISLite/edit/master/" + path.replace('pages/example', 'examples');
-    return '<br /><a class="to-editor-btn" href="' + path + '" target="_blank"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>在 GitHub 上编辑此页</a>';
+// 正文里的链接统一在新标签页打开
+// 覆盖两类：站内路由（以 "#/" 开头，例如 #/course/webgl-globe）和外部链接；
+// 页内锚点（#chapter）、按钮、已经声明 target 的元素都保持原样。
+function openLinksInNewTab(root) {
+    var links = root.getElementsByTagName('a'), i;
+    for (i = 0; i < links.length; i++) {
+        var href = links[i].getAttribute('href') || '';
+        if (!href) continue;
+
+        var isRoute = href.indexOf('#/') === 0;
+        var isExternal = /^(https?:)?\/\//.test(href);
+        if (!isRoute && !isExternal) continue;
+
+        if (!links[i].getAttribute('target')) {
+            links[i].setAttribute('target', '_blank');
+            links[i].setAttribute('rel', 'noopener');
+        }
+    }
 }
 
 // 获取样式
@@ -481,4 +535,167 @@ function bindDragMove(el) {
         isDown = false;
     });
 
+}
+
+// ============================================================
+// 加载态：骨架屏
+// 点击菜单的瞬间先放骨架屏，等 fetch 回来再换成真正的内容
+// ============================================================
+
+// 骨架屏最短展示时长（毫秒）：命中 sessionStorage 缓存时请求几乎瞬时返回，
+// 直接换内容会「闪一下」，这里补足到这个时长再渲染，速度感更自然
+var LOADING_MIN_TIME = 180;
+
+// 正文骨架：贴合文档版式（标题、摘要、段落、代码块、二级标题）
+function createContentSkeleton() {
+    var el = document.createElement("div");
+    el.className = "page-skeleton sk-content";
+    el.innerHTML =
+        '<div class="sk-bar sk-title"></div>' +
+        '<div class="sk-bar sk-sub"></div>' +
+        '<div class="sk-bar sk-line w-100"></div>' +
+        '<div class="sk-bar sk-line w-92"></div>' +
+        '<div class="sk-bar sk-line w-84"></div>' +
+        '<div class="sk-bar sk-block"></div>' +
+        '<div class="sk-bar sk-h2"></div>' +
+        '<div class="sk-bar sk-line w-100"></div>' +
+        '<div class="sk-bar sk-line w-92"></div>' +
+        '<div class="sk-bar sk-line w-70"></div>' +
+        '<div class="sk-bar sk-line w-58"></div>';
+    return el;
+}
+
+// 一级菜单骨架：分组标题 + 深浅不一的条目，看起来像一个正在展开的目录
+function createMenuSkeleton() {
+    var el = document.createElement("div");
+    el.className = "page-skeleton sk-menu";
+
+    // group: 分组标题；indent: 二级条目（缩进）
+    var spec = [
+        { group: true, w: 34 },
+        { w: 58 }, { w: 74 }, { w: 46 }, { w: 66 },
+        { group: true, w: 28 },
+        { w: 62 }, { w: 80 }, { w: 52 }, { w: 68 }, { w: 44 },
+        { group: true, w: 32 },
+        { w: 56 }, { w: 72 }, { w: 48 }
+    ], i, item, bar;
+
+    for (i = 0; i < spec.length; i++) {
+        item = spec[i];
+        bar = document.createElement("div");
+        bar.style.width = item.w + "%";
+
+        if (item.group) {
+            bar.className = "sk-bar sk-group";
+        } else {
+            bar.className = "sk-bar sk-row";
+            if (item.indent) bar.style.marginLeft = "16px";
+        }
+
+        el.appendChild(bar);
+    }
+
+    return el;
+}
+
+// 解释说明弹窗骨架：面板窄，用更小的一套
+function createTextSkeleton() {
+    var el = document.createElement("div");
+    el.className = "page-skeleton sk-text";
+    el.innerHTML =
+        '<div class="sk-bar sk-title"></div>' +
+        '<div class="sk-bar sk-line w-100"></div>' +
+        '<div class="sk-bar sk-line w-92"></div>' +
+        '<div class="sk-bar sk-line w-70"></div>' +
+        '<div class="sk-bar sk-block"></div>' +
+        '<div class="sk-bar sk-line w-100"></div>' +
+        '<div class="sk-bar sk-line w-84"></div>' +
+        '<div class="sk-bar sk-line w-58"></div>';
+    return el;
+}
+
+function createSkeleton(type) {
+    if (type === "menu") return createMenuSkeleton();
+    if (type === "text") return createTextSkeleton();
+    return createContentSkeleton();
+}
+
+// 在容器里放骨架屏，并记录开始时间（用于最短展示时长）
+// type: content（正文，默认）/ menu（一级菜单）/ text（弹窗）
+function showLoading(el, type) {
+    if (!el) return;
+
+    el.innerHTML = "";
+    el.appendChild(createSkeleton(type || "content"));
+    el.setAttribute("aria-busy", "true");
+    el.setAttribute("aria-live", "polite");
+    el.__loadingStart = +new Date();
+}
+
+// 内容已经渲染进容器，撤掉加载态标记
+function clearLoading(el) {
+    if (!el) return;
+
+    el.removeAttribute("aria-busy");
+    el.__loadingStart = 0;
+}
+
+// 把「请求完成」和「骨架屏最短展示」绑在一起：
+// 返回的 Promise 在两者都满足后才 resolve，值为请求结果本身。
+// 请求慢时不额外等待，请求快时也不会闪一下。
+function afterLoading(el, promise) {
+    var start = el && el.__loadingStart ? el.__loadingStart : 0;
+    var rest = start ? LOADING_MIN_TIME - (+new Date() - start) : 0;
+
+    if (rest <= 0) return promise;
+
+    return Promise.all([
+        promise,
+        new Promise(function (resolve) {
+            setTimeout(resolve, rest);
+        })
+    ]).then(function (results) {
+        return results[0];
+    });
+}
+
+// 加载失败：就地换成错误提示，别把骨架屏永远留在页面上
+// onRetry 可选：传了就在提示下面放一个「重试」按钮
+function showLoadError(el, text, onRetry) {
+    if (!el) return;
+
+    clearLoading(el);
+
+    var boxEl = document.createElement("div");
+    boxEl.className = "page-load-error";
+
+    var textEl = document.createElement("div");
+    textEl.className = "page-load-error-text";
+    textEl.textContent = text;
+    boxEl.appendChild(textEl);
+
+    if (typeof onRetry === "function") {
+        var btnEl = document.createElement("button");
+        btnEl.setAttribute("type", "button");
+        btnEl.className = "page-retry";
+        btnEl.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"></path>' +
+            '<path d="M21 3v5h-5"></path>' +
+            '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"></path>' +
+            '<path d="M3 21v-5h5"></path>' +
+            '</svg>' +
+            '<span class="zh-content">重试</span>' +
+            '<span class="en-content">Retry</span>';
+
+        btnEl.addEventListener("click", function () {
+            onRetry();
+        });
+
+        boxEl.appendChild(btnEl);
+    }
+
+    el.innerHTML = "";
+    el.appendChild(boxEl);
 }

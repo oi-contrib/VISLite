@@ -1466,6 +1466,13 @@ body.run-preview-mode .run-preview-close:hover {
     opacity: 1;
 }
 
+/* 纯预览（&bare=1）：给缩略图截图 / 嵌入用，去掉一切页面装饰 */
+body.run-bare-mode .run-preview-close,
+body.run-bare-mode .run-top,
+body.run-bare-mode .run-pane-head {
+    display: none !important;
+}
+
 /* 响应式 */
 @media (max-width: 1080px) {
     body.run-body {

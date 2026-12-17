@@ -5,7 +5,7 @@ body {
 .content {
     width: 100vw;
     height: 100vh;
-    background: #fff;
+    background: #07101d;
 }
 
 .head {
@@ -19,11 +19,20 @@ body {
     margin: 0;
     font-size: 18px;
     font-weight: 600;
-    color: #1f2d3d;
+    color: #e8f2ff;
 }
 
 .head p {
     margin: 6px 0 0;
     font-size: 12px;
-    color: #8c98a8;
+    color: #7f93ad;
 }
+
+/* 标题 / 图例浮在 WebGL 画布之上 */
+.head,
+.overlay,
+.legend {
+    z-index: 5;
+}
+
+

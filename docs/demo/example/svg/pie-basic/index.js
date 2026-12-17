@@ -38,17 +38,20 @@ for (var i = 0; i < data.length; i++) {
         .appendBoard("arc")
         .fillArc(cx, cy, 0, radius, start + 1, sweep - 2);
 
-    // 百分比标签放在扇形外侧
-    var mid = (start + sweep / 2) * Math.PI / 180;
-    var labelR = radius + 22;
-    var lx = cx + Math.cos(mid) * labelR;
-    var ly = cy + Math.sin(mid) * labelR;
+    // 占比够大的扇形把百分比写在扇面内，不再向外画，避免压到右侧图例和标题
+    var ratio = data[i].value / total;
+    if (ratio >= 0.08) {
+        var mid = (start + sweep / 2) * Math.PI / 180;
+        var labelR = radius * 0.68;
+        var lx = cx + Math.cos(mid) * labelR;
+        var ly = cy + Math.sin(mid) * labelR;
 
-    painter.config({
-        fontSize: 11,
-        fillStyle: "#5a6a7d",
-        textAlign: Math.cos(mid) >= 0 ? "left" : "right"
-    }).appendEl("text").fillText(Math.round(data[i].value / total * 100) + "%", lx, ly);
+        painter.config({
+            fontSize: 12,
+            fillStyle: "rgba(255,255,255,0.94)",
+            textAlign: "center"
+        }).appendEl("text").fillText(Math.round(ratio * 100) + "%", lx, ly);
+    }
 
     start += sweep;
 }

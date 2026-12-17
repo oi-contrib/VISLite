@@ -52,12 +52,16 @@ var layout = function () {
             end: end,
             startY: baseline - start / maxValue * box.height,
             endY: baseline - end / maxValue * box.height,
-            color: items[i].type === "total" ? "#5b6b82" : (items[i].value >= 0 ? "#3fbf8f" : "#e4635c")
+            color: items[i].type === "total" ? "#5b6b82" : (items[i].value >= 0 ? "#2fb587" : "#e4635c")
         });
     }
 };
 
 var render = function () {
+    renderInner();
+};
+
+var renderInner = function () {
     var width = content.clientWidth, height = content.clientHeight;
     var baseline = height - box.bottom;
     var i;
@@ -110,23 +114,45 @@ var render = function () {
         var top = Math.min(y0, y1);
         var heightValue = Math.abs(y0 - y1);
 
+        var isHover = hoverIndex === i;
+        var light = (function (hex) {
+            var n = parseInt(hex.slice(1), 16);
+            var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+            r += (255 - r) * 0.36; g += (255 - g) * 0.36; b += (255 - b) * 0.36;
+            var to = function (v) {
+                var s = Math.round(v).toString(16);
+                return s.length < 2 ? "0" + s : s;
+            };
+            return "#" + to(r) + to(g) + to(b);
+        })(bar.color);
+
+        var grad = painter.createLinearGradient(
+            bar.x, top,
+            bar.x, top + Math.max(heightValue, 0.5)
+        ).setColor(0, light).setColor(1, bar.color).value();
+
         painter.config({
-            fillStyle: bar.color,
-            rectRadius: [3, 3, 0, 0]
-        }).fillRect(bar.x, top, bar.width, Math.max(heightValue, 0.5));
+            fillStyle: grad,
+            rectRadius: 3,
+            shadowColor: "rgba(31,45,61," + (isHover ? "0.22" : "0") + ")",
+            shadowBlur: isHover ? 16 : 0
+        }).fillRect(bar.x, top, bar.width, Math.max(heightValue, 0.5))
+            .config({ shadowBlur: 0 });
 
         if (deepValue > 0.95) {
-            var labelY = bar.color === "#e4635c" ? top + heightValue + 14 : top - 12;
+            var isDown = items[i].value < 0;
+            var textValue = items[i].type === "total" ? bar.end : items[i].value;
+            var labelY = isDown ? top + heightValue + 15 : top - 13;
 
             painter.config({
-                fillStyle: bar.color === "#e4635c" ? "#c5463f" : "#2f8f6b",
+                fillStyle: isDown ? "#c5463f" : (items[i].type === "total" ? "#3d4a5c" : "#2f8f6b"),
                 fontSize: 11,
                 fontWeight: 600,
                 textAlign: "center",
                 textBaseline: "middle",
                 rectRadius: []
             }).fillText(
-                (items[i].type === "total" ? "" : (items[i].value > 0 ? "+" : "")) + (items[i].type === "total" ? bar.end : items[i].value),
+                (items[i].type === "total" ? "" : (textValue > 0 ? "+" : "")) + textValue,
                 bar.x + bar.width / 2,
                 labelY
             );
@@ -144,6 +170,13 @@ var doit = function () {
 
     deepValue = 0;
     render();
+
+    // 无头截图模式：rAF 不会走，直接画结束帧
+    if (window.__bareShotMode) {
+        deepValue = 1;
+        render();
+        return;
+    }
 
     stopAnimation = animation(function (deep) {
         deepValue = deep;

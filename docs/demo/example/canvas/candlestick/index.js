@@ -186,7 +186,9 @@ content.addEventListener("mouseleave", function () {
 });
 
 window.addEventListener("resize", function () {
+    // 重建画布，避免新坐标画到旧尺寸的缓冲区外
     layout();
+    painter = new Canvas(content);
     deepValue = 1;
     render();
 });

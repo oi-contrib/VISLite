@@ -5,53 +5,53 @@
         value: 39,
         children: [
             {
-                name: 'Grandpa',
+                name: '祖父',
                 value: 29,
                 children: [
                     {
-                        name: 'Uncle Leo',
+                        name: '里奥叔叔',
                         value: 15,
                         children: [
                             {
-                                name: 'Cousin Mary',
+                                name: '玛丽表姐',
                                 value: 5,
                                 children: [
                                     {
-                                        name: 'Jackson',
+                                        name: '杰克森',
                                         value: 2
                                     }
                                 ]
                             },
                             {
-                                name: 'Cousin Ben',
+                                name: '本表哥',
                                 value: 4
                             },
                             {
-                                name: 'Cousin Jack',
+                                name: '杰克表哥',
                                 value: 2
                             }
                         ]
                     },
                     {
-                        name: 'Father',
+                        name: '父亲',
                         value: 10,
                         children: [
                             {
-                                name: 'Me',
+                                name: '我',
                                 value: 5
                             },
                             {
-                                name: 'Brother Peter',
+                                name: '彼得弟弟',
                                 value: 1
                             }
                         ]
                     },
                     {
-                        name: 'Aunt Jane',
+                        name: '简姑妈',
                         value: 4,
                         children: [
                             {
-                                name: 'Cousin Kate',
+                                name: '凯特表姐',
                                 value: 4
                             }
                         ]
@@ -59,25 +59,25 @@
                 ]
             },
             {
-                name: 'Mike',
+                name: '迈克',
                 value: 7,
                 children: [
                     {
-                        name: 'Uncle Dan',
+                        name: '丹叔叔',
                         value: 7,
                         children: [
                             {
-                                name: 'Cousin Luck',
+                                name: '拉克表哥',
                                 value: 4,
                                 children: [
                                     {
-                                        name: 'Nephew',
+                                        name: '小侄子',
                                         value: 2
                                     }
                                 ]
                             },
                             {
-                                name: 'Cousin Lucy',
+                                name: '露西表姐',
                                 value: 3
                             }
                         ]
@@ -85,19 +85,19 @@
                 ]
             },
             {
-                name: 'Nancy',
+                name: '南希',
                 value: 3,
                 children: [
                     {
-                        name: 'Uncle Nike',
+                        name: '尼克叔叔',
                         value: 3,
                         children: [
                             {
-                                name: 'Cousin Jenny',
+                                name: '珍妮表妹',
                                 value: 2
                             },
                             {
-                                name: 'Cousin Betty',
+                                name: '贝蒂表妹',
                                 value: 1
                             }
                         ]
@@ -116,7 +116,7 @@
     var doit = function () {
         painter = new Canvas(el);
 
-        x = 20, y = el.clientHeight - 175, w = 20, h = 160;
+        x = 46, y = el.clientHeight - 230, w = 12, h = 168;
         legendColor = painter.createLinearGradient(x, y + h, x, y)
             .setColor(0, colors[0])
             .setColor(0.33, colors[1])
@@ -125,19 +125,33 @@
             .value();
 
         // 圆心和半径
-        cx = el.clientWidth * 0.5;
-        cy = el.clientHeight * 0.5;
-        radius = Math.max(Math.min(cx, cy) - 50, 0) * 0.29;
+        cx = el.clientWidth * 0.54;
+        cy = el.clientHeight * 0.54;
+        radius = Math.max(Math.min(cx, cy) - 40, 0) * 0.185;
 
         if (radius <= 0) return;
 
         updateView = function (deep, hover) {
             painter.clearRect(0, 0, el.clientWidth, el.clientHeight).setRegion("");
 
+            // 标题
+            painter.config({
+                textAlign: "left", textBaseline: "middle", fontWeight: 700,
+                fontSize: 18, fillStyle: "#1f2d3d"
+            }).fillText("家族结构旭日图", 44, 34)
+                .config({ fontWeight: 400, fontSize: 12, fillStyle: "#9aa6b5" })
+                .fillText("自圆心向外逐层展开 · 扇形面积对应人数", 44, 58);
+
             // 颜色矩形
             painter.config({
                 "fillStyle": legendColor
             }).fillRect(x, y, w, h);
+
+            painter.config({
+                fillStyle: "#9aa6b5", fontSize: 10, textAlign: "left", textBaseline: "middle"
+            }).fillText("1", x + w + 6, y + h - 4)
+                .fillText("10", x + w + 6, y + 4)
+                .fillText("人数", x - 2, y - 14);
 
             painter.config({
                 "strokeStyle": "white",

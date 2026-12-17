@@ -1,112 +1,75 @@
 import { getWebGLContext, Shader, Buffer, Matrix4 } from "vislite";
+import OrbitCamera from "vislite/camera";
+import geometry from "vislite/geometry";
+import orbitControl from "vislite/orbit";
+import pick from "vislite/pick";
 
-var vertexSource = "attribute vec3 a_position;\n" +
-    "attribute vec3 a_color;\n" +
-    "uniform mat4 u_matrix;\n" +
-    "varying vec3 v_color;\n" +
-    "void main()\n" +
-    "{\n" +
-    "    vec4 temp = u_matrix * vec4(a_position, 1.0);\n" +
-    "    temp.z = -1.0 * temp.z;\n" +
-    "    float dist = 5.0;\n" +
-    "    gl_Position = vec4((dist + 1.0) * temp.x, (dist + 1.0) * temp.y, dist * (dist + temp.z) + 1.0 - dist * dist, temp.w * 2.0 * (dist + temp.z));\n" +
-    "    v_color = a_color;\n" +
-    "}";
+// 公共工具（tools/webgl）通过 window 拿这些能力，避免在 classic script 里重复 import：
+// Matrix4 / Shader / Buffer 是绘图基础，轨道手势（orbit）与屏幕拾取（pick）直接用 vislite 子模块
+window.getWebGLContext = getWebGLContext;
+window.Shader = Shader;
+window.Buffer = Buffer;
+window.Matrix4 = Matrix4;
+window.VLOrbit = orbitControl;
+window.VLCamera = OrbitCamera;
+window.VLGeometry = geometry;
+window.VLPick = pick;
 
-var fragmentSource = "precision mediump float;\n" +
-    "varying vec3 v_color;\n" +
-    "void main()\n" +
-    "{\n" +
-    "    gl_FragColor = vec4(v_color, 1.0);\n" +
-    "}";
+var L = window.WGLit;
+var C = window.WGColor;
+var mix = C.mixColor;
 
-var sigma = 10, rho = 28, beta = 8 / 3;
+// ---------- 洛伦兹方程：σ=10、ρ=28、β=8/3，经典混沌参数 ----------
+var SIGMA = 10, RHO = 28, BETA = 8 / 3;
+
 var state = [0.1, 0, 0];
-var scale = 1;
-
-var step = function (s) {
-    var dx = sigma * (s[1] - s[0]);
-    var dy = s[0] * (rho - s[2]) - s[1];
-    var dz = s[0] * s[1] - beta * s[2];
-    return [s[0] + dx * 0.005, s[1] + dy * 0.005, s[2] + dz * 0.005];
-};
-
 var trail = [state];
-for (var i = 0; i < 6000; i++) {
-    state = step(state);
+
+for (var i = 0; i < 9000; i++) {
+    var dx = SIGMA * (state[1] - state[0]);
+    var dy = state[0] * (RHO - state[2]) - state[1];
+    var dz = state[0] * state[1] - BETA * state[2];
+    state = [state[0] + dx * 0.004, state[1] + dy * 0.004, state[2] + dz * 0.004];
     trail.push(state);
 }
 
-var lines = [];
-for (var k = 1; k < trail.length; k++) {
-    var t0 = trail[k - 1], t1 = trail[k];
-    var f = k / trail.length;
-    var c = [
-        0.16 + 0.3 * f,
-        0.42 + 0.45 * Math.sin(f * Math.PI),
-        0.95 - 0.25 * f
-    ];
-    [t0, t1].forEach(function (p) {
-        lines.push(
-            (p[0]) * scale,
-            (p[1] - 26) * scale,
-            (p[2] - 25) * scale,
-            c[0], c[1], c[2]
-        );
-    });
+// 归一到单位尺度，并抽稀：管道本身有粗细，不需要每一步都当节点
+var SCALE = 0.045;
+var CENTER = [0, 0, 25];
+var path = [];
+
+for (var k = 0; k < trail.length; k += 3) {
+    path.push([
+        (trail[k][0] - CENTER[0]) * SCALE,
+        (trail[k][2] - CENTER[2]) * SCALE,
+        (trail[k][1] - CENTER[1]) * SCALE
+    ]);
 }
 
-var el = document.getElementById("content");
-el.insertAdjacentHTML("beforeend",
-    "<div class=\"overlay\"><h3>洛伦兹吸引子</h3><p>混沌轨迹 · 6000 步积分</p></div>");
-
-var gl = getWebGLContext(el, 1, "aspectFill");
-gl.enable(gl.DEPTH_TEST);
-gl.depthFunc(gl.LEQUAL);
-gl.clearColor(1, 1, 1, 1);
-
-var picker = window.createWebGLInteraction(gl, { el: el, distance: 5, Shader: Shader, Buffer: Buffer });
-picker.add({
-    id: "lorenz",
-    label: "洛伦兹吸引子",
-    detail: "6000 步 · 混沌轨迹",
-    data: lines,
-    stride: 6,
-    mode: "lines",
-    instance: true,
-    instanceLabel: function (index) {
-        return "轨迹段 " + (Math.floor(index / 2) + 1);
-    }
+var scene = window.WGScene.create(document.getElementById("content"), {
+    clear: [0.055, 0.065, 0.105],
+    camera: { scale: 0.92, rx: 0.36, oy: 0.02, speed: 0.0018 }
 });
 
-var shader = new Shader(gl).compile(vertexSource, fragmentSource).use();
-var a_position = gl.getAttribLocation(shader.program, "a_position");
-var a_color = gl.getAttribLocation(shader.program, "a_color");
-var u_matrix = gl.getUniformLocation(shader.program, "u_matrix");
+// ---------- 轨迹：整条混沌曲线拉成一根细管，靠光照显出立体缠绕 ----------
+var tube = L.tube(path, function () { return 0.011; }, function (t) {
+    return mix([0.98, 0.72, 0.30], [0.28, 0.86, 0.92], t);
+}, 8);
 
-var buffer = new Buffer(gl).use();
-var angle = 0.12;
+scene.lit(tube, { shine: 1.15 });
 
-var frame = function () {
-    angle += 0.002;
+// 一层放大的半透明底：暗底上的曲线贴一层微弱辉光，才不会像细铁丝
+var glow = L.tube(path, function () { return 0.030; }, function (t) {
+    return mix([0.98, 0.72, 0.30], [0.28, 0.86, 0.92], t);
+}, 6);
+scene.lit(glow, { shine: 0.0, alpha: 0.13, transparent: true });
 
-    var matrix = new Matrix4()
-        .scale(0.035, 0.018, 0.012)
-        .rotate(angle, 0, 1, 0)
-        .rotate(0.35, 1, 0, 0);
+// ---------- 片头的小球：把"从哪里出发"标出来 ----------
+var head = L.transform(
+    L.sphere(12, 18, 0.045, function () { return [1.0, 0.92, 0.62]; }),
+    [1, 1, 1], path[0]
+);
+scene.lit(head, { shine: 1.3 });
 
-    picker.setMatrix(matrix.value());
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniformMatrix4fv(u_matrix, false, matrix.value());
-
-    buffer.write(new Float32Array(lines)).divide(a_position, 3, 6, 0).divide(a_color, 3, 6, 3);
-    gl.drawArrays(gl.LINES, 0, lines.length / 6);
-
-    picker.render();
-
-    requestAnimationFrame(frame);
-};
-
-frame();
-
+scene.start();
 

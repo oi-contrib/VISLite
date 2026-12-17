@@ -1,10 +1,21 @@
-body {
-        margin: 0;
-    }
+html, body {
+    margin: 0;
+    height: 100%;
+}
 
-    .content {
-        width: 500px;
-        height: 500px;
-        margin: auto;
-        margin-top: calc(50vh - 250px);
-    }
+body {
+    position: relative;
+    overflow: hidden;
+}
+
+/* 画面固定 500 × 500 绘制坐标系，用绝对定位居中，避免产生滚动条 */
+.content {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: auto;
+    width: 500px;
+    height: 500px;
+}

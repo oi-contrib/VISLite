@@ -51,15 +51,21 @@
 
     var el = document.getElementById('content');
 
-    var painter, updateView, width, height, maxValue = 0, minValue = 100;
+    var painter, updateView, width, height, maxValue = 0, minValue = 100, maxPop = 0;
 
     // 求解寿命最大最小值
     for (i = 0; i < data.length; i++) {
         for (j = 0; j < data[i].length; j++) {
             if (maxValue < data[i][j][1]) maxValue = data[i][j][1];
             if (minValue > data[i][j][1]) minValue = data[i][j][1];
+            if (maxPop < data[i][j][2]) maxPop = data[i][j][2];
         }
     }
+
+    // 人口映射到半径：面积正比于人口，限制在 5 ~ 29 像素之间，小的国家也看得见
+    var bubbleRadius = function (pop) {
+        return 5 + 24 * Math.sqrt(pop / maxPop);
+    };
 
     // 求解垂直刻度尺
     var yRulerData = ruler(maxValue, minValue, 6);
@@ -101,7 +107,7 @@
                 y = (1 - (data[i][j][1] - yRulerData[0]) / (yRulerData[yRulerData.length - 1] - yRulerData[0])) * (height - grid.bottom - grid.top) + grid.top;
 
                 // 大小
-                radius = Math.sqrt(data[i][j][2]) * 0.001;
+                radius = bubbleRadius(data[i][j][2]);
 
                 bubble.push({
                     x: x,
@@ -134,26 +140,30 @@
 
             painter.setRegion("");
 
-            gradient = painter.createRadialGradient(width * 0.3, height * 0.3, Math.max(width, height) * 0.4)
-                .setColor(0, "#f7f8fa")
-                .setColor(1, "#cdd0d5");
-
-            // 绘制背景
+            // 白底，和示例库其它图保持一致
             painter.config({
-                "fillStyle": gradient.value()
+                fillStyle: "#ffffff"
             }).fillRect(0, 0, width, height);
 
             // 绘制标题
             painter.config({
-                "fillStyle": "black",
+                "fillStyle": "#1f2d3d",
                 "fontSize": 18,
-                "fontWeight": 800,
+                "fontWeight": 700,
                 "textAlign": "left"
-            }).fillText("Life Expectancy and GDP by Country", 40, 30);
+            }).fillText("预期寿命 × 人均 GDP", 40, 34);
+
+            painter.config({
+                "fillStyle": "#8c98a8",
+                "fontSize": 12,
+                "fontWeight": 400
+            }).fillText("气泡面积表示人口 · 1990 与 2015 两组对照", 40, 56);
 
             // 垂直刻度尺
             painter.config({
                 fillStyle: "#6e7079",
+                strokeStyle: "#dbe1ea",
+                lineWidth: 1,
                 fontSize: 12,
                 textAlign: "right",
                 "fontWeight": 400,
@@ -170,6 +180,8 @@
 
             // 水平刻度尺
             painter.config({
+                fillStyle: "#6e7079",
+                strokeStyle: "#dbe1ea",
                 textAlign: "center",
                 textBaseline: "top"
             }).beginPath().moveTo(grid.left, height - grid.bottom)
@@ -243,7 +255,8 @@
                 painter.setRegion(i + "").config({
                     "textAlign": "left",
                     "fontWeight": 600,
-                    "fillStyle": "black"
+                    "fontSize": 13,
+                    "fillStyle": "#3d4859"
                 })
 
                     // 文字
@@ -260,9 +273,8 @@
 
         }
 
-        animation(function (deep) {
-            updateView(deep, "normal");
-        }, 300);
+        // 直接画最终状态：这张图有 38 个带阴影的气泡，逐帧重绘成本高，入场缩放得不偿失
+        updateView(1, "normal");
     };
     doit();
 
@@ -324,7 +336,7 @@
                 var d = data[g][p];
                 var bx = d[0] / 70000 * (width - grid.left - grid.right) + grid.left;
                 var by = (1 - (d[1] - yRulerData[0]) / (yRulerData[yRulerData.length - 1] - yRulerData[0])) * (height - grid.bottom - grid.top) + grid.top;
-                var br = Math.sqrt(d[2]) * 0.001;
+                var br = bubbleRadius(d[2]);
                 var dist = Math.sqrt(Math.pow(bx - x, 2) + Math.pow(by - y, 2));
 
                 if (dist <= br && (best === null || dist < bestDist)) {

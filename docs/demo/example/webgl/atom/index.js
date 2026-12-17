@@ -1,159 +1,121 @@
 import { getWebGLContext, Shader, Buffer, Matrix4 } from "vislite";
+import OrbitCamera from "vislite/camera";
+import geometry from "vislite/geometry";
+import orbitControl from "vislite/orbit";
 
-var vertexSource = "attribute vec3 a_position;\n" +
-    "attribute vec3 a_color;\n" +
-    "uniform mat4 u_matrix;\n" +
-    "uniform float u_size;\n" +
-    "varying vec3 v_color;\n" +
-    "void main()\n" +
-    "{\n" +
-    "    vec4 temp = u_matrix * vec4(a_position, 1.0);\n" +
-    "    temp.z = -1.0 * temp.z;\n" +
-    "    float dist = 5.0;\n" +
-    "    gl_Position = vec4((dist + 1.0) * temp.x, (dist + 1.0) * temp.y, dist * (dist + temp.z) + 1.0 - dist * dist, temp.w * 2.0 * (dist + temp.z));\n" +
-    "    gl_PointSize = u_size;\n" +
-    "    v_color = a_color;\n" +
-    "}";
+// 公共工具（tools/webgl）通过 window 拿这些能力，避免在 classic script 里重复 import：
+// Matrix4 / Shader / Buffer 是绘图基础，轨道手势（orbit）与屏幕拾取（pick）直接用 vislite 子模块
+window.getWebGLContext = getWebGLContext;
+window.Shader = Shader;
+window.Buffer = Buffer;
+window.Matrix4 = Matrix4;
+window.VLOrbit = orbitControl;
+window.VLCamera = OrbitCamera;
+window.VLGeometry = geometry;
 
-var fragmentSource = "precision mediump float;\n" +
-    "uniform float u_round;\n" +
-    "varying vec3 v_color;\n" +
-    "void main()\n" +
-    "{\n" +
-    "    if (u_round > 0.5) {\n" +
-    "        vec2 c = gl_PointCoord - vec2(0.5);\n" +
-    "        if (dot(c, c) > 0.25) discard;\n" +
-    "    }\n" +
-    "    gl_FragColor = vec4(v_color, 1.0);\n" +
-    "}";
 
-var orbits = [
-    { rot: 0, color: [0.25, 0.45, 0.94] },
-    { rot: Math.PI / 3, color: [0.24, 0.72, 0.62] },
-    { rot: -Math.PI / 3, color: [0.95, 0.62, 0.2] }
+var L = window.WGLit;
+var C = window.WGColor;
+var mix = C.mixColor;
+var TAU = C.TAU;
+
+// ---------- 场景 ----------
+var scene = window.WGScene.create(document.getElementById("content"), {
+    clear: [0.020, 0.030, 0.062],
+    camera: { scale: 0.98, rx: 0.30, speed: 0.0016, oy: 0.0 }
+});
+
+// ---------- 三条不在同一平面的电子轨道 ----------
+// 轨道用「法线 + 平面内基向量」定义：法线朝哪儿，这个椭圆就立成哪个角度。
+// 三条法线都留了足够的 z 分量，任何一条都不会被看成一条线（侧对镜头就成了细线）。
+var ORBITS = [
+    { a: 1.12, b: 1.00, n: [0.16, 0.36, 0.92], color: [0.26, 0.52, 0.98], phase: 0.0 },
+    { a: 1.05, b: 0.96, n: [0.60, 0.44, 0.67], color: [0.16, 0.74, 0.62], phase: 2.1 },
+    { a: 1.08, b: 0.94, n: [-0.56, 0.62, 0.55], color: [0.97, 0.60, 0.18], phase: 4.2 }
 ];
 
-var rotateZ = function (p, a) {
-    var c = Math.cos(a), s = Math.sin(a);
-    return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]];
-};
-
-var lines = [], dots = [];
-var orbitLines = [[], [], []];
-var electronDots = [];
-var nucleusDots = [];
-
-orbits.forEach(function (orbit) {
-    var raw = [];
-    for (var i = 0; i < 120; i++) {
-        var t = i / 120 * Math.PI * 2;
-        raw.push(rotateZ([Math.cos(t) * 1.24, Math.sin(t) * 0.42, 0], orbit.rot));
-    }
-    for (var k = 0; k < raw.length; k++) {
-        var a = raw[k], b = raw[(k + 1) % raw.length];
-        lines.push(a[0], a[1], a[2], orbit.color[0], orbit.color[1], orbit.color[2]);
-        lines.push(b[0], b[1], b[2], orbit.color[0], orbit.color[1], orbit.color[2]);
-        orbitLines[orbits.indexOf(orbit)].push(a[0], a[1], a[2]);
-        orbitLines[orbits.indexOf(orbit)].push(b[0], b[1], b[2]);
-    }
-
-    var e = rotateZ([Math.cos(0.8) * 1.24, Math.sin(0.8) * 0.42, 0], orbit.rot);
-    dots.push(e[0], e[1], e[2], orbit.color[0], orbit.color[1], orbit.color[2]);
-    electronDots.push(e[0], e[1], e[2]);
-});
-
-for (var n = 0; n < 46; n++) {
-    var u = Math.random() * 2 - 1, v = Math.random() * 2 - 1, w = Math.random() * 2 - 1;
-    var len = Math.sqrt(u * u + v * v + w * w) || 1;
-    var r = Math.pow(Math.random(), 0.6) * 0.22;
-    dots.push(u / len * r, v / len * r, w / len * r, 0.98, 0.62 - 0.2 * r, 0.2);
-    nucleusDots.push(u / len * r, v / len * r, w / len * r);
+function normalize(v) {
+    var len = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1;
+    return [v[0] / len, v[1] / len, v[2] / len];
 }
 
-var el = document.getElementById("content");
-el.insertAdjacentHTML("beforeend",
-    "<div class=\"overlay\"><h3>原子模型</h3><p>原子核 + 三条椭圆轨道</p></div>");
+function cross(a, b) {
+    return [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+    ];
+}
 
-var gl = getWebGLContext(el, 1, "aspectFill");
-gl.enable(gl.DEPTH_TEST);
-gl.depthFunc(gl.LEQUAL);
-gl.clearColor(1, 1, 1, 1);
-
-var picker = window.createWebGLInteraction(gl, { el: el, distance: 5, Shader: Shader, Buffer: Buffer });
-orbitLines.forEach(function (data, index) {
-    picker.add({
-        id: "atom-orbit-" + index,
-        label: "轨道 " + (index + 1),
-        detail: "120 段 · 椭圆电子轨道",
-        data: data,
-        stride: 3,
-        mode: "lines"
-    });
-});
-picker.add({
-    id: "atom-electrons",
-    label: "电子",
-    detail: "3 个电子 · 沿轨道运动",
-    data: electronDots,
-    stride: 3,
-    mode: "points",
-    instance: true,
-    pointSize: 6,
-    hitRadius: 8,
-    instanceLabel: function (index) {
-        return "电子 " + (index + 1);
-    }
-});
-picker.add({
-    id: "atom-nucleus",
-    label: "原子核",
-    detail: "46 个核子 · 中心球状分布",
-    data: nucleusDots,
-    stride: 3,
-    mode: "points",
-    instance: true,
-    pointSize: 4,
-    hitRadius: 6,
-    instanceLabel: function (index) {
-        return "核子 #" + (index + 1);
-    }
+// 给每条轨道算一组平面内的正交基：u 沿长轴，v 沿短轴
+ORBITS.forEach(function (o) {
+    var n = normalize(o.n);
+    var helper = Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+    o.u = normalize(cross(n, helper));
+    o.v = cross(n, o.u);
 });
 
-var shader = new Shader(gl).compile(vertexSource, fragmentSource).use();
-var a_position = gl.getAttribLocation(shader.program, "a_position");
-var a_color = gl.getAttribLocation(shader.program, "a_color");
-var u_matrix = gl.getUniformLocation(shader.program, "u_matrix");
-var u_size = gl.getUniformLocation(shader.program, "u_size");
-var u_round = gl.getUniformLocation(shader.program, "u_round");
+function orbitPoint(orbit, t) {
+    var c = Math.cos(t) * orbit.a;
+    var s = Math.sin(t) * orbit.b;
+    return [
+        orbit.u[0] * c + orbit.v[0] * s,
+        orbit.u[1] * c + orbit.v[1] * s,
+        orbit.u[2] * c + orbit.v[2] * s
+    ];
+}
 
-var buffer = new Buffer(gl).use();
-var angle = 0;
+var orbitGeo = [];
+ORBITS.forEach(function (o) {
+    var path = [];
+    for (var i = 0; i <= 200; i++) path.push(orbitPoint(o, i / 200 * TAU));
+    orbitGeo.push(L.tube(path, function () { return 0.0125; }, function () { return o.color; }, 8));
+});
+scene.lit(L.merge(orbitGeo), { alpha: 0.92, shine: 0.6 });
 
-var frame = function () {
-    angle += 0.004;
+// ---------- 原子核：26 个核子堆成一小团，质子暖橙、中子冷灰蓝 ----------
+var nucleus = [];
+var NUCLEON_R = 0.086;
+for (var i = 0; i < 26; i++) {
+    // 斐波那契球面 + 半径按 u^(1/3) 收缩，外密内疏，像一坨实心核
+    var u = (i + 0.5) / 26;
+    var lat = Math.acos(1 - 2 * u);
+    var lon = i * 2.399963;
+    var r = 0.215 * Math.cbrt(u);
+    var p = [
+        Math.sin(lat) * Math.cos(lon) * r,
+        Math.cos(lat) * r,
+        Math.sin(lat) * Math.sin(lon) * r
+    ];
+    var isProton = i % 2 === 0;
+    var color = isProton
+        ? mix([0.99, 0.55, 0.32], [0.93, 0.33, 0.27], Math.random() * 0.6)
+        : mix([0.66, 0.74, 0.90], [0.46, 0.54, 0.74], Math.random() * 0.6);
+    nucleus.push(L.transform(L.sphere(10, 14, NUCLEON_R, function () { return color; }), 1, p));
+}
+scene.lit(L.merge(nucleus), { shine: 0.85 });
 
-    var matrix = new Matrix4()
-        .scale(0.56, 0.56, 0.56)
-        .rotate(angle, 0, 1, 0)
-        .rotate(0.5, 1, 0, 0);
+// ---------- 电子：沿轨道匀速绕行，身后是一条渐细的彗尾 ----------
+var t0 = Date.now();
+var TRAIL_STEPS = 16;
+var TRAIL_SPAN = 0.36;   // 尾巴覆盖的弧度
 
-    picker.setMatrix(matrix.value());
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniformMatrix4fv(u_matrix, false, matrix.value());
-    gl.uniform1f(u_round, 0);
-    gl.uniform1f(u_size, 1);
+ORBITS.forEach(function (o) {
+    var color = mix(o.color, [1, 1, 1], 0.45);
+    var tail = mix(o.color, [0.02, 0.04, 0.08], 0.75);
+    scene.lit(function () {
+        var t = (Date.now() - t0) / 2200 + o.phase;
+        var path = [];
+        for (var k = 0; k <= TRAIL_STEPS; k++) {
+            path.push(orbitPoint(o, t - TRAIL_SPAN * (1 - k / TRAIL_STEPS)));
+        }
+        // 从头到尾半径收细、颜色变暗，连起来就是一道彗尾
+        var trail = L.tube(path,
+            function (u) { return 0.005 + 0.036 * u * u; },
+            function (u) { return mix(tail, color, u * u); }, 10);
+        var head = L.transform(L.sphere(10, 14, 0.048, function () { return color; }), 1, path[path.length - 1]);
+        return L.merge([trail, head]);
+    }, { dyn: true, shine: 0.9 });
+});
 
-    buffer.write(new Float32Array(lines)).divide(a_position, 3, 6, 0).divide(a_color, 3, 6, 3);
-    gl.drawArrays(gl.LINES, 0, lines.length / 6);
-
-    gl.uniform1f(u_round, 1);
-    gl.uniform1f(u_size, Math.max(4, el.clientHeight / 150));
-    buffer.write(new Float32Array(dots)).divide(a_position, 3, 6, 0).divide(a_color, 3, 6, 3);
-    gl.drawArrays(gl.POINTS, 0, dots.length / 6);
-
-    picker.render();
-
-    requestAnimationFrame(frame);
-};
-
-frame();
+scene.start();

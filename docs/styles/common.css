@@ -667,7 +667,6 @@ body>div.content[fullview="yes"] {
 }
 
 /* 提示框 */
-.content .version,
 .content .warn {
     position: relative;
     margin: 20px 0;
@@ -680,7 +679,6 @@ body>div.content[fullview="yes"] {
     border-radius: 8px;
 }
 
-.content .version::before,
 .content .warn::before {
     position: absolute;
     top: 15px;
@@ -696,19 +694,85 @@ body>div.content[fullview="yes"] {
     text-align: center;
 }
 
+/* 版本标签：跟在标题或条目后面，说明该能力从哪个版本开始支持 */
+.content .tag-version,
 .content .version {
-    border-left-color: var(--primary-color);
+    display: inline-block;
+    margin-left: 8px;
+    padding: 0 7px;
+    border-radius: 999px;
     background-color: var(--primary-soft);
-}
-
-.content .version::before {
-    content: "V";
-    background-color: var(--primary-color);
+    color: var(--primary-color);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: .3px;
+    vertical-align: 1px;
+    white-space: nowrap;
 }
 
 .content .warn {
     border-left-color: var(--error-color);
     background-color: #fffafa;
+}
+
+/* 版本标记单独占一行，跟在标题（或说明段落）之后；不写进标题，避免污染右侧导航 */
+.content .version-line {
+    margin: 5px 0 13px;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* 紧跟在说明段落后面时，收紧与上一段之间的空隙 */
+.content p + .version-line,
+.content ul + .version-line,
+.content ol + .version-line,
+.content pre + .version-line {
+    margin-top: -7px;
+}
+
+/* 紧跟在标题后面时，贴着标题下沿但不重叠（标题自带下内边距） */
+.content > h1 + .version-line,
+.content > h2 + .version-line,
+.content > h3 + .version-line,
+.content > h4 + .version-line {
+    margin-top: -1px;
+}
+
+/* 页面标题（header）后的版本行：作为页头信息收在标题下，别悬在半空 */
+.content > header + .version-line {
+    margin: -20px 0 18px;
+}
+
+.content .version-line .tag-version {
+    margin-left: 0;
+    vertical-align: 0;
+    flex: none;
+    font-weight: 600;
+}
+
+/* 胶囊后面的说明文字：保留完整信息（新增 / 修复 / 参数变更），压成一行小字 */
+.content .version-text {
+    font-size: 12px;
+    line-height: 1.6;
+    letter-spacing: .2px;
+    color: var(--text-soft);
+}
+
+.content .version-text:empty {
+    display: none;
+}
+
+/* 版本补充说明：参数新增、行为修复这类细节，压成一行小字跟在代码块后面 */
+.content .version-note {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--text-soft);
 }
 
 .content .warn::before {
@@ -1011,19 +1075,40 @@ body>div.fixed {
 }
 
 .fixed>h2 {
+    margin-top: 12px;
     padding-left: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--heading);
+}
+
+.fixed>h2:first-of-type {
+    margin-top: 0;
 }
 
 .fixed>h3 {
     padding-left: 20px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--gray-500);
+}
+
+.fixed>h3:hover {
+    color: var(--primary-color);
 }
 
 .fixed>h4 {
     padding-left: 32px;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--gray-400);
 }
 
 .fixed>h5 {
     padding-left: 44px;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--gray-400);
 }
 
 
@@ -1259,34 +1344,6 @@ body div.example-view {
 
 .example-view>.run-btn:hover {
     background-color: var(--primary-dark);
-}
-
-/* 编辑此页 */
-a.to-editor-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin: 32px 0 24px;
-    padding: 8px 16px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--gray-600);
-    text-decoration: none;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
-    transition: all .2s ease;
-}
-
-a.to-editor-btn:hover {
-    color: var(--primary-color);
-    border-color: var(--primary-color);
-    background-color: var(--primary-soft);
-}
-
-a.to-editor-btn svg {
-    margin: 0;
-    vertical-align: middle;
 }
 
 .nav-left-link {
@@ -2065,12 +2122,6 @@ body.show-en div.cat .en-menu {
         font-size: 12px !important;
     }
 
-    a.to-editor-btn {
-        margin: 24px 0 8px;
-        font-size: 13px;
-        padding: 8px 14px;
-    }
-
     /* 弹层铺满 */
     .explain-view>.panel {
         top: 8px;
@@ -2231,8 +2282,10 @@ html[data-theme='dark'] .content .warn {
     background-color: rgba(239, 68, 68, .1);
 }
 
-html[data-theme='dark'] .content .version {
+html[data-theme='dark'] .content .version,
+html[data-theme='dark'] .content .tag-version {
     background-color: var(--primary-soft);
+    color: var(--primary-color);
 }
 
 /* 暗色下滚动条提亮一档，避免融进背景 */
@@ -2304,4 +2357,622 @@ body .pageby-pre > .copy-icon[copied='yes'] {
 body .pageby-pre > .copy-icon[copied='no'] {
     background-color: var(--error-color) !important;
     color: #ffffff !important;
+}
+
+/* ==========================================================================
+   介绍页「VISLite 能做什么？」视觉增强（pages/begin/what.html）
+   仅作用于 .intro-* 类名，不影响其它页面
+
+   开头这段做成「摘要带」：不带卡片、不带底色，只用一条极细的下分隔线
+   （上边沿用标题自带的横线）把开头的介绍划成一个独立的引入区，
+   层次仍然交给字号、字重和留白
+   ========================================================================== */
+
+.intro-hero {
+    margin: 0 0 30px;
+    padding: 0 0 26px;
+    border-bottom: 1px solid var(--line);
+}
+
+/* 顶部一行小字：主色小圆点 + 等宽版本号 + 定位说明 */
+.intro-kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    letter-spacing: .04em;
+    color: var(--text-soft);
+}
+
+.intro-kicker::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+}
+
+.content .intro-kicker {
+    margin: 0 0 14px;
+}
+
+.intro-ver {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--primary-color);
+}
+
+/* 主张当作「引题」用：比正文大一档、比标题小一档，靠字号建立第一层视觉重心 */
+.content .intro-tagline {
+    margin: 0 0 18px;
+    max-width: 30em;
+    font-size: 21px;
+    line-height: 1.55;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    color: var(--heading);
+}
+
+/* 指标：一行小字，靠间距分组，不再做成四宫格数据墙 */
+.intro-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 22px;
+    margin: 0 0 22px;
+    padding: 0;
+    font-size: 13px;
+    list-style: none;
+}
+
+.intro-metrics li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 0;
+}
+
+/* 正文的 .content ul>li 会给每个 li 加圆点，这里要压掉，否则数字前会多出一个黑点 */
+.content .intro-hero .intro-metrics>li {
+    list-style: none;
+}
+
+.intro-metrics b {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: -.02em;
+    color: var(--heading);
+    font-variant-numeric: tabular-nums;
+}
+
+.intro-metrics b em {
+    font-style: normal;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-left: 2px;
+}
+
+.intro-metric-text {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-soft);
+}
+
+/* 入口：文字链 + 箭头，不再做成按钮 */
+.intro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 26px;
+}
+
+.content .intro-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--primary-color);
+    text-decoration: none;
+    transition: color .16s ease;
+}
+
+.content .intro-btn::after {
+    content: "→";
+    font-size: 14px;
+    transition: transform .18s ease;
+}
+
+.content .intro-btn:hover {
+    color: var(--primary-dark);
+    text-decoration: none;
+}
+
+.content .intro-btn:hover::after {
+    transform: translateX(3px);
+}
+
+.content .intro-btn-primary {
+    font-weight: 700;
+}
+
+/* 轻量提示条（替代大块 .warn，用在留言 / 补充说明） */
+.intro-note {
+    margin: 12px 0 6px;
+    padding: 11px 15px;
+    border-left: 3px solid var(--primary-color);
+    border-radius: 0 10px 10px 0;
+    background: var(--bg-soft);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+}
+
+/* 配图 + 说明 + 示例入口 */
+.intro-figure {
+    margin: 14px 0 22px;
+}
+
+.intro-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+}
+
+/* 就地运行的示例：直接嵌入 run.html 的预览模式，不再是录屏或截图 */
+.intro-figure iframe.intro-live {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+}
+
+/* 金额波浪球是正方形画面，用方形容器更贴合，也少一点绘制面积 */
+.intro-figure--ball iframe.intro-live {
+    width: min(100%, 500px);
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+}
+
+/* 3D 场景按接近正方形的视口渲染，才不会被裁掉上下 */
+.intro-figure--scene iframe.intro-live {
+    width: min(100%, 520px);
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+}
+
+.intro-figure figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-soft);
+}
+
+.content .intro-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 27px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--bg-surface);
+    color: var(--primary-color);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .16s ease, border-color .16s ease;
+}
+
+.content .intro-demo:hover {
+    background: var(--primary-soft);
+    border-color: var(--primary-color);
+    text-decoration: none;
+}
+
+.intro-arrow {
+    width: 9px;
+    height: 9px;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    margin-left: 1px;
+}
+
+/* 算法能力卡片 */
+.intro-caps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0 8px;
+}
+
+.content .intro-cap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg-surface);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.content .intro-cap:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary-color);
+    box-shadow: 0 10px 24px -14px var(--shadow-color);
+    text-decoration: none;
+}
+
+.intro-cap-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary-color);
+}
+
+.intro-cap-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.intro-cap-title {
+    display: block;
+    font-size: 14.5px;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--heading);
+}
+
+.intro-cap-desc {
+    display: block;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-soft);
+}
+
+/* 卡片只是「常用的一部分」：末尾补一条虚线横条，把「还有更多」说清楚 */
+.content .intro-cap-more {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 13px 18px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    background: none;
+    color: var(--text-soft);
+    font-size: 13px;
+    text-decoration: none;
+    transition: border-color .18s ease, color .18s ease, background-color .18s ease;
+}
+
+.content .intro-cap-more:hover {
+    border-color: var(--primary-color);
+    background-color: var(--primary-soft);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.intro-cap-more-label {
+    font-weight: 500;
+}
+
+.intro-cap-more-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.intro-cap-more-arrow {
+    transition: transform .18s ease;
+}
+
+.content .intro-cap-more:hover .intro-cap-more-arrow {
+    transform: translateX(3px);
+}
+
+/* 响应式 */
+@media (max-width: 1000px) {
+    .intro-caps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .content .intro-tagline {
+        font-size: 17.5px;
+    }
+
+    .intro-caps {
+        grid-template-columns: 1fr;
+    }
+
+    .intro-metrics {
+        margin-bottom: 18px;
+    }
+}
+
+/* 配图按比例展示，限制最大宽度，避免正文被图片撑得过长 */
+.intro-figure--tree img {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.intro-figure--map img {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.intro-figure--scene img {
+    max-width: 100%;
+}
+
+.intro-figure--ball img {
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+    .intro-figure--tree img,
+    .intro-figure--map img,
+    .intro-figure--ball img {
+        max-width: 100%;
+    }
+}
+
+/* 暗色下白底截图加柔和阴影，避免白色方块过于生硬 */
+html[data-theme='dark'] .intro-figure img {
+    border-color: rgba(255, 255, 255, .14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .38);
+}
+
+/* ==========================================================================
+   菜单当前项：打开的页面在左侧目录里保持选中，刷新后同样如此
+   ========================================================================== */
+
+.menu li span[tag][is-current='yes'] {
+    position: relative;
+    color: var(--primary-color);
+    font-weight: 600;
+    background-color: color-mix(in srgb, var(--primary-color) 10%, transparent);
+}
+
+.menu li span[tag][is-current='yes']::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 3px;
+    height: 16px;
+    transform: translateY(-50%);
+    border-radius: 2px;
+    background-color: var(--primary-color);
+}
+
+.menu li span[tag][is-current='yes']:hover {
+    background-color: color-mix(in srgb, var(--primary-color) 16%, transparent);
+    color: var(--primary-color);
+}
+
+/* 不支持 color-mix 的老浏览器退回纯色底，保证仍能区分 */
+@supports not (background-color: color-mix(in srgb, red 10%, transparent)) {
+    .menu li span[tag][is-current='yes'] {
+        background-color: var(--gray-100);
+    }
+}
+
+/* ==========================================================================
+   加载态：骨架屏
+   正文 / 一级菜单 / 解释说明弹窗各一套版式，点击的瞬间先出现，
+   内容回来再替换，避免「点了没反应」和旧内容被误认为新页面。
+   骨架块用 --gray-100 / --gray-200 渐变，明暗主题自动跟着翻转。
+   ========================================================================== */
+
+.page-skeleton {
+    display: block;
+    pointer-events: none;
+    user-select: none;
+}
+
+.page-skeleton .sk-bar {
+    background-image: linear-gradient(90deg,
+            var(--gray-100) 25%,
+            var(--gray-200) 37%,
+            var(--gray-100) 63%);
+    background-size: 400% 100%;
+    background-repeat: no-repeat;
+    border-radius: 6px;
+    animation: sk-shimmer 1.4s ease infinite;
+}
+
+@keyframes sk-shimmer {
+    0% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0 50%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-skeleton .sk-bar {
+        animation: none;
+    }
+}
+
+/* 正文骨架：大标题 + 摘要行 + 段落 + 代码块 + 二级标题 */
+.sk-content {
+    padding: 4px 0 0;
+}
+
+.sk-content .sk-title {
+    width: 44%;
+    height: 30px;
+    margin: 0 0 14px;
+    border-radius: 8px;
+}
+
+.sk-content .sk-sub {
+    width: 26%;
+    height: 11px;
+    margin: 0 0 34px;
+    border-radius: 4px;
+}
+
+.sk-content .sk-line {
+    height: 13px;
+    margin: 0 0 14px;
+}
+
+.sk-content .sk-block {
+    height: 132px;
+    margin: 24px 0 32px;
+    border-radius: 10px;
+}
+
+.sk-content .sk-h2 {
+    width: 34%;
+    height: 20px;
+    margin: 0 0 20px;
+    border-radius: 7px;
+}
+
+/* 一级菜单骨架：分组标题 + 若干条目，行宽交错更像目录 */
+.sk-menu {
+    padding: 4px 0 0;
+}
+
+.sk-menu .sk-group {
+    height: 10px;
+    margin: 22px 0 14px;
+    border-radius: 4px;
+}
+
+.sk-menu .sk-group:first-child {
+    margin-top: 6px;
+}
+
+.sk-menu .sk-row {
+    height: 13px;
+    margin: 0 0 15px;
+    border-radius: 5px;
+}
+
+/* 解释说明弹窗骨架：弹窗里正文窄、字号小，单独一套更克制 */
+.sk-text {
+    padding: 4px 0 0;
+}
+
+.sk-text .sk-title {
+    width: 38%;
+    height: 24px;
+    margin: 0 0 26px;
+    border-radius: 7px;
+}
+
+.sk-text .sk-line {
+    height: 12px;
+    margin: 0 0 15px;
+    border-radius: 5px;
+}
+
+.sk-text .sk-block {
+    height: 108px;
+    margin: 22px 0;
+    border-radius: 9px;
+}
+
+/* 行宽工具类（三个版式共用） */
+.page-skeleton .w-100 {
+    width: 100%;
+}
+
+.page-skeleton .w-92 {
+    width: 92%;
+}
+
+.page-skeleton .w-84 {
+    width: 84%;
+}
+
+.page-skeleton .w-70 {
+    width: 70%;
+}
+
+.page-skeleton .w-58 {
+    width: 58%;
+}
+
+/* 加载失败：就地替换骨架屏，和原先的兜底文案保持一致 */
+.page-load-error {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 40px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-soft);
+}
+
+.page-load-error .page-retry {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 15px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--primary-color);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color .18s ease, border-color .18s ease, background-color .18s ease;
+}
+
+.page-load-error .page-retry:hover {
+    color: var(--primary-dark);
+    border-color: var(--primary-color);
+    background-color: var(--primary-soft);
+}
+
+.page-load-error .page-retry:active {
+    transform: translateY(1px);
+}
+
+.page-load-error .page-retry svg {
+    width: 13px;
+    height: 13px;
 }

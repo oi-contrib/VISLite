@@ -1,109 +1,100 @@
 import { getWebGLContext, Shader, Buffer, Matrix4 } from "vislite";
+import OrbitCamera from "vislite/camera";
+import geometry from "vislite/geometry";
+import orbitControl from "vislite/orbit";
+import pick from "vislite/pick";
 
-var vertexSource = "attribute vec3 a_position;\n" +
-    "attribute vec3 a_color;\n" +
-    "uniform mat4 u_matrix;\n" +
-    "varying vec3 v_color;\n" +
-    "void main()\n" +
-    "{\n" +
-    "    vec4 temp = u_matrix * vec4(a_position, 1.0);\n" +
-    "    temp.z = -1.0 * temp.z;\n" +
-    "    float dist = 5.0;\n" +
-    "    gl_Position = vec4((dist + 1.0) * temp.x, (dist + 1.0) * temp.y, dist * (dist + temp.z) + 1.0 - dist * dist, temp.w * 2.0 * (dist + temp.z));\n" +
-    "    v_color = a_color;\n" +
-    "}";
+// 公共工具（tools/webgl）通过 window 拿这些能力，避免在 classic script 里重复 import：
+// Matrix4 / Shader / Buffer 是绘图基础，轨道手势（orbit）与屏幕拾取（pick）直接用 vislite 子模块
+window.getWebGLContext = getWebGLContext;
+window.Shader = Shader;
+window.Buffer = Buffer;
+window.Matrix4 = Matrix4;
+window.VLOrbit = orbitControl;
+window.VLCamera = OrbitCamera;
+window.VLGeometry = geometry;
+window.VLPick = pick;
 
-var fragmentSource = "precision mediump float;\n" +
-    "varying vec3 v_color;\n" +
-    "void main()\n" +
-    "{\n" +
-    "    gl_FragColor = vec4(v_color, 1.0);\n" +
-    "}";
+var L = window.WGLit;
+var C = window.WGColor;
+var mix = C.mixColor;
+var TAU = C.TAU;
 
-var R = 0.72;
-var uSteps = 72, vSteps = 10;
-var vertices = [];
+var R = 0.86;
+var WIDTH = 0.74;
+var THICK = 0.042;      // 带子的厚度：有了厚度，翻面处才有看得见的棱
 
-var pointOf = function (u, v) {
-    return [
-        (R + v * Math.cos(u / 2)) * Math.cos(u),
-        v * Math.sin(u / 2),
-        (R + v * Math.cos(u / 2)) * Math.sin(u)
-    ];
-};
-
-var pushVertex = function (p, u, v) {
-    var shade = 0.55 + 0.45 * Math.abs(v) / 0.26;
-
-    var r = (0.34 + 0.24 * Math.sin(u)) * shade;
-    var g = (0.5 + 0.2 * Math.sin(u + 2.1)) * shade;
-    var b = (0.9 + 0.1 * Math.sin(u + 4.2)) * shade;
-
-    vertices.push(p[0], p[1], p[2],
-        Math.min(1, r + 0.08),
-        Math.min(1, g + 0.1),
-        Math.min(1, b + 0.06));
-};
-
-for (var iu = 0; iu < uSteps; iu++) {
-    for (var iv = 0; iv < vSteps; iv++) {
-        var u0 = iu / uSteps * Math.PI * 2, u1 = (iu + 1) / uSteps * Math.PI * 2;
-        var v0 = -0.26 + iv / vSteps * 0.52, v1 = -0.26 + (iv + 1) / vSteps * 0.52;
-
-        var p00 = pointOf(u0, v0), p01 = pointOf(u0, v1);
-        var p10 = pointOf(u1, v0), p11 = pointOf(u1, v1);
-
-        pushVertex(p00, u0, v0); pushVertex(p10, u1, v0); pushVertex(p11, u1, v1);
-        pushVertex(p00, u0, v0); pushVertex(p11, u1, v1); pushVertex(p01, u0, v1);
-    }
-}
-
-var el = document.getElementById("content");
-el.insertAdjacentHTML("beforeend",
-    "<div class=\"overlay\"><h3>莫比乌斯环</h3><p>单侧曲面 · 72 × 10 网格</p></div>");
-
-var gl = getWebGLContext(el, 1, "aspectFill");
-gl.enable(gl.DEPTH_TEST);
-gl.depthFunc(gl.LEQUAL);
-gl.clearColor(1, 1, 1, 1);
-
-var picker = window.createWebGLInteraction(gl, { el: el, distance: 5, Shader: Shader, Buffer: Buffer });
-picker.add({
-    id: "mobius",
-    label: "莫比乌斯环",
-    detail: "单侧曲面 · 72 × 10 网格",
-    data: vertices,
-    stride: 6,
-    mode: "triangles"
+var scene = window.WGScene.create(document.getElementById("content"), {
+    clear: [0.966, 0.970, 0.982],
+    camera: { scale: 1.06, rx: 0.62, oy: -0.06, speed: 0.0022 }
 });
 
-var shader = new Shader(gl).compile(vertexSource, fragmentSource).use();
-var a_position = gl.getAttribLocation(shader.program, "a_position");
-var a_color = gl.getAttribLocation(shader.program, "a_color");
-var u_matrix = gl.getUniformLocation(shader.program, "u_matrix");
+// ---------- 莫比乌斯带的中面 ----------
+// u 绕一圈、v 是带宽方向，绕半圈翻一个面，所以整条带子只有一个面
+function surface(u, v) {
+    var a = u * TAU;
+    var w = (v - 0.5) * WIDTH;
+    return [
+        (R + w * Math.cos(a / 2)) * Math.cos(a),
+        w * Math.sin(a / 2),
+        (R + w * Math.cos(a / 2)) * Math.sin(a)
+    ];
+}
 
-var buffer = new Buffer(gl).use();
-var angle = 0.3;
+// 数值法求法线：沿 u、v 各取一个微小步长做叉积
+function normalAt(u, v) {
+    var e = 1e-3;
+    var p = surface(u, v);
+    var pu = surface(u + e, v);
+    var pv = surface(u, Math.min(1, v + e));
+    var du = [pu[0] - p[0], pu[1] - p[1], pu[2] - p[2]];
+    var dv = [pv[0] - p[0], pv[1] - p[1], pv[2] - p[2]];
+    var n = [
+        du[1] * dv[2] - du[2] * dv[1],
+        du[2] * dv[0] - du[0] * dv[2],
+        du[0] * dv[1] - du[1] * dv[0]
+    ];
+    var len = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) || 1;
+    return [n[0] / len, n[1] / len, n[2] / len];
+}
 
-var frame = function () {
-    angle += 0.0035;
+// 沿环向的青 → 紫渐变，带面翻过来时颜色跟着转
+function tint(u, v) {
+    var t = 0.5 + 0.5 * Math.sin(u * TAU);
+    return mix([0.18, 0.58, 0.95], [0.56, 0.30, 0.88], t * 0.85 + v * 0.15);
+}
 
-    var matrix = new Matrix4()
-        .scale(1.0, 1.0, 1.0)
-        .rotate(angle, 0, 1, 0)
-        .rotate(0.5, 1, 0, 0);
+function sheet(offset, darken) {
+    return L.parametric(240, 26, function (u, v) {
+        var p = surface(u, v);
+        var n = normalAt(u, v);
+        return [p[0] + n[0] * offset, p[1] + n[1] * offset, p[2] + n[2] * offset];
+    }, function (p, u, v) {
+        var c = tint(u, v);
+        return darken ? mix(c, [0.10, 0.12, 0.24], darken) : c;
+    });
+}
 
-    picker.setMatrix(matrix.value());
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniformMatrix4fv(u_matrix, false, matrix.value());
+// 正面亮、背面暗，两层之间夹出厚度
+scene.lit(sheet(THICK / 2, 0), { shine: 1.0 });
+scene.lit(sheet(-THICK / 2, 0.55), { shine: 0.35 });
 
-    buffer.write(new Float32Array(vertices)).divide(a_position, 3, 6, 0).divide(a_color, 3, 6, 3);
-    gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 6);
+// ---------- 两条边：做成圆截面，看起来才像一条有厚度的实体带 ----------
+[0, 1].forEach(function (v) {
+    var path = [];
+    for (var i = 0; i <= 240; i++) path.push(surface(i / 240, v));
+    scene.lit(L.tube(path, function () { return THICK * 0.52; },
+        function (u) { return tint(u, v); }, 8), { shine: 0.9 });
+});
 
-    picker.render();
+// ---------- 中心线：把「只有一个面」这件事点出来 ----------
+var lp = [], lc = [];
+for (var i = 0; i <= 240; i++) {
+    var p = surface(i / 240, 0.5);
+    var n = normalAt(i / 240, 0.5);
+    lp.push(p[0] + n[0] * (THICK / 2 + 0.002), p[1] + n[1] * (THICK / 2 + 0.002), p[2] + n[2] * (THICK / 2 + 0.002));
+    lc.push(0.99, 0.99, 1.0, 0.45);
+}
+scene.lines(lp, lc, 1.4);
 
-    requestAnimationFrame(frame);
-};
-
-frame();
-
+scene.start();
