@@ -37,7 +37,7 @@ npx @vislite/cli skills --copy ./skills
 
 #### H5 专用画笔
 - [SVG.md](SVG.md) - SVG 矢量图形绘制（仅 H5）
-- [WebGL.md](WebGL.md) - WebGL 底层渲染能力（仅 H5）
+- [WebGL.md](WebGL.md) - WebGL 底层渲染能力（仅 H5），含 `vislite/geometry` 几何生成与 `vislite/camera` 轨道相机子模块
 
 ### 布局算法 (Layouts)
 

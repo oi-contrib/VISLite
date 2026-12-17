@@ -41,6 +41,45 @@
 
 它提供了统一的跨端画布绘制与计算能力，让开发者只需关注业务逻辑，即可轻松实现 Web、uni-app、微信小程序、支付宝小程序等多平台的可视化应用。除初始化配置存在细微平台差异外，核心业务代码完全通用。
 
+## ✨ 能画什么
+
+一套 API，既能画**正经好用**的 2D 图表、地图，也能画**炫酷有趣**的 3D 场景。下面每一张都是**真实运行的在线示例**，点图片就能直接打开玩：
+
+<p align="center">
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=webgl/rose" title="玫瑰 · WebGL 参数曲面">
+    <img src="https://oi-contrib.github.io/VISLite/images/docs/rose.gif" width="440" alt="WebGL 渲染的一朵会旋转的玫瑰">
+  </a>
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=webgl/airplane" title="客机巡航 · WebGL">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/webgl/airplane.webp" width="440" alt="WebGL 渲染的客机巡航场景">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/china" title="中国地图 · Canvas 区域交互">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/china.webp" width="285" alt="中国地图">
+  </a>
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/bar-waterfall" title="瀑布图 · Canvas">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/bar-waterfall.webp" width="285" alt="瀑布图">
+  </a>
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/sankey" title="能源桑基图 · Canvas">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/sankey.webp" width="285" alt="桑基图">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/sunburst-visualMap" title="旭日图 · Canvas">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/sunburst-visualMap.webp" width="285" alt="旭日图">
+  </a>
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/gantt" title="甘特图 · Canvas">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/gantt.webp" width="285" alt="甘特图">
+  </a>
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=webgl/surface-mollusc-shell" title="海螺曲面 · WebGL">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/webgl/surface-mollusc-shell.webp" width="285" alt="WebGL 海螺曲面">
+  </a>
+</p>
+
+👉 [全部示例（125 个，可直接运行）](https://oi-contrib.github.io/VISLite/) · [3D / WebGL 合集](https://oi-contrib.github.io/VISLite/#/example)
+
 ## 简介
 
 🎯 轻量级数据可视化开发库 —— 助你更快速、简洁、高效地构建可视化产品。
@@ -55,8 +94,6 @@
 npm install --save vislite
 ```
 
-> **v2.0.0 更新**：新增具名 ESM 入口与 `module` 字段，Web 端支持按需引入与摇树优化；npm 包改为 `files` 白名单分发（不再包含源码与构建脚本），小程序「构建 npm」体积明显减小；CLI 与 skills 拆分到独立包 [`@vislite/cli`](https://www.npmjs.com/package/@vislite/cli)（版本与库锁步）。
-
 ### 🧩 引入方式
 
 ```js
@@ -66,8 +103,15 @@ import { Canvas, BarLayout } from 'vislite';
 // 全量引入
 import VISLite from 'vislite';
 
+// 3D 子路径（2.1.0 新增，各自带 ESM 与 UMD）
+import geometry from 'vislite/geometry';
+import OrbitCamera from 'vislite/camera';
+import orbitControl from 'vislite/orbit';
+
 // CDN（暴露 window.VISLite）
 // <script src="https://cdn.jsdelivr.net/npm/vislite"></script>
+// <script src="https://cdn.jsdelivr.net/npm/vislite/lib/geometry/index.umd.min.js"></script>
+// -> VISLite.geometry / VISLite.camera / VISLite.orbit / VISLite.pick / VISLite.color
 ```
 
 ### 🖼️ 准备画布
@@ -172,13 +216,42 @@ for (var key in tree.node) {
 
 ## 核心功能
 
+### 🧊 3D 基础模块（2.1.0 新增）
+
+做 3D 不必从零写投影和几何。下面这些能力都是独立子模块，**不进主包**，按需单独引入，也各自带 UMD：
+
+| 模块 | 能力 |
+| --- | --- |
+| `vislite/camera` | `OrbitCamera`：球坐标轨道相机，透视 / 正交、`project` 到像素、`fit` 自动取景 |
+| `vislite/orbit` | 拖拽旋转、滚轮缩放、右键平移、触摸手势，`damping` 可开惯性阻尼 |
+| `vislite/geometry` | 12 种几何：box / sphere / plane / torus / cylinder / cone / capsule / ring / tube / lathe / torusKnot / heightmap |
+| `vislite/pick` | 屏幕投影、三角形与折线命中、凸包、射线求交 |
+| `vislite/color` | 解析、明暗缩放、双色插值，和 `getLoopColors` 同模块 |
+
+```javascript
+import OrbitCamera from "vislite/camera"
+import geometry from "vislite/geometry"
+import orbitControl from "vislite/orbit"
+
+const camera = new OrbitCamera({ distance: 6 })
+const vase = geometry.lathe([[0, 0], [0.3, 0.3], [0.16, 1]], 40)
+
+orbitControl(el, camera, { damping: 0.08 })
+```
+
+浏览器里也可以直接用子模块的 UMD：`VISLite.camera`、`VISLite.geometry`、`VISLite.orbit`、`VISLite.pick`、`VISLite.color`。
+
+文档站的 24 个 WebGL 示例全部建立在上面这些子模块之上——轨道手势来自 `vislite/orbit`，屏幕拾取来自 `vislite/pick`，相机矩阵来自 `Matrix4`，没有一份自己重写的手势或求交代码。
+
+> 想直接写 3D 数据场景（柱体、散点、曲面、贴图、拾取、标签），用上层插件 [@vislite/renderer3d](https://github.com/oi-contrib/vislite-plugin-renderer3d)：它把这里的相机、几何、拾取、颜色全部复用起来。
+
 ### 🧮 可视化算法库
 
 我们封装了可视化开发中常用的算法，助你轻松绘制复杂图表。通过简单的配置，即可将任意格式的数据转换为带坐标的绘制数据：
 
 <img src="https://oi-contrib.github.io/VISLite/images/docs/what_1.png" width="400"/>
 
-> 示例运行地址：[从左到右树状图](https://oi-contrib.github.io/VISLite/#/example/canvas/tree-layout-lr)
+> 示例运行地址：[从左到右树状图](https://oi-contrib.github.io/VISLite/run.html?tag=canvas/tree-layout-lr)
 
 除[树布局](https://oi-contrib.github.io/VISLite/#/api/treeLayout)外，还提供：[刻度尺算法](https://oi-contrib.github.io/VISLite/#/api/ruler)、[等角斜方位投影](https://oi-contrib.github.io/VISLite/#/api/eoap)、[墨卡托投影](https://oi-contrib.github.io/VISLite/#/api/mercator)、[插值函数](https://oi-contrib.github.io/VISLite/#/api/cardinal)、[变换矩阵](https://oi-contrib.github.io/VISLite/#/api/matrix4)等。
 
@@ -188,7 +261,7 @@ for (var key in tree.node) {
 
 <img src="https://oi-contrib.github.io/VISLite/images/docs/what_2.png" width="400"/>
 
-> 示例运行地址：[中国地图](https://oi-contrib.github.io/VISLite/#/example/canvas/china)
+> 示例运行地址：[中国地图](https://oi-contrib.github.io/VISLite/run.html?tag=canvas/china)
 
 画笔不仅为交互而设计区域，还对原生 API 进行了优雅封装，接口更友好直观（如 WebGL 提供底层 3D 绘制能力，SVG 无需记忆晦涩属性）。同时自动抹平浏览器兼容性差异。
 
@@ -198,7 +271,7 @@ for (var key in tree.node) {
 
 <img src="https://oi-contrib.github.io/VISLite/images/docs/what_3.png" width="600"/>
 
-> 示例运行地址：[金额波浪球](https://oi-contrib.github.io/VISLite/#/example/svg/money-schedule)
+> 示例运行地址：[金额波浪球](https://oi-contrib.github.io/VISLite/run.html?tag=svg/money-schedule)
 
 目前 `Canvas` 已支持：Web、原生微信小程序、原生支付宝小程序、uni-app（编译为 H5、微信小程序、支付宝小程序等）。后续将持续扩展更多端和画笔类型。
 

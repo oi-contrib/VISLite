@@ -66,7 +66,7 @@ node ./scripts/check-exports.js   # 三份导出清单一致性校验
 - 构建与类型检查统一使用仓库内 TypeScript（当前 `4.9.x`，见 `devDependencies`）。VS Code 自带的 TypeScript 已到 6.x，会对 `target=ES5` 报 “will stop functioning in TypeScript 7.0”，这是编辑器版本不一致导致的误报；仓库已提供 `.vscode/settings.json` 指向 `node_modules/typescript/lib`，请使用 “Select TypeScript Version → Use Workspace Version”。
 - 升级到 TypeScript 6/7 属于独立的技术改造：届时要么改用 Babel 单独做 ES5 降级，要么评估目标平台后整体切到 `ES2015`，不要在补丁版本里顺手改掉。
 - 单测统一放 `test/unit`，文件名 `*.spec.ts`；新增画笔/布局行为时优先补回归用例。
-- CI 见 `.github/workflows/ci.yml`，四个门禁 + 包内容校验全部通过才算合格。
+- 质量门禁目前在本地执行：按上一段命令序列逐条跑通再提交/发布。GitHub Actions 工作流尚未接入本仓库；后续接入时放在仓库根 `.github/workflows/ci.yml`，门禁与上一段保持一致。`test:unit` 与 `test:ci` 等价，都是 karma 单次运行（无 watch），CI 里用后者语义更明确。
 
 ---
 
@@ -83,7 +83,7 @@ README.md, README-en.md, CHANGELOG, LICENSE, AUTHORS.txt, .mailmap
 
 - `.mailmap` 是点文件，必须显式列在 `files` 中才会被打包。
 - `src/`、`package/`、`build/`、`test/`、`docs/`、`bin/`、`skills/`、`scripts/` 一律不得出现在 `vislite` 包内。
-- `scripts/check-package.js` 会在 CI 与发版前自动校验，违规直接失败。
+- `scripts/check-package.js` 在发版前手动执行（`node ./scripts/check-package.js`），违规直接失败。
 
 ### 5.2 入口字段
 
@@ -182,7 +182,8 @@ npm 对已发布版本不可覆盖、不可删除，所以每次真实发布前�
 - 示例一律「一个用例一个目录」：`docs/demo/example/<画笔>/<用例>/`，内含 `index.html` + `index.js` + 可选的 `index.css`；`index.html` 只放骨架与引用，绘制代码写在 `index.js` 里。
 - 公共工具按画笔分目录：`docs/tools/canvas/`、`docs/tools/svg/`、`docs/tools/webgl/`，与画笔无关的 DOM 工具放 `docs/tools/common/`。工具文件头必须写明「适用画笔 / 依赖哪些画笔能力」，不允许写“任意画笔通用”。
 - 示例通过相对路径引用公共工具（目录层级为 `../../../../tools/canvas/xxx.js`），**不复制副本**；文档站加载时会自动把工具脚本内联进源码面板与复制产物。
-- 页面里的 `<example tag="example/canvas/xxx">` 与示例目录同名，新增用例时只加目录和外壳页，tag 保持不变。
+- 示例清单统一登记在 `docs/data/examples.json`（`tag`、`group`、`type`、中英文标题、涉及的 API、缩略图），`docs/pages/example/home.html` + `docs/js/examples.js` 渲染成示例库卡片墙，点击直达 `docs/run.html?tag=<group>/<用例>`；**不再为单个示例建 `docs/pages/example/**` 外壳页**，新增用例只需加目录（`docs/demo/example/<画笔>/<用例>/`）、缩略图与一行 json。
+- 教程正文里嵌示例仍用 `<example tag="example/canvas/xxx">`（走 `docs/demo/` 目录，与示例库同一份代码），这类内嵌块保留。
 - 源码面板由 `docs/js/menu.js` 渲染、`docs/js/tool.js` 的 `loadExampleSource` / `buildExampleBundle` 负责读取与合成；「复制」输出的是合成后的单文件 HTML（vislite 走 CDN，可脱离文档站独立打开）。改这块逻辑时两个函数要一起检查。
 
 ---

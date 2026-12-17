@@ -41,6 +41,45 @@
 
 It provides unified cross-platform canvas drawing and computing capabilities, allowing developers to focus on business logic and easily implement visualization applications across Web, uni-app, WeChat Mini Program, Alipay Mini Program and other platforms. Except for minor platform differences in initialization configuration, the core business code is completely universal.
 
+## ✨ What can it draw
+
+One API for **serious, everyday 2D charts and maps** — and for **cool, playful 3D scenes**. Every picture below is a **real, live example**: click it and it runs in your browser.
+
+<p align="center">
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=webgl/rose" title="Rose · WebGL parametric surface">
+    <img src="https://oi-contrib.github.io/VISLite/images/docs/rose.gif" width="440" alt="A rotating rose rendered with WebGL">
+  </a>
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=webgl/airplane" title="Airliner · WebGL">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/webgl/airplane.webp" width="440" alt="An airliner cruising, rendered with WebGL">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/china" title="China map · Canvas region interaction">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/china.webp" width="285" alt="China map">
+  </a>
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/bar-waterfall" title="Waterfall · Canvas">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/bar-waterfall.webp" width="285" alt="Waterfall chart">
+  </a>
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/sankey" title="Energy Sankey · Canvas">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/sankey.webp" width="285" alt="Sankey diagram">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/sunburst-visualMap" title="Sunburst · Canvas">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/sunburst-visualMap.webp" width="285" alt="Sunburst chart">
+  </a>
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/gantt" title="Gantt · Canvas">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/gantt.webp" width="285" alt="Gantt chart">
+  </a>
+  <a href="https://oi-contrib.github.io/VISLite/run.html?tag=webgl/surface-mollusc-shell" title="Shell surface · WebGL">
+    <img src="https://oi-contrib.github.io/VISLite/images/examples/webgl/surface-mollusc-shell.webp" width="285" alt="A mollusc shell surface rendered with WebGL">
+  </a>
+</p>
+
+👉 [All examples (125, runnable)](https://oi-contrib.github.io/VISLite/) · [3D / WebGL collection](https://oi-contrib.github.io/VISLite/#/example)
+
 ## Introduction
 
 🎯 Lightweight data visualization development library —— Help you build visualization products faster, simpler and more efficiently.
@@ -55,8 +94,6 @@ It provides unified cross-platform canvas drawing and computing capabilities, al
 npm install --save vislite
 ```
 
-> **v2.0.0 highlights**: a named ESM entry with the `module` field enables tree-shaking on the web; the npm package now ships a curated `files` whitelist (no source or build scripts), which keeps Mini Program "build npm" output small; the CLI and skills moved to the standalone [`@vislite/cli`](https://www.npmjs.com/package/@vislite/cli) package (version-locked with the library).
-
 ### 🧩 Import Styles
 
 ```js
@@ -66,8 +103,19 @@ import { Canvas, BarLayout } from 'vislite';
 // Full bundle
 import VISLite from 'vislite';
 
+// 3D subpaths (new in 2.1.0, each ships ESM + UMD)
+import geometry from 'vislite/geometry';
+import OrbitCamera from 'vislite/camera';
+import orbitControl from 'vislite/orbit';
+
 // CDN (exposes window.VISLite)
 // <script src="https://cdn.jsdelivr.net/npm/vislite"></script>
+// <script src="https://cdn.jsdelivr.net/npm/vislite/lib/geometry/index.umd.min.js"></script>
+// -> VISLite.geometry / VISLite.camera / VISLite.orbit / VISLite.pick / VISLite.color
+
+// All 24 WebGL demos in the docs site are built on these subpaths:
+// orbit gestures from vislite/orbit, screen picking from vislite/pick,
+// camera matrices from Matrix4 — no hand-rolled gesture or hit-test code.
 ```
 
 ### 🖼️ Prepare Canvas
@@ -178,9 +226,9 @@ We have encapsulated commonly used algorithms in visualization development to he
 
 <img src="https://oi-contrib.github.io/VISLite/images/docs/what_1.png" width="400"/>
 
-> Demo: [Left-to-right Tree Diagram](https://oi-contrib.github.io/VISLite/#/example/canvas/tree-layout-lr)
+> Demo: [Left-to-right Tree Diagram](https://oi-contrib.github.io/VISLite/run.html?tag=canvas/tree-layout-lr)
 
-In addition to [Tree Layout](https://oi-contrib.github.io/VISLite/#/api/treeLayout), we also provide: [Ruler Algorithm](https://oi-contrib.github.io/VISLite/#/api/ruler), [Equirectangular Oblique Azimuthal Projection](https://oi-contrib.github.io/VISLite/#/api/eoap), [Mercator Projection](https://oi-contrib.github.io/VISLite/#/api/mercator), [Interpolation Function](https://oi-contrib.github.io/VISLite/#/api/cardinal), [Transformation Matrix](https://oi-contrib.github.io/VISLite/#/api/matrix4), etc.
+In addition to [Tree Layout](https://oi-contrib.github.io/VISLite/#/api/treeLayout), we also provide: [Ruler Algorithm](https://oi-contrib.github.io/VISLite/#/api/ruler), [Oblique Azimuthal Projection](https://oi-contrib.github.io/VISLite/#/api/eoap), [Mercator Projection](https://oi-contrib.github.io/VISLite/#/api/mercator), [Interpolation Function](https://oi-contrib.github.io/VISLite/#/api/cardinal), [Transformation Matrix](https://oi-contrib.github.io/VISLite/#/api/matrix4), etc.
 
 ### 🖌️ Enhanced Painter
 
@@ -188,7 +236,7 @@ The painter has been carefully designed to be simpler to use and more powerful. 
 
 <img src="https://oi-contrib.github.io/VISLite/images/docs/what_2.png" width="400"/>
 
-> Demo: [China Map](https://oi-contrib.github.io/VISLite/#/example/canvas/china)
+> Demo: [China Map](https://oi-contrib.github.io/VISLite/run.html?tag=canvas/china)
 
 The painter not only designs regions for interaction, but also elegantly encapsulates native APIs with more user-friendly and intuitive interfaces (e.g., WebGL provides low-level 3D drawing capabilities, SVG eliminates the need to memorize obscure attributes). It also automatically eliminates browser compatibility differences.
 
@@ -198,7 +246,7 @@ In addition to Web, it also supports uni-app, WeChat Mini Program, Alipay Mini P
 
 <img src="https://oi-contrib.github.io/VISLite/images/docs/what_3.png" width="600"/>
 
-> Demo: [Money Wave Ball](https://oi-contrib.github.io/VISLite/#/example/svg/money-schedule)
+> Demo: [Money Wave Ball](https://oi-contrib.github.io/VISLite/run.html?tag=svg/money-schedule)
 
 Currently `Canvas` supports: Web, native WeChat Mini Program, native Alipay Mini Program, uni-app (compiled to H5, WeChat Mini Program, Alipay Mini Program, etc.). We will continue to expand more platforms and painter types in the future.
 

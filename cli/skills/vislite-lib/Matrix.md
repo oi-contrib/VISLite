@@ -156,6 +156,19 @@ var mvp = new Matrix4()
 var [x, y, z, w] = mvp.use(1, 0, 0);
 ```
 
+## 矩阵工具（2.1.0 新增）
+
+```js
+matrix.clone();        // 复制一份，返回新的 Matrix4
+matrix.transpose();    // 转置，返回当前实例
+matrix.invert();       // 求逆，返回当前实例；不可逆时抛出错误
+matrix.ortho(left, right, bottom, top, near, far); // 正交投影，左乘
+matrix.useArray(out, x, y, z, w); // 同 use，但写入 out 数组，避免每帧新建
+matrix.toFloat32Array(); // 转成 Float32Array，可直接交给 uniformMatrix4fv
+```
+
+两点行为调整：`scale` 的 `zTimes` 默认 `1`，`move` 传入零向量时矩阵保持不变（不再产生 NaN）。
+
 ## 使用示例
 
 ### 组合变换
