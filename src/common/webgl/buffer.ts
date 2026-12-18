@@ -94,6 +94,40 @@ class BufferObject {
         return this
     }
 
+    // 整数 attribute（WebGL2 的 vertexAttribIPointer）
+    // WebGL1 没有这个能力，会明确报错，避免静默画错
+    divideInteger(location: number, size: number, stride: number, offset: number = 0, type: number = this.__painter.INT) {
+        const gl = this.__painter as any
+        if (typeof gl.vertexAttribIPointer !== "function") {
+            throw new Error("Buffer.divideInteger: vertexAttribIPointer is not available in this WebGL context.")
+        }
+
+        gl.vertexAttribIPointer(location, size, type, stride * this.__fsize, offset * this.__fsize)
+        gl.enableVertexAttribArray(location)
+        this.__size = size
+        return this
+    }
+
+    // 设置实例化 attribute 的分频（每 divisor 个实例前进一次）
+    // WebGL2 用 vertexAttribDivisor，WebGL1 回退到 ANGLE_instanced_arrays
+    divisor(location: number, divisor: number = 1) {
+        const gl = this.__painter as any
+        const value = divisor > 0 ? divisor : 0
+
+        if (typeof gl.vertexAttribDivisor === "function") {
+            gl.vertexAttribDivisor(location, value)
+            return this
+        }
+
+        const ext = gl.getExtension && gl.getExtension("ANGLE_instanced_arrays")
+        if (ext && typeof ext.vertexAttribDivisorANGLE === "function") {
+            ext.vertexAttribDivisorANGLE(location, value)
+            return this
+        }
+
+        throw new Error("Buffer.divisor: instanced arrays are not available in this WebGL context.")
+    }
+
     // 缓冲区中的数据量
     // 元素缓冲返回索引个数；顶点缓冲在调用过 divide/divideBytes 后返回顶点数，否则返回元素总数
     count() {

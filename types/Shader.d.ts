@@ -111,6 +111,24 @@ export default interface ShaderType {
      */
     texture(name: string, unit: number): this
 
+    /** 设置 float 数组 uniform（uniform float name[N]） */
+    floatv(name: string, value: Float32Array | number[]): this
+
+    /** 设置 vec2 数组 uniform（uniform vec2 name[N]） */
+    vec2v(name: string, value: Float32Array | number[]): this
+
+    /** 设置 vec3 数组 uniform（uniform vec3 name[N]） */
+    vec3v(name: string, value: Float32Array | number[]): this
+
+    /** 设置 vec4 数组 uniform（uniform vec4 name[N]） */
+    vec4v(name: string, value: Float32Array | number[]): this
+
+    /** 设置 mat3 数组 uniform（uniform mat3 name[N]） */
+    matrix3v(name: string, value: Float32Array | number[]): this
+
+    /** 设置 mat4 数组 uniform（uniform mat4 name[N]） */
+    matrix4v(name: string, value: Float32Array | number[]): this
+
     /**
      * 释放着色器程序
      * @returns 返回当前实例，支持链式调用

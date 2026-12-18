@@ -45,6 +45,7 @@ const linkCube = (painter: WebGLRenderingContext, type: number, level: number, f
         painter.TEXTURE_CUBE_MAP_NEGATIVE_Z // 前
     ]
     let target: number
+    let complete = true
 
     for (let i = 0; i < types.length; i++) {
         if (images[i]) {
@@ -52,11 +53,15 @@ const linkCube = (painter: WebGLRenderingContext, type: number, level: number, f
             painter.texImage2D(target, level, format, width, height, 0, format, textureType, null)
             painter.bindTexture(type, texture)
             painter.texImage2D(target, level, format, format, textureType, images[i])
+        } else {
+            complete = false
         }
     }
 
-    // 只有显式开启 mipmap 才生成（非 2 的幂尺寸在 WebGL1 下会报错）
-    if (mipmap) painter.generateMipmap(type)
+    // 缺面时立方体贴图不完整，生成 mipmap 会报错；只跳过 mipmap，不把非法输入升级成崩溃
+    if (mipmap && complete) painter.generateMipmap(type)
+
+    return complete
 }
 
 class TextureObject {
@@ -142,14 +147,25 @@ class TextureObject {
 
     // 链接图片资源(单一)
     useImage(image: TexImageSource) {
+        const previousFlipY = this.__painter.getParameter(this.__painter.UNPACK_FLIP_Y_WEBGL)
         linkImage(this.__painter, this.__type, 0, this.__painter.RGBA, this.__painter.UNSIGNED_BYTE, image)
         if (this.__shouldMipmap(false)) this.__painter.generateMipmap(this.__type)
+        // pixelStore 是全局状态，上传后恢复，避免影响后续纹理
+        this.__painter.pixelStorei(this.__painter.UNPACK_FLIP_Y_WEBGL, previousFlipY)
         return this
     }
 
     // 链接图片资源（多张）
     useCube(images: TexImageSource[], width: number, height: number) {
-        linkCube(this.__painter, this.__type, 0, this.__painter.RGBA, this.__painter.UNSIGNED_BYTE, images, width, height, this.__texture, this.__shouldMipmap(true))
+        const faces = images || []
+        const missing = faces.length !== 6 || faces.some(function (image) { return !image })
+        if (missing) {
+            console.warn("Texture.useCube: expected 6 cube faces, missing faces will be skipped and mipmap disabled.")
+        }
+
+        const previousFlipY = this.__painter.getParameter(this.__painter.UNPACK_FLIP_Y_WEBGL)
+        linkCube(this.__painter, this.__type, 0, this.__painter.RGBA, this.__painter.UNSIGNED_BYTE, faces, width, height, this.__texture, this.__shouldMipmap(true))
+        this.__painter.pixelStorei(this.__painter.UNPACK_FLIP_Y_WEBGL, previousFlipY)
         return this
     }
 

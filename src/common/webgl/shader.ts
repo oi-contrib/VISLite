@@ -182,6 +182,48 @@ class ShaderObject {
         return this
     }
 
+    // 设置 float 数组（uniform float xxx[N]）
+    floatv(name: string, value: Float32Array | number[]) {
+        const location = this.uniform(name)
+        if (location) this.__painter.uniform1fv(location, value)
+        return this
+    }
+
+    // 设置 vec2 数组（uniform vec2 xxx[N]）
+    vec2v(name: string, value: Float32Array | number[]) {
+        const location = this.uniform(name)
+        if (location) this.__painter.uniform2fv(location, value)
+        return this
+    }
+
+    // 设置 vec3 数组（uniform vec3 xxx[N]）
+    vec3v(name: string, value: Float32Array | number[]) {
+        const location = this.uniform(name)
+        if (location) this.__painter.uniform3fv(location, value)
+        return this
+    }
+
+    // 设置 vec4 数组（uniform vec4 xxx[N]）
+    vec4v(name: string, value: Float32Array | number[]) {
+        const location = this.uniform(name)
+        if (location) this.__painter.uniform4fv(location, value)
+        return this
+    }
+
+    // 设置 mat3 数组（uniform mat3 xxx[N]）
+    matrix3v(name: string, value: Float32Array | number[]) {
+        const location = this.uniform(name)
+        if (location) this.__painter.uniformMatrix3fv(location, false, value)
+        return this
+    }
+
+    // 设置 mat4 数组（uniform mat4 xxx[N]）
+    matrix4v(name: string, value: Float32Array | number[]) {
+        const location = this.uniform(name)
+        if (location) this.__painter.uniformMatrix4fv(location, false, value)
+        return this
+    }
+
     // 释放着色器程序
     destroy() {
         if (this.program) this.__painter.deleteProgram(this.program)
