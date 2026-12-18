@@ -1,3 +1,3 @@
-import Mercator from "../../src/Mercator"
+import Mercator from "../../src/projections/cylindrical/mercator"
 
 export default Mercator

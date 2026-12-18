@@ -1,7 +1,7 @@
 let el = document.getElementById("root")
 
 import Canvas from '../../../src/Canvas'
-import Mercator from '../../../src/Mercator'
+import Mercator from '../../../src/projections/cylindrical/mercator'
 
 fetch("/docs/data/china.json", {
     method: "GET"

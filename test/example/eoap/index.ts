@@ -1,7 +1,7 @@
 let el = document.getElementById("root")
 
 import Canvas from '../../../src/Canvas'
-import Eoap from '../../../src/Eoap'
+import Eoap from '../../../src/projections/azimuthal/eoap'
 
 fetch("/docs/data/china.json", {
     method: "GET"
