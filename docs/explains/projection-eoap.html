@@ -1,0 +1,23 @@
+<header>
+    <span class="zh-content">等角斜方位投影</span>
+    <span class="en-content">Oblique Azimuthal Projection</span>
+</header>
+<p>
+    <span class="zh-content">Eoap 采用等角斜方位投影（斜轴球极投影）：从球面的对跖点把点投影到 center 处的切平面。设中心纬度 φ₀、经度 λ₀，Δλ = λ − λ₀，单位球 R=1 时先求该点到中心的球面角距 c，再用放大系数 k 得到平面坐标：</span>
+    <span class="en-content">Eoap uses an oblique conformal azimuthal projection (oblique stereographic): points are projected from the antipode onto the tangent plane at center. With central latitude φ₀, longitude λ₀ and Δλ = λ − λ₀, on a unit sphere R=1 the angular distance c is computed first, then the planar coordinates follow from the scale factor k:</span>
+</p>
+<pre>cos c = sinφ₀·sinφ + cosφ₀·cosφ·cosΔλ
+k = 2 / (1 + cos c)
+x = k·cosφ·sinΔλ
+y = k·(cosφ₀·sinφ − sinφ₀·cosφ·cosΔλ)</pre>
+<figure style="margin:16px 0 8px;">
+    <img src="./images/projections/map-eoap.svg" alt="等角斜方位投影中国区域" style="max-width:680px;width:100%;display:block;margin:8px auto 0;"/>
+    <p style="text-align:center;color:#8a8f99;font-size:12px;line-height:1.7;margin:6px auto 18px;max-width:660px;">
+        <span class="zh-content">同一投影下的中国区域：浅灰为经纬网，橙色为中央经线与投影中心；地图按投影包围盒等比自适应居中。</span>
+        <span class="en-content">China under this projection: graticule in light gray; central meridian and projection center in orange. Uniformly fitted to the projected bounds.</span>
+    </p>
+</figure>
+<p>
+    <span class="zh-content">其中 c 是该点到投影中心的球面角距，k 为局部放大系数；屏幕坐标的 y 轴向下，故绘制时对 y 取反。本库实际取 R = 100 × scale，并以 center 为原点平移，z 恒为 0（旧版的旋转深度 z 由 Orthographic 保留）。该投影角度保持不变，从投影中心看方位角不变，适合半球、极地与大圆航线；投影中心的对跖点处退化。逆投影先由平面半径 ρ 求 c = 2·atan(ρ/2)，再反解 φ、λ。</span>
+    <span class="en-content">Here c is the angular distance from the projection center and k is the local scale factor; the screen y-axis points downward, so y is negated when drawing. The library uses R = 100 × scale and translates by center; z is always 0 (the old rotated depth is kept by Orthographic). Angles and azimuths from the center are preserved, making it suitable for hemispheres, polar regions and great-circle routes; it degenerates at the antipode of the center. The inverse first computes c = 2·atan(ρ/2) from the planar radius ρ, then recovers φ and λ.</span>
+</p>

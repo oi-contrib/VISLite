@@ -1,0 +1,29 @@
+<header>
+    <span class="zh-content">阿尔伯斯等积圆锥投影</span>
+    <span class="en-content">Albers Equal-Area Conic (EPSG:9822)</span>
+</header>
+<p><span class="zh-content">几何上与兰伯特圆锥相同（经线放射、纬线同心圆弧），但通过选择圆锥常数 n 和半径 ρ，使面积守恒：ρ² 由 sinφ 的线性组合给出，从而满足 h·k = 1。两条标准纬线处比例尺为 1。它牺牲角度来保证面积，适合中纬度东西延伸、需要面积量算的专题图。</span><span class="en-content">Geometrically the same cone as Lambert conformal (radial meridians, concentric-arc parallels), but the cone constant n and radius ρ are chosen so that area is preserved: ρ² is a linear combination of sinφ, yielding h·k = 1. Scale is 1 on the two standard parallels. Angles are sacrificed for area, suiting east-west mid-latitude thematic maps that require area measurement.</span></p>
+<figure style="margin:16px 0 8px;">
+<img src="./images/projections/conic.svg" alt="阿尔伯斯等积圆锥投影几何示意图" style="max-width:560px;width:100%;display:block;margin:8px auto 0;"/>
+<p style="text-align:center;color:#8a8f99;font-size:12px;line-height:1.7;margin:6px auto 18px;max-width:660px;"><span class="zh-content">圆锥面与球面沿标准纬线相割，展开后经线为从锥顶放射的直线、纬线为同心圆弧。</span><span class="en-content">The cone intersects the sphere along standard parallels; when developed, meridians are radial lines from the apex and parallels are concentric arcs.</span></p>
+</figure>
+<figure style="margin:16px 0 8px;">
+<img src="./images/projections/map-albersEqualArea.svg" alt="阿尔伯斯等积圆锥投影真实地图示例" style="max-width:680px;width:100%;display:block;margin:8px auto 0;"/>
+<p style="text-align:center;color:#8a8f99;font-size:12px;line-height:1.7;margin:6px auto 18px;max-width:660px;"><span class="zh-content">同一投影下的真实区域：浅灰为经纬网，橙色为中央经线、标准纬线或投影中心等几何参考线；地图按投影包围盒等比自适应居中。</span><span class="en-content">The same projection applied to a real region: graticule in light gray; orange lines or markers indicate the central meridian, standard parallels or projection center as applicable. Uniformly fitted to the projected bounds.</span></p>
+</figure>
+<h3><span class="zh-content">坐标公式（单位球 R=1）</span><span class="en-content">Coordinate formulas (unit sphere R=1)</span></h3>
+<pre>
+令 φ1、φ2 为标准纬线，Δλ = λ − λ0，θ = n·Δλ：
+
+  n = (sinφ1 + sinφ2) / 2
+  C = cos²φ1 + 2n·sinφ1
+  ρ = √(C − 2n·sinφ) / n
+  x = ρ·sinθ
+  y = ρ0 − ρ·cosθ
+
+逆投影：
+  sinφ = (C − n²·ρ²) / (2n)
+  φ = asin(clamp(sinφ, −1, 1))
+  λ = λ0 + atan2(x, ρ0+y) / n
+</pre>
+<h3><span class="zh-content">逆投影</span><span class="en-content">Inverse projection</span></h3><p><span class="zh-content">支持解析逆投影，中国范围多点往返误差小于 1e-6°；处处等积（h·k=1），标准纬线处比例尺为 1。</span><span class="en-content">Analytic inverse with &lt;1e-6° round-trip error over China; equal-area everywhere (h·k=1) and scale 1 on the standard parallels.</span></p>

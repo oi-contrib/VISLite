@@ -1,0 +1,25 @@
+<header>
+    <span class="zh-content">等距圆柱投影</span>
+    <span class="en-content">Equirectangular / Plate Carrée</span>
+</header>
+<p><span class="zh-content">这是最简单的圆柱投影：经度差 Δλ 与纬度 φ 直接按比例映射为平面坐标，x = Δλ·c、y = φ，其中 c 是横向压缩系数（默认 1，常用 0.8）。中央经线和原点纬度只产生平移。它不做任何角度或面积校正，因此高纬地区会被明显横向拉伸，优点是计算直观、经纬网是规则方格。</span><span class="en-content">The simplest cylindrical projection: the longitude difference Δλ and latitude φ map directly and linearly to x = Δλ·c and y = φ, where c is the horizontal compression factor (default 1, often 0.8). The central meridian and origin latitude only translate the result. No angle or area correction is applied, so high latitudes are strongly stretched; its advantage is a regular graticule and trivial computation.</span></p>
+<figure style="margin:16px 0 8px;">
+<img src="./images/projections/cylindrical.svg" alt="等距圆柱投影几何示意图" style="max-width:560px;width:100%;display:block;margin:8px auto 0;"/>
+<p style="text-align:center;color:#8a8f99;font-size:12px;line-height:1.7;margin:6px auto 18px;max-width:660px;"><span class="zh-content">圆柱面与球面相切（或沿标准纬线相割）后展开为平面：经线为平行直线，纬线为水平直线。</span><span class="en-content">The cylinder is tangent (or secant along standard parallels) to the sphere and developed into a plane: meridians are parallel straight lines and parallels horizontal lines.</span></p>
+</figure>
+<figure style="margin:16px 0 8px;">
+<img src="./images/projections/map-equirectangular.svg" alt="等距圆柱投影真实地图示例" style="max-width:680px;width:100%;display:block;margin:8px auto 0;"/>
+<p style="text-align:center;color:#8a8f99;font-size:12px;line-height:1.7;margin:6px auto 18px;max-width:660px;"><span class="zh-content">同一投影下的真实区域：浅灰为经纬网，橙色为中央经线、标准纬线或投影中心等几何参考线；地图按投影包围盒等比自适应居中。</span><span class="en-content">The same projection applied to a real region: graticule in light gray; orange lines or markers indicate the central meridian, standard parallels or projection center as applicable. Uniformly fitted to the projected bounds.</span></p>
+</figure>
+<h3><span class="zh-content">坐标公式（单位球 R=1）</span><span class="en-content">Coordinate formulas (unit sphere R=1)</span></h3>
+<pre>
+令 Δλ = λ − λ0，c = xCompression（默认 1，常用 0.8）：
+
+  x = c · Δλ
+  y = −(φ − φ0)        （屏幕 y 向下）
+
+逆投影：
+  λ = x / c + λ0
+  φ = −y + φ0
+</pre>
+<h3><span class="zh-content">逆投影</span><span class="en-content">Inverse projection</span></h3><p><span class="zh-content">支持解析逆投影，单位球下往返误差约 1e-12 弧度。</span><span class="en-content">Analytic inverse with ~1e-12 rad round-trip error on the unit sphere.</span></p>

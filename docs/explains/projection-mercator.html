@@ -1,0 +1,23 @@
+<header>
+    <span class="zh-content">墨卡托投影</span>
+    <span class="en-content">Mercator Projection</span>
+</header>
+<p>
+    <span class="zh-content">墨卡托是等角圆柱投影（Web Mercator，EPSG:3857）：把球面沿赤道展开成圆柱，经线成为竖直平行线、纬线成为水平线。令 Δλ = λ − λ₀，单位球 R=1 时：</span>
+    <span class="en-content">Mercator is a conformal cylindrical projection (Web Mercator, EPSG:3857): the sphere is developed onto a cylinder along the equator, with meridians as vertical parallel lines and parallels as horizontal lines. With Δλ = λ − λ₀ and unit sphere R=1:</span>
+</p>
+<pre>x = R · Δλ
+y = R · ln( tan(π/4 + φ/2) )</pre>
+<figure style="margin:16px 0 8px;">
+    <img src="./images/projections/map-mercator.svg" alt="墨卡托投影中国区域" style="max-width:680px;width:100%;display:block;margin:8px auto 0;"/>
+    <p style="text-align:center;color:#8a8f99;font-size:12px;line-height:1.7;margin:6px auto 18px;max-width:660px;">
+        <span class="zh-content">同一投影下的中国区域：浅灰为经纬网，橙色为中央经线；地图按投影包围盒等比自适应居中。</span>
+        <span class="en-content">China under this projection: graticule in light gray and the central meridian in orange. Uniformly fitted to the projected bounds.</span>
+    </p>
+</figure>
+<p>
+    <span class="zh-content">本库实际取 R = 100 × scale，并以 center 为原点平移。角度保持不变，但高纬地区面积被显著放大，因此适合在线地图瓦片与航海，不适合面积量算。逆投影：</span>
+    <span class="en-content">The library uses R = 100 × scale and translates by center. Angles are preserved, while high-latitude areas are greatly enlarged, making it suitable for web map tiles and navigation but not area measurement. Inverse:</span>
+</p>
+<pre>φ = 2·atan(e^(y/R)) − π/2
+λ = x/R + λ₀</pre>

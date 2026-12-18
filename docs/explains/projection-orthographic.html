@@ -1,0 +1,25 @@
+<header>
+    <span class="zh-content">斜轴正射投影</span>
+    <span class="en-content">Oblique Orthographic</span>
+</header>
+<p><span class="zh-content">相当于从无穷远处沿视线方向正看球体：把点先旋转到以投影中心为极点的坐标系，再取其在切平面上的投影。可见半球内 x、y 由中心纬度 φ0、点的 φ 与 Δλ 共同决定，越靠近半球边缘经纬线越密集、变形越大。它只能显示中心周围的一个半球，视觉上最接近真实地球仪。</span><span class="en-content">This is the view of the sphere from infinity along the line of sight: points are rotated into a frame centered on the projection center and then projected onto the tangent plane. Within the visible hemisphere, x and y depend on the center latitude φ0, the point's φ and Δλ; graticule spacing and distortion increase toward the limb. Only one hemisphere around the center is visible, giving the most globe-like appearance.</span></p>
+<figure style="margin:16px 0 8px;">
+<img src="./images/projections/azimuthal.svg" alt="斜轴正射投影几何示意图" style="max-width:560px;width:100%;display:block;margin:8px auto 0;"/>
+<p style="text-align:center;color:#8a8f99;font-size:12px;line-height:1.7;margin:6px auto 18px;max-width:660px;"><span class="zh-content">平面与球面相切于投影中心，球面点沿特定视点方向投影到平面；中心向外的距离、方位与面积特性因具体投影而异。</span><span class="en-content">A plane is tangent to the sphere at the center and points are projected onto it from a chosen viewpoint; radial distance, bearing and area behavior depend on the specific projection.</span></p>
+</figure>
+<figure style="margin:16px 0 8px;">
+<img src="./images/projections/map-orthographic.svg" alt="斜轴正射投影真实地图示例" style="max-width:680px;width:100%;display:block;margin:8px auto 0;"/>
+<p style="text-align:center;color:#8a8f99;font-size:12px;line-height:1.7;margin:6px auto 18px;max-width:660px;"><span class="zh-content">同一投影下的真实区域：浅灰为经纬网，橙色为中央经线、标准纬线或投影中心等几何参考线；地图按投影包围盒等比自适应居中。</span><span class="en-content">The same projection applied to a real region: graticule in light gray; orange lines or markers indicate the central meridian, standard parallels or projection center as applicable. Uniformly fitted to the projected bounds.</span></p>
+</figure>
+<h3><span class="zh-content">坐标公式（单位球 R=1）</span><span class="en-content">Coordinate formulas (unit sphere R=1)</span></h3>
+<pre>
+令 Δλ = λ − λ0，c 为球面上该点到投影中心的角距：
+
+  cos c = sinφ0·sinφ + cosφ0·cosφ·cosΔλ
+  x = cosφ·sinΔλ
+  y = cosφ0·sinφ − sinφ0·cosφ·cosΔλ
+
+屏幕 y 向下，故绘制时取 −y。逆投影先由 ρ=√(x²+y²)、c=asinρ 求角距，
+再按方位投影通用逆公式还原 φ、λ（仅中心半球内有效）。
+</pre>
+<h3><span class="zh-content">逆投影</span><span class="en-content">Inverse projection</span></h3><p><span class="zh-content">支持逆投影；超出中心半球（cos c&lt;0）的点无唯一解，逆投影结果不可用。</span><span class="en-content">Inverse is supported; points beyond the central hemisphere (cos c&lt;0) have no unique solution.</span></p>
