@@ -47,38 +47,38 @@
 
 <p align="center">
   <a href="https://oi-contrib.github.io/VISLite/run.html?tag=webgl/rose" title="玫瑰 · WebGL 参数曲面">
-    <img src="https://oi-contrib.github.io/VISLite/images/docs/rose.gif" width="440" alt="WebGL 渲染的一朵会旋转的玫瑰">
+    <img src="./docs/images/course/showcase/rose.gif" width="440" alt="WebGL 渲染的一朵会旋转的玫瑰">
   </a>
   <a href="https://oi-contrib.github.io/VISLite/run.html?tag=webgl/airplane" title="客机巡航 · WebGL">
-    <img src="https://oi-contrib.github.io/VISLite/images/examples/webgl/airplane.webp" width="440" alt="WebGL 渲染的客机巡航场景">
+    <img src="./docs/images/examples/webgl/airplane.webp" width="440" alt="WebGL 渲染的客机巡航场景">
   </a>
 </p>
 
 <p align="center">
   <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/china" title="中国地图 · Canvas 区域交互">
-    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/china.webp" width="285" alt="中国地图">
+    <img src="./docs/images/examples/canvas/china.webp" width="285" alt="中国地图">
   </a>
   <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/bar-waterfall" title="瀑布图 · Canvas">
-    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/bar-waterfall.webp" width="285" alt="瀑布图">
+    <img src="./docs/images/examples/canvas/bar-waterfall.webp" width="285" alt="瀑布图">
   </a>
   <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/sankey" title="能源桑基图 · Canvas">
-    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/sankey.webp" width="285" alt="桑基图">
+    <img src="./docs/images/examples/canvas/sankey.webp" width="285" alt="桑基图">
   </a>
 </p>
 
 <p align="center">
   <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/sunburst-visualMap" title="旭日图 · Canvas">
-    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/sunburst-visualMap.webp" width="285" alt="旭日图">
+    <img src="./docs/images/examples/canvas/sunburst-visualMap.webp" width="285" alt="旭日图">
   </a>
   <a href="https://oi-contrib.github.io/VISLite/run.html?tag=canvas/gantt" title="甘特图 · Canvas">
-    <img src="https://oi-contrib.github.io/VISLite/images/examples/canvas/gantt.webp" width="285" alt="甘特图">
+    <img src="./docs/images/examples/canvas/gantt.webp" width="285" alt="甘特图">
   </a>
   <a href="https://oi-contrib.github.io/VISLite/run.html?tag=webgl/surface-mollusc-shell" title="海螺曲面 · WebGL">
-    <img src="https://oi-contrib.github.io/VISLite/images/examples/webgl/surface-mollusc-shell.webp" width="285" alt="WebGL 海螺曲面">
+    <img src="./docs/images/examples/webgl/surface-mollusc-shell.webp" width="285" alt="WebGL 海螺曲面">
   </a>
 </p>
 
-👉 [全部示例（125 个，可直接运行）](https://oi-contrib.github.io/VISLite/) · [3D / WebGL 合集](https://oi-contrib.github.io/VISLite/#/example)
+👉 [全部示例（125 个，可直接运行） · 3D / WebGL 合集](https://oi-contrib.github.io/VISLite/#/example)
 
 ## 简介
 
@@ -136,7 +136,7 @@ painter.config({
 
 更复杂的图表？我们提供了丰富的辅助 API。以树布局为例，只需简单几步即可绘制树图：
 
-<img src="https://oi-contrib.github.io/VISLite/images/docs/tree.png" width="500"/>
+<img src="https://oi-contrib.github.io/VISLite/images/course/showcase/tree.png" width="500"/>
 
 ```js
 import { Canvas, TreeLayout } from 'vislite';
@@ -249,17 +249,17 @@ orbitControl(el, camera, { damping: 0.08 })
 
 我们封装了可视化开发中常用的算法，助你轻松绘制复杂图表。通过简单的配置，即可将任意格式的数据转换为带坐标的绘制数据：
 
-<img src="https://oi-contrib.github.io/VISLite/images/docs/what_1.png" width="400"/>
+<img src="https://oi-contrib.github.io/VISLite/images/course/what/what_1.png" width="400"/>
 
 > 示例运行地址：[从左到右树状图](https://oi-contrib.github.io/VISLite/run.html?tag=canvas/tree-layout-lr)
 
-除[树布局](https://oi-contrib.github.io/VISLite/#/api/treeLayout)外，还提供：[刻度尺算法](https://oi-contrib.github.io/VISLite/#/api/ruler)、[等角斜方位投影](https://oi-contrib.github.io/VISLite/#/api/eoap)、[墨卡托投影](https://oi-contrib.github.io/VISLite/#/api/mercator)、[插值函数](https://oi-contrib.github.io/VISLite/#/api/cardinal)、[变换矩阵](https://oi-contrib.github.io/VISLite/#/api/matrix4)等。
+除[树布局](https://oi-contrib.github.io/VISLite/#/api/treeLayout)外，还提供面向数据可视化的地图投影体系（2.1.0）：主包内置 5 种投影——[Eoap 等角斜方位（球极）](https://oi-contrib.github.io/VISLite/#/api/eoap)、[Mercator 墨卡托](https://oi-contrib.github.io/VISLite/#/api/mercator)、[Orthographic 斜轴正射](https://oi-contrib.github.io/VISLite/#/api/orthographic)、[Equirectangular 等距圆柱](https://oi-contrib.github.io/VISLite/#/api/equirectangular)、[AlbersEqualArea 阿尔伯斯等积圆锥](https://oi-contrib.github.io/VISLite/#/api/albersEqualArea)，也都可以通过 `vislite/<Name>` 单独引入；GCJ-02/BD-09 坐标加密由独立模块 `vislite/CoordTransform` 提供。2.1.0 修正了 `Eoap`、`Mercator` 的实现（名称与构造签名不变，像素结果与 2.0 不同），旧视觉可分别用 `Orthographic` 与 `Equirectangular({ xCompression: 0.8 })` 复现。此外还有[刻度尺算法](https://oi-contrib.github.io/VISLite/#/api/ruler)、[插值函数](https://oi-contrib.github.io/VISLite/#/api/cardinal)、[变换矩阵](https://oi-contrib.github.io/VISLite/#/api/matrix4)等。
 
 ### 🖌️ 增强型画笔
 
 画笔经过精心设计，使用更简单、功能更强大。以 Canvas 为例，抽象出「区域」概念，无论图形多么不规则，都能轻松实现交互：
 
-<img src="https://oi-contrib.github.io/VISLite/images/docs/what_2.png" width="400"/>
+<img src="https://oi-contrib.github.io/VISLite/images/course/what/what_2.png" width="400"/>
 
 > 示例运行地址：[中国地图](https://oi-contrib.github.io/VISLite/run.html?tag=canvas/china)
 
@@ -269,7 +269,7 @@ orbitControl(el, camera, { damping: 0.08 })
 
 除 Web 端外，还支持 uni-app、微信小程序、支付宝小程序等多端，API 统一，极大提升代码复用率：
 
-<img src="https://oi-contrib.github.io/VISLite/images/docs/what_3.png" width="600"/>
+<img src="https://oi-contrib.github.io/VISLite/images/course/what/what_3.png" width="600"/>
 
 > 示例运行地址：[金额波浪球](https://oi-contrib.github.io/VISLite/run.html?tag=svg/money-schedule)
 
@@ -332,11 +332,11 @@ npx @vislite/cli build minialipay               # 构建支付宝小程序组件
 
 ## 示例项目
 
-基于 VISLite 及相关插件（如 [@vislite/canvas](https://github.com/oi-contrib/vislite-plugin-canvas)、[@vislite/chart](https://github.com/oi-contrib/vislite-plugin-chart)）开发的示例：
+基于 VISLite 及相关插件（如 [@vislite/canvas](https://github.com/oi-contrib/vislite-plugin-canvas)、[@vislite/chart](https://github.com/oi-contrib/vislite-plugin-chart)等）开发的示例：
 
-<img src="https://oi-contrib.github.io/VISLite/images/docs/examples/review1.png" style="width:700px;border:2px solid black;margin-bottom:20px;"/>
-<img src="https://oi-contrib.github.io/VISLite/images/docs/examples/review2.png" style="width:700px;border:2px solid black;margin-bottom:20px;"/>
-<img src="https://oi-contrib.github.io/VISLite/images/docs/examples/review3.png" style="width:300px;border:2px solid black;margin-bottom:20px;"/>
+<img src="./docs/images/review/review1.png" style="width:700px;border:2px solid black;margin-bottom:20px;"/>
+<img src="./docs/images/review/review2.png" style="width:700px;border:2px solid black;margin-bottom:20px;"/>
+<img src="./docs/images/review/review3.png" style="width:300px;border:2px solid black;margin-bottom:20px;"/>
 
 更多示例请访问：[VISLite 示例项目](https://rapid-start.github.io/VISLite-examples/index.html)
 
