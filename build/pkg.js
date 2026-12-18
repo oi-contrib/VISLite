@@ -91,8 +91,8 @@ async function buildModule(folder, index) {
     console.log(`✔ [${index}] ${sourceFile} → ${targetFile}`)
 }
 
-// 独立子路径模块额外产出一份 UMD：
-// script 标签直接引入时全局是 VISLite.camera / VISLite.geometry 这类命名空间成员，
+// 每个子路径模块都额外产出一份 UMD：
+// script 标签直接引入时全局是 VISLite.camera / VISLite.animation 这类命名空间成员，
 // 入口 package/<folder>/umd.ts 只导出默认值，所以全局拿到的就是对象/类/函数本体。
 async function buildModuleUmd(folder, index) {
     const sourceFile = "./package/" + folder + "/umd.ts"
@@ -119,8 +119,8 @@ async function build() {
         await buildModule(moduleDirs[index], index)
     }
 
-    for (let index = 0; index < standaloneModules.length; index++) {
-        await buildModuleUmd(standaloneModules[index], index)
+    for (let index = 0; index < moduleDirs.length; index++) {
+        await buildModuleUmd(moduleDirs[index], index)
     }
 
     for (let index = 0; index < entries.length; index++) {
@@ -139,7 +139,9 @@ async function compress() {
         let targetFile = "./lib/" + folder + "/index.es.min.js"
 
         // 准备types文件
-        // 主包模块从统一的 types/index 取类型；独立子路径模块从自己的类型文件取
+        // 聚合模块（在 package/index.ts 聚合对象内）从统一的 types/index 取类型；
+        // 独立子路径模块（standaloneModules：不进主包聚合、也不进 types/index）从自己的 types/<folder> 取默认导出。
+        // 注意：这里的“独立”指运行时不进主包聚合，与是否产出 UMD 无关——UMD 已对全部模块生成。
         let typesCode = standaloneModules.indexOf(folder) >= 0
             ? `import ${folder} from "../../types/${folder}"
 
@@ -170,9 +172,9 @@ export default ${folder}`
     fs.writeFileSync("./lib/index.umd.min.js", umdData.code)
     console.log(`✔ ./lib/index.umd.js → ./lib/index.umd.min.js`)
 
-    // 独立子路径模块的 UMD 也压一份
-    for (let index = 0; index < standaloneModules.length; index++) {
-        const folder = standaloneModules[index]
+    // 各模块的 UMD 也压一份
+    for (let index = 0; index < moduleDirs.length; index++) {
+        const folder = moduleDirs[index]
         const sourceFile = "./lib/" + folder + "/index.umd.js"
         const targetFile = "./lib/" + folder + "/index.umd.min.js"
 

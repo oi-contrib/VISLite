@@ -43,6 +43,186 @@
       "require": "./lib/color/index.umd.min.js",
       "default": "./lib/color/index.es.min.js"
     },
+    "./Cardinal": {
+      "types": "./lib/Cardinal/index.es.d.ts",
+      "import": "./lib/Cardinal/index.es.js",
+      "require": "./lib/Cardinal/index.umd.min.js",
+      "default": "./lib/Cardinal/index.es.min.js"
+    },
+    "./Hermite": {
+      "types": "./lib/Hermite/index.es.d.ts",
+      "import": "./lib/Hermite/index.es.js",
+      "require": "./lib/Hermite/index.umd.min.js",
+      "default": "./lib/Hermite/index.es.min.js"
+    },
+    "./Matrix4": {
+      "types": "./lib/Matrix4/index.es.d.ts",
+      "import": "./lib/Matrix4/index.es.js",
+      "require": "./lib/Matrix4/index.umd.min.js",
+      "default": "./lib/Matrix4/index.es.min.js"
+    },
+    "./rotate": {
+      "types": "./lib/rotate/index.es.d.ts",
+      "import": "./lib/rotate/index.es.js",
+      "require": "./lib/rotate/index.umd.min.js",
+      "default": "./lib/rotate/index.es.min.js"
+    },
+    "./move": {
+      "types": "./lib/move/index.es.d.ts",
+      "import": "./lib/move/index.es.js",
+      "require": "./lib/move/index.umd.min.js",
+      "default": "./lib/move/index.es.min.js"
+    },
+    "./scale": {
+      "types": "./lib/scale/index.es.d.ts",
+      "import": "./lib/scale/index.es.js",
+      "require": "./lib/scale/index.umd.min.js",
+      "default": "./lib/scale/index.es.min.js"
+    },
+    "./getLoopColors": {
+      "types": "./lib/getLoopColors/index.es.d.ts",
+      "import": "./lib/getLoopColors/index.es.js",
+      "require": "./lib/getLoopColors/index.umd.min.js",
+      "default": "./lib/getLoopColors/index.es.min.js"
+    },
+    "./animation": {
+      "types": "./lib/animation/index.es.d.ts",
+      "import": "./lib/animation/index.es.js",
+      "require": "./lib/animation/index.umd.min.js",
+      "default": "./lib/animation/index.es.min.js"
+    },
+    "./ruler": {
+      "types": "./lib/ruler/index.es.d.ts",
+      "import": "./lib/ruler/index.es.js",
+      "require": "./lib/ruler/index.umd.min.js",
+      "default": "./lib/ruler/index.es.min.js"
+    },
+    "./SVG": {
+      "types": "./lib/SVG/index.es.d.ts",
+      "import": "./lib/SVG/index.es.js",
+      "require": "./lib/SVG/index.umd.min.js",
+      "default": "./lib/SVG/index.es.min.js"
+    },
+    "./Canvas": {
+      "types": "./lib/Canvas/index.es.d.ts",
+      "import": "./lib/Canvas/index.es.js",
+      "require": "./lib/Canvas/index.umd.min.js",
+      "default": "./lib/Canvas/index.es.min.js"
+    },
+    "./RawCanvas": {
+      "types": "./lib/RawCanvas/index.es.d.ts",
+      "import": "./lib/RawCanvas/index.es.js",
+      "require": "./lib/RawCanvas/index.umd.min.js",
+      "default": "./lib/RawCanvas/index.es.min.js"
+    },
+    "./getWebGLContext": {
+      "types": "./lib/getWebGLContext/index.es.d.ts",
+      "import": "./lib/getWebGLContext/index.es.js",
+      "require": "./lib/getWebGLContext/index.umd.min.js",
+      "default": "./lib/getWebGLContext/index.es.min.js"
+    },
+    "./Shader": {
+      "types": "./lib/Shader/index.es.d.ts",
+      "import": "./lib/Shader/index.es.js",
+      "require": "./lib/Shader/index.umd.min.js",
+      "default": "./lib/Shader/index.es.min.js"
+    },
+    "./Texture": {
+      "types": "./lib/Texture/index.es.d.ts",
+      "import": "./lib/Texture/index.es.js",
+      "require": "./lib/Texture/index.umd.min.js",
+      "default": "./lib/Texture/index.es.min.js"
+    },
+    "./Buffer": {
+      "types": "./lib/Buffer/index.es.d.ts",
+      "import": "./lib/Buffer/index.es.js",
+      "require": "./lib/Buffer/index.umd.min.js",
+      "default": "./lib/Buffer/index.es.min.js"
+    },
+    "./Eoap": {
+      "types": "./lib/Eoap/index.es.d.ts",
+      "import": "./lib/Eoap/index.es.js",
+      "require": "./lib/Eoap/index.umd.min.js",
+      "default": "./lib/Eoap/index.es.min.js"
+    },
+    "./Mercator": {
+      "types": "./lib/Mercator/index.es.d.ts",
+      "import": "./lib/Mercator/index.es.js",
+      "require": "./lib/Mercator/index.umd.min.js",
+      "default": "./lib/Mercator/index.es.min.js"
+    },
+    "./Equirectangular": {
+      "types": "./lib/Equirectangular/index.es.d.ts",
+      "import": "./lib/Equirectangular/index.es.js",
+      "require": "./lib/Equirectangular/index.umd.min.js",
+      "default": "./lib/Equirectangular/index.es.min.js"
+    },
+    "./Orthographic": {
+      "types": "./lib/Orthographic/index.es.d.ts",
+      "import": "./lib/Orthographic/index.es.js",
+      "require": "./lib/Orthographic/index.umd.min.js",
+      "default": "./lib/Orthographic/index.es.min.js"
+    },
+    "./AlbersEqualArea": {
+      "types": "./lib/AlbersEqualArea/index.es.d.ts",
+      "import": "./lib/AlbersEqualArea/index.es.js",
+      "require": "./lib/AlbersEqualArea/index.umd.min.js",
+      "default": "./lib/AlbersEqualArea/index.es.min.js"
+    },
+    "./CoordTransform": {
+      "types": "./lib/CoordTransform/index.es.d.ts",
+      "import": "./lib/CoordTransform/index.es.js",
+      "require": "./lib/CoordTransform/index.umd.min.js",
+      "default": "./lib/CoordTransform/index.es.min.js"
+    },
+    "./throttle": {
+      "types": "./lib/throttle/index.es.d.ts",
+      "import": "./lib/throttle/index.es.js",
+      "require": "./lib/throttle/index.umd.min.js",
+      "default": "./lib/throttle/index.es.min.js"
+    },
+    "./assemble": {
+      "types": "./lib/assemble/index.es.d.ts",
+      "import": "./lib/assemble/index.es.js",
+      "require": "./lib/assemble/index.umd.min.js",
+      "default": "./lib/assemble/index.es.min.js"
+    },
+    "./MapCoordinate": {
+      "types": "./lib/MapCoordinate/index.es.d.ts",
+      "import": "./lib/MapCoordinate/index.es.js",
+      "require": "./lib/MapCoordinate/index.umd.min.js",
+      "default": "./lib/MapCoordinate/index.es.min.js"
+    },
+    "./TreeLayout": {
+      "types": "./lib/TreeLayout/index.es.d.ts",
+      "import": "./lib/TreeLayout/index.es.js",
+      "require": "./lib/TreeLayout/index.umd.min.js",
+      "default": "./lib/TreeLayout/index.es.min.js"
+    },
+    "./PieLayout": {
+      "types": "./lib/PieLayout/index.es.d.ts",
+      "import": "./lib/PieLayout/index.es.js",
+      "require": "./lib/PieLayout/index.umd.min.js",
+      "default": "./lib/PieLayout/index.es.min.js"
+    },
+    "./BarLayout": {
+      "types": "./lib/BarLayout/index.es.d.ts",
+      "import": "./lib/BarLayout/index.es.js",
+      "require": "./lib/BarLayout/index.umd.min.js",
+      "default": "./lib/BarLayout/index.es.min.js"
+    },
+    "./initOption": {
+      "types": "./lib/initOption/index.es.d.ts",
+      "import": "./lib/initOption/index.es.js",
+      "require": "./lib/initOption/index.umd.min.js",
+      "default": "./lib/initOption/index.es.min.js"
+    },
+    "./mergeOption": {
+      "types": "./lib/mergeOption/index.es.d.ts",
+      "import": "./lib/mergeOption/index.es.js",
+      "require": "./lib/mergeOption/index.umd.min.js",
+      "default": "./lib/mergeOption/index.es.min.js"
+    },
     "./package.json": "./package.json",
     "./types/*": "./types/*.d.ts",
     "./*": "./*"
@@ -142,6 +322,7 @@
     "@rollup/plugin-node-resolve": "^15.2.3",
     "@rollup/plugin-typescript": "^11.1.0",
     "@types/jasmine": "^4.3.1",
+    "@types/node": "^20.19.43",
     "@typescript-eslint/eslint-plugin": "^8.62.1",
     "@typescript-eslint/parser": "^8.62.1",
     "eslint": "^8.57.0",

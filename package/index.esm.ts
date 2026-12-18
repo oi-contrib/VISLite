@@ -26,6 +26,9 @@ export { default as Buffer } from "./Buffer/index"
 
 export { default as Eoap } from "./Eoap/index"
 export { default as Mercator } from "./Mercator/index"
+export { default as Equirectangular } from "./Equirectangular/index"
+export { default as Orthographic } from "./Orthographic/index"
+export { default as AlbersEqualArea } from "./AlbersEqualArea/index"
 
 export { default as throttle } from "./throttle/index"
 export { default as assemble } from "./assemble/index"

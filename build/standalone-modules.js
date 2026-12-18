@@ -5,5 +5,6 @@ module.exports = [
     "camera",
     "orbit",
     "pick",
-    "color"
+    "color",
+    "CoordTransform"
 ]

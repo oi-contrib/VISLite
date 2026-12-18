@@ -29,6 +29,7 @@ import BufferType from './Buffer'
 import TextureType from './Texture'
 
 import MapType from './Map'
+import type { ProjectionOptions } from './Projection'
 
 import throttleType from './throttle'
 import assembleType from './assemble'
@@ -85,11 +86,23 @@ interface NewTextureType extends TextureType {
 }
 
 // 投影构造函数类型
+// Eoap / Mercator 兼容 (scale, center) 位置参数，也支持 options 对象
 interface NewEoapType extends MapType {
-    new(scale?: number, center?: number[]): MapType
+    new(scale?: number | ProjectionOptions, center?: number[]): MapType
 }
 interface NewMercatorType extends MapType {
-    new(scale?: number, center?: number[]): MapType
+    new(scale?: number | ProjectionOptions, center?: number[]): MapType
+}
+
+// 标准投影：统一使用 options 对象构造
+interface NewEquirectangularType extends MapType {
+    new(options?: ProjectionOptions): MapType
+}
+interface NewOrthographicType extends MapType {
+    new(options?: ProjectionOptions): MapType
+}
+interface NewAlbersEqualAreaType extends MapType {
+    new(options?: ProjectionOptions): MapType
 }
 
 // 坐标系构造函数类型
@@ -151,10 +164,16 @@ export default class VISLite {
     /** WebGL纹理类 */
     static Texture: NewTextureType
 
-    /** Eoap投影类 */
+    /** Eoap投影类（等角斜方位/球极，z 恒 0） */
     static Eoap: NewEoapType
-    /** Mercator投影类 */
+    /** Mercator投影类（墨卡托/Web Mercator） */
     static Mercator: NewMercatorType
+    /** 等距圆柱投影（旧 Mercator 线性算法，xCompression 可还原 0.8 压缩） */
+    static Equirectangular: NewEquirectangularType
+    /** 斜轴正射投影（旧 Eoap 旋转法，保留 x/y/z 深度） */
+    static Orthographic: NewOrthographicType
+    /** Albers 等积圆锥投影（双标准纬线，默认 25/47） */
+    static AlbersEqualArea: NewAlbersEqualAreaType
 
     /** 节流函数 */
     static throttle: throttleType
@@ -206,6 +225,9 @@ export let Texture: NewTextureType
 // 投影类导出
 export let Eoap: NewEoapType
 export let Mercator: NewMercatorType
+export let Equirectangular: NewEquirectangularType
+export let Orthographic: NewOrthographicType
+export let AlbersEqualArea: NewAlbersEqualAreaType
 
 // 辅助函数导出
 export let throttle: throttleType

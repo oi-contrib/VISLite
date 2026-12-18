@@ -21,6 +21,9 @@ import Buffer from "./Buffer/index"
 
 import Eoap from "./Eoap/index"
 import Mercator from "./Mercator/index"
+import Equirectangular from "./Equirectangular/index"
+import Orthographic from "./Orthographic/index"
+import AlbersEqualArea from "./AlbersEqualArea/index"
 
 import throttle from "./throttle/index"
 
@@ -66,6 +69,9 @@ export default {
     // 投影
     Eoap,
     Mercator,
+    Equirectangular,
+    Orthographic,
+    AlbersEqualArea,
 
     // 辅助
     throttle,
