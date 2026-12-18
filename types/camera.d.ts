@@ -95,7 +95,7 @@ export default interface OrbitCameraType {
     rotate(dTheta: number, dPhi?: number): this
 
     /**
-     * 缩放（按倍率改变距离）
+     * 缩放（按倍率；透视改 distance，正交改 orthoSize）
      * @param scale 倍率，小于 1 拉近，大于 1 推远
      */
     zoom(scale: number): this

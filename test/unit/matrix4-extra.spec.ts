@@ -149,4 +149,56 @@ describe("Matrix4 新增能力", function () {
             new Matrix4().rotate(1, 0, 0, 0)
         }).toThrowError("It's not a legitimate ray!")
     })
+
+    it("compose 与连续 move/rotate/scale 的结果一致", function () {
+        const position = [2, 3, 4]
+        const rotation = [0.1, 0.2, 0.3]
+        const scale = [2, 3, 4]
+
+        const composed = new Matrix4().compose(position, rotation, scale)
+        const chained = new Matrix4()
+            .scale(scale[0], scale[1], scale[2])
+            .rotate(rotation[0], 1, 0, 0)
+            .rotate(rotation[1], 0, 1, 0)
+            .rotate(rotation[2], 0, 0, 1)
+            .move(position[0], 1, 0, 0)
+            .move(position[1], 0, 1, 0)
+            .move(position[2], 0, 0, 1)
+
+        expectClose(composed.value(), chained.value())
+    })
+
+    it("decompose 能还原 compose 的 TRS", function () {
+        const position = [2, -3, 4]
+        const rotation = [0.1, -0.2, 0.3]
+        const scale = [2, 3, 4]
+
+        const result = new Matrix4().compose(position, rotation, scale).decompose()
+
+        expectClose(result.position, position)
+        expectClose(result.rotation, rotation)
+        expectClose(result.scale, scale)
+    })
+
+    it("decompose 处理负缩放", function () {
+        const result = new Matrix4()
+            .compose([1, 2, 3], [0, 0, 0], [-2, 3, 4])
+            .decompose()
+
+        expectClose(result.position, [1, 2, 3])
+        expectClose(result.rotation, [0, 0, 0])
+        expectClose(result.scale, [-2, 3, 4])
+    })
+
+    it("lookAt 的 eye 与 center 重合时不产生 NaN", function () {
+        const m = new Matrix4().lookAt([1, 2, 3], [1, 2, 3], [0, 1, 0])
+
+        for (let i = 0; i < 16; i++) expect(isNaN(m.value()[i])).toBe(false)
+    })
+
+    it("lookAt 的 up 与视线平行时仍得到有效矩阵", function () {
+        const m = new Matrix4().lookAt([0, 0, 5], [0, 0, 0], [0, 0, 1])
+
+        for (let i = 0; i < 16; i++) expect(isNaN(m.value()[i])).toBe(false)
+    })
 })

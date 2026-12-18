@@ -52,21 +52,19 @@ export function projector(camera: { project(point: number[], width?: number, hei
 }
 
 /**
- * 屏幕空间三角形命中
- * 返回命中处的 NDC 深度与世界坐标（用重心坐标插值），未命中返回 null
+ * 已经投影过的屏幕三角形命中。
+ * 渲染器通常先投影一遍做裁剪，再逐个三角形求交；这个入口避免第二次投影。
  */
-export function screenTriangle(
-    project: Projector,
+export function screenTriangleProjected(
+    pa: number[],
+    pb: number[],
+    pc: number[],
     a: number[],
     b: number[],
     c: number[],
     x: number,
     y: number
 ): ScreenHit | null {
-    const pa = project(a[0], a[1], a[2])
-    const pb = project(b[0], b[1], b[2])
-    const pc = project(c[0], c[1], c[2])
-
     if (!pa || !pb || !pc) return null
 
     // 落在裁剪体之外（深度超出 -1 ~ 1）直接跳过
@@ -92,6 +90,25 @@ export function screenTriangle(
             u * a[2] + v * b[2] + w * c[2]
         ]
     }
+}
+
+/**
+ * 屏幕空间三角形命中
+ * 返回命中处的 NDC 深度与世界坐标（用重心坐标插值），未命中返回 null
+ */
+export function screenTriangle(
+    project: Projector,
+    a: number[],
+    b: number[],
+    c: number[],
+    x: number,
+    y: number
+): ScreenHit | null {
+    const pa = project(a[0], a[1], a[2])
+    const pb = project(b[0], b[1], b[2])
+    const pc = project(c[0], c[1], c[2])
+
+    return screenTriangleProjected(pa, pb, pc, a, b, c, x, y)
 }
 
 /**
@@ -316,6 +333,7 @@ export function bounds(points: number[][]): BoundsType {
 export default {
     projector,
     screenTriangle,
+    screenTriangleProjected,
     screenPolyline,
     hull,
     insidePolygon,

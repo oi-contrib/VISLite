@@ -152,4 +152,31 @@ describe("OrbitCamera", function () {
         expect(camera.target).toEqual([1, 2, 1])
         expect(camera.distance > 0).toBe(true)
     })
+
+    it("fit 在窄视口下会拉远相机，避免左右裁切", function () {
+        const wide = new OrbitCamera({ aspect: 1.6 })
+        const narrow = new OrbitCamera({ aspect: 0.4 })
+
+        wide.fit([-2, -1, -2], [2, 1, 2])
+        narrow.fit([-2, -1, -2], [2, 1, 2])
+
+        expect(narrow.distance > wide.distance).toBe(true)
+    })
+
+    it("fit 会把远裁剪面撑到包围球之外", function () {
+        const camera = new OrbitCamera({ far: 10 })
+        camera.fit([-50, -50, -50], [50, 50, 50])
+
+        const radius = 0.5 * Math.sqrt(100 * 100 * 3)
+        expect(camera.far > camera.distance + radius).toBe(true)
+    })
+
+    it("正交 fit 在 aspect 为 0 时不会产生 Infinity", function () {
+        const camera = new OrbitCamera({ projection: "orthographic" })
+        camera.aspect = 0
+        camera.fit([-2, -1, -2], [2, 1, 2])
+
+        expect(Number.isFinite(camera.orthoSize)).toBe(true)
+        expect(camera.orthoSize > 0).toBe(true)
+    })
 })

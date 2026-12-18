@@ -74,9 +74,11 @@ export default function cylinder(radiusTop: number = 1, radiusBottom: number = 1
 
         for (let i = 0; i < seg; i++) {
             if (cap.ny > 0) {
-                index.push(center, start + i, start + i + 1)
-            } else {
+                // 顶盖从 +y 方向看是逆时针：center → i+1 → i
                 index.push(center, start + i + 1, start + i)
+            } else {
+                // 底盖从 -y 方向看是逆时针：center → i → i+1
+                index.push(center, start + i, start + i + 1)
             }
         }
     }

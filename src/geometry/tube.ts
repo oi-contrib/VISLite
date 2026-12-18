@@ -177,14 +177,16 @@ export default function tube(
     }
 
     const stride = seg + 1
-    for (let i = 0; i < path.length - 1; i++) {
+    const ringCount = closed ? path.length : path.length - 1
+    for (let i = 0; i < ringCount; i++) {
+        const nextRing = closed ? (i + 1) % path.length : i + 1
         for (let j = 0; j < seg; j++) {
             const a = i * stride + j
             const b = a + 1
-            const c = a + stride
+            const c = nextRing * stride + j
             const d = c + 1
 
-            // 逆时针朝外
+            // 逆时针朝外；闭合路径最后一圈接回第一圈
             index.push(a, b, c, b, d, c)
         }
     }

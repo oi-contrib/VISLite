@@ -45,6 +45,9 @@ export declare function projector(camera: { project(point: number[], width?: num
 /** 屏幕空间三角形命中，未命中返回 null */
 export declare function screenTriangle(project: ProjectorType, a: number[], b: number[], c: number[], x: number, y: number): ScreenHitType | null
 
+/** 已经投影过的屏幕三角形命中，避免重复投影 */
+export declare function screenTriangleProjected(pa: number[], pb: number[], pc: number[], a: number[], b: number[], c: number[], x: number, y: number): ScreenHitType | null
+
 /** 折线命中：按屏幕距离判断，tolerance 单位像素 */
 export declare function screenPolyline(screenPoints: ScreenPointType[] | number[][], worldPoints: number[][], depths: number[], x: number, y: number, tolerance?: number): PolylineHitType | null
 
@@ -69,6 +72,7 @@ export declare function bounds(points: number[][]): BoundsType
 declare const pick: {
     projector: typeof projector
     screenTriangle: typeof screenTriangle
+    screenTriangleProjected: typeof screenTriangleProjected
     screenPolyline: typeof screenPolyline
     hull: typeof hull
     insidePolygon: typeof insidePolygon

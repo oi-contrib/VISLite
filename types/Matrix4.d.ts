@@ -2,6 +2,15 @@
  * 4x4矩阵类型定义
  * 用于实现3D变换矩阵的各种操作，包括平移、旋转、缩放等
  */
+export interface Matrix4DecomposeType {
+    /** 平移 [x, y, z] */
+    position: number[]
+    /** 旋转弧度 [rx, ry, rz]，按 X→Y→Z 顺序 */
+    rotation: number[]
+    /** 缩放 [sx, sy, sz] */
+    scale: number[]
+}
+
 export default interface Matrix4Type {
 
     /**
@@ -94,6 +103,21 @@ export default interface Matrix4Type {
      * @returns 返回当前实例，支持链式调用
      */
     rotate(deg: number, a1: number, b1: number, c1?: number, a2?: number, b2?: number, c2?: number): this
+
+    /**
+     * 直接组合一组 TRS，覆盖当前矩阵
+     * @param position 平移 [x, y, z]
+     * @param rotation 旋转弧度 [rx, ry, rz]，按 X→Y→Z 顺序
+     * @param scale 缩放 [sx, sy, sz]
+     * @returns 返回当前实例，支持链式调用
+     */
+    compose(position: number[], rotation: number[], scale: number[]): this
+
+    /**
+     * 分解当前矩阵的 TRS
+     * @returns 平移、旋转弧度、缩放
+     */
+    decompose(): Matrix4DecomposeType
 
     /**
      * 透视投影变换

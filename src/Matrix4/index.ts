@@ -82,13 +82,26 @@ const _ortho = function (left: number, right: number, bottom: number, top: numbe
 // 注意 up 与 z 平行时叉积会退化成零向量，这里用 `|| 1` 兜底避免出 NaN。
 const _lookAt = function (eye: number[], center: number[], up: number[]) {
     let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2]
-    let len = Math.sqrt(zx * zx + zy * zy + zz * zz) || 1
-    zx /= len; zy /= len; zz /= len
+    let len = Math.sqrt(zx * zx + zy * zy + zz * zz)
+    // eye 与 center 重合时没有视线方向，给一个稳定的默认朝向，避免整矩阵变成 0
+    if (len < 1e-8) {
+        zx = 0; zy = 0; zz = 1
+    } else {
+        zx /= len; zy /= len; zz /= len
+    }
 
     let xx = up[1] * zz - up[2] * zy
     let xy = up[2] * zx - up[0] * zz
     let xz = up[0] * zy - up[1] * zx
-    len = Math.sqrt(xx * xx + xy * xy + xz * xz) || 1
+    len = Math.sqrt(xx * xx + xy * xy + xz * xz)
+    if (len < 1e-8) {
+        // up 与视线平行时叉积退化，换一个不共线的备用上方向
+        const fallback = Math.abs(zy) < 0.999 ? [0, 1, 0] : [0, 0, 1]
+        xx = fallback[1] * zz - fallback[2] * zy
+        xy = fallback[2] * zx - fallback[0] * zz
+        xz = fallback[0] * zy - fallback[1] * zx
+        len = Math.sqrt(xx * xx + xy * xy + xz * xz) || 1
+    }
     xx /= len; xy /= len; xz /= len
 
     const yx = zy * xz - zz * xy
@@ -118,7 +131,7 @@ const _transpose = function (m: number[]) {
 
 // 求逆（列主序，返回 null 表示不可逆）
 //
-// 做法是标准的「代数余子式 + 行列式」展开（与 three.js / gl-matrix 同一套推导）：
+// 做法是标准的「代数余子式 + 行列式」展开：
 //   b00..b11 是 2×2 子式的组合，用来拼出 4×4 的余子式；
 //   det 由这些子式交叉相乘得到，det 为 0 说明矩阵把某个方向压扁了，没有逆；
 //   每个输出元素 = 对应余子式 × 1/det。
@@ -249,8 +262,74 @@ const _rotationAbout = function (theta: number, px: number, py: number, pz: numb
     ]
 }
 
-// 列主序存储的4x4矩阵
+// 组合 TRS：T(position) · Rz · Ry · Rx · S(scale)
+// rotation 是弧度 [rx, ry, rz]，顺序与 applyTransform 的 X→Y→Z 一致。
+const _compose = function (position: number[], rotation: number[], scale: number[]) {
+    const px = position[0] || 0, py = position[1] || 0, pz = position[2] || 0
+    const rx = rotation[0] || 0, ry = rotation[1] || 0, rz = rotation[2] || 0
+    const sx = scale[0] === undefined ? 1 : scale[0]
+    const sy = scale[1] === undefined ? 1 : scale[1]
+    const sz = scale[2] === undefined ? 1 : scale[2]
 
+    let matrix4 = _scale(sx, sy, sz, 0, 0, 0)
+    matrix4 = _multiply(_rotationAbout(rx, 0, 0, 0, 1, 0, 0), matrix4)
+    matrix4 = _multiply(_rotationAbout(ry, 0, 0, 0, 0, 1, 0), matrix4)
+    matrix4 = _multiply(_rotationAbout(rz, 0, 0, 0, 0, 0, 1), matrix4)
+    matrix4 = _multiply([
+        1, 0, 0, 0,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        px, py, pz, 1
+    ], matrix4)
+
+    return matrix4
+}
+
+// 分解 TRS，返回的 rotation 是弧度 [rx, ry, rz]
+const _decompose = function (m: number[]) {
+    const position = [m[12], m[13], m[14]]
+
+    let sx = Math.sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2])
+    const sy = Math.sqrt(m[4] * m[4] + m[5] * m[5] + m[6] * m[6])
+    const sz = Math.sqrt(m[8] * m[8] + m[9] * m[9] + m[10] * m[10])
+
+    // 行列式为负说明夹了一次镜像，把 x 轴取负，保证旋转矩阵行列式为 +1
+    const determinant =
+        m[0] * (m[5] * m[10] - m[6] * m[9]) -
+        m[4] * (m[1] * m[10] - m[2] * m[9]) +
+        m[8] * (m[1] * m[6] - m[2] * m[5])
+    if (determinant < 0) sx = -sx
+
+    const r00 = sx === 0 ? 0 : m[0] / sx
+    const r10 = sx === 0 ? 0 : m[1] / sx
+    const r20 = sx === 0 ? 0 : m[2] / sx
+    const r11 = sy === 0 ? 0 : m[5] / sy
+    const r21 = sy === 0 ? 0 : m[6] / sy
+    const r12 = sz === 0 ? 0 : m[9] / sz
+    const r22 = sz === 0 ? 0 : m[10] / sz
+
+    const cy = Math.sqrt(r00 * r00 + r10 * r10)
+    const ry = Math.atan2(-r20, cy)
+    let rx: number
+    let rz: number
+
+    if (cy > 1e-6) {
+        rx = Math.atan2(r21, r22)
+        rz = Math.atan2(r10, r00)
+    } else {
+        // 万向锁：把 rz 归零，只保留 rx
+        rx = Math.atan2(-r12, r11)
+        rz = 0
+    }
+
+    return {
+        position: position,
+        rotation: [rx, ry, rz],
+        scale: [sx, sy, sz]
+    }
+}
+
+// 列主序存储的4x4矩阵
 const __initMatrix4 = [
     1, 0, 0, 0,
     0, 1, 0, 0,
@@ -297,6 +376,17 @@ class Matrix4 implements Matrix4Type {
     scale(xTimes: number, yTimes: number, zTimes: number = 1, cx: number = 0, cy: number = 0, cz: number = 0) {
         this.__matrix4 = _multiply(_scale(xTimes, yTimes, zTimes, cx, cy, cz), this.__matrix4)
         return this
+    }
+
+    // 直接组合一组 TRS，覆盖当前矩阵
+    compose(position: number[], rotation: number[], scale: number[]) {
+        this.__matrix4 = _compose(position, rotation, scale)
+        return this
+    }
+
+    // 分解当前矩阵的 TRS；rotation 为弧度 [rx, ry, rz]
+    decompose() {
+        return _decompose(this.__matrix4)
     }
 
     // 透视投影

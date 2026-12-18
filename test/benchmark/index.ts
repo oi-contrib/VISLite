@@ -28,7 +28,7 @@ window.JSLitmus.test('ruler / 控制界', function () {
 
 // Eoap
 
-import Eoap from '../../src/Eoap'
+import Eoap from '../../src/projections/azimuthal/eoap'
 
 let eoap = new Eoap()
 window.JSLitmus.test('Eoap', function () {
@@ -37,7 +37,7 @@ window.JSLitmus.test('Eoap', function () {
 
 // Mercator
 
-import Mercator from '../../src/Mercator'
+import Mercator from '../../src/projections/cylindrical/mercator'
 
 let mercator = new Mercator()
 window.JSLitmus.test('Mercator', function () {

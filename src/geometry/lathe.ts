@@ -61,8 +61,8 @@ export default function lathe(profile: number[][], segments: number = 32): Geome
             const c = a + stride
             const d = c + 1
 
-            // 逆时针朝外
-            index.push(a, b, c, b, d, c)
+            // 逆时针朝外：a→c→b、b→c→d
+            index.push(a, c, b, b, c, d)
         }
     }
 

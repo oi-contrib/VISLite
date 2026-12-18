@@ -1,6 +1,5 @@
 import type OrbitCameraType from "../../types/camera"
-import type { OrbitControlType } from "../../types/orbit"
-import type { OrbitControlOptionsType } from "../../types/orbit"
+import type { OrbitControlType, OrbitControlOptionsType, OrbitControlCameraType } from "../../types/orbit"
 
 const PI = Math.PI
 
@@ -18,7 +17,7 @@ const PI = Math.PI
  */
 export default function orbitControl(
     el: HTMLElement,
-    camera: OrbitCameraType,
+    camera: OrbitCameraType | OrbitControlCameraType,
     options: OrbitControlOptionsType = {}
 ): OrbitControlType {
 
@@ -39,6 +38,7 @@ export default function orbitControl(
     let targetTheta = camera.theta
     let targetPhi = camera.phi
     let targetDistance = camera.distance
+    let targetOrthoSize = camera.orthoSize
 
     let enabled = true
     let destroyed = false
@@ -62,10 +62,19 @@ export default function orbitControl(
         return value
     }
 
+    const clampOrthoSize = function (value: number) {
+        if (value < 0.001) return 0.001
+        if (value > 10000) return 10000
+        return value
+    }
+
     const apply = function () {
         camera.theta = targetTheta
         camera.phi = targetPhi
         camera.distance = targetDistance
+        if (camera.projectionType === "orthographic") {
+            camera.orthoSize = targetOrthoSize
+        }
     }
 
     // 阻尼：每帧把相机往目标状态推一段，剩余量小于阈值就收尾
@@ -79,10 +88,16 @@ export default function orbitControl(
         camera.phi += (targetPhi - camera.phi) * ratio
         camera.distance += (targetDistance - camera.distance) * ratio
 
+        const ortho = camera.projectionType === "orthographic"
+        if (ortho) {
+            camera.orthoSize += (targetOrthoSize - camera.orthoSize) * ratio
+        }
+
         const epsilon = 0.0002
         const done = Math.abs(targetTheta - camera.theta) < epsilon &&
             Math.abs(targetPhi - camera.phi) < epsilon &&
-            Math.abs(targetDistance - camera.distance) < epsilon
+            Math.abs(targetDistance - camera.distance) < epsilon &&
+            (!ortho || Math.abs(targetOrthoSize - camera.orthoSize) < epsilon)
 
         if (done) {
             apply()
@@ -115,7 +130,12 @@ export default function orbitControl(
     }
 
     const zoomBy = function (delta: number) {
-        targetDistance = clampDistance(targetDistance * Math.exp(delta * 0.0012 * zoomSpeed))
+        const factor = Math.exp(delta * 0.0012 * zoomSpeed)
+        if (camera.projectionType === "orthographic") {
+            targetOrthoSize = clampOrthoSize(targetOrthoSize * factor)
+        } else {
+            targetDistance = clampDistance(targetDistance * factor)
+        }
         flush()
     }
 
@@ -136,6 +156,7 @@ export default function orbitControl(
         targetTheta = camera.theta
         targetPhi = camera.phi
         targetDistance = camera.distance
+        targetOrthoSize = camera.orthoSize
 
         if (pointerCount === 1) {
             dragging = true
@@ -176,7 +197,12 @@ export default function orbitControl(
             const midY = (a.y + b.y) * 0.5
 
             if (lastSpan > 0 && span > 0) {
-                targetDistance = clampDistance(targetDistance * (lastSpan / span))
+                const factor = lastSpan / span
+                if (camera.projectionType === "orthographic") {
+                    targetOrthoSize = clampOrthoSize(targetOrthoSize * factor)
+                } else {
+                    targetDistance = clampDistance(targetDistance * factor)
+                }
                 flush()
             }
 
@@ -279,7 +305,9 @@ export default function orbitControl(
             if (damping > 0 && frame === null && (
                 Math.abs(targetTheta - camera.theta) > 0.0002 ||
                 Math.abs(targetPhi - camera.phi) > 0.0002 ||
-                Math.abs(targetDistance - camera.distance) > 0.0002
+                Math.abs(targetDistance - camera.distance) > 0.0002 ||
+                (camera.projectionType === "orthographic" &&
+                    Math.abs(targetOrthoSize - camera.orthoSize) > 0.0002)
             )) {
                 frame = requestAnimationFrame(tick)
             }

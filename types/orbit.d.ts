@@ -1,4 +1,20 @@
 import type OrbitCameraType from "./camera"
+import type { CameraProjectionType } from "./camera"
+
+/**
+ * 轨道交互真正用到的最小相机接口。
+ *
+ * 不直接要求完整 OrbitCameraType，这样 renderer3d 的 Camera3D 这类
+ * "字段语义相同、但不是同一个类" 的相机也能直接传进来。
+ */
+export interface OrbitControlCameraType {
+    theta: number
+    phi: number
+    distance: number
+    orthoSize: number
+    projectionType: CameraProjectionType
+    pan(dx: number, dy: number): any
+}
 
 /**
  * 轨道交互配置
@@ -63,10 +79,10 @@ export interface OrbitControlType {
 /**
  * 轨道交互：把鼠标/触摸操作转成对相机的 rotate / zoom / pan
  * @param el 绑定的元素
- * @param camera 轨道相机（vislite/camera）
+ * @param camera 轨道相机（vislite/camera，或其他字段语义相同的相机）
  * @param options 配置
  */
-export declare function orbitControl(el: HTMLElement, camera: OrbitCameraType, options?: OrbitControlOptionsType): OrbitControlType
+export declare function orbitControl(el: HTMLElement, camera: OrbitCameraType | OrbitControlCameraType, options?: OrbitControlOptionsType): OrbitControlType
 
 declare const _orbitControl: typeof orbitControl
 

@@ -33,6 +33,27 @@ describe("vislite 2.1.0 新增能力", function () {
             const points = [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 1, 1]]
             assertGeometry(geometry.tube(points, 0.1, 16, 6))
             assertGeometry(geometry.tube(points, 0.1, 32, 8, true, true))
+
+            // 闭合路径要把最后一圈接回第一圈：至少有一个三角形同时用到首圈和末圈顶点
+            const open = geometry.tube(points, 0.1, 12, 4, false, false)
+            const closed = geometry.tube(points, 0.1, 12, 4, true, false)
+            assertGeometry(closed)
+            const ringSize = 4 + 1
+            const lastRingStart = (closed.position.length / 3 / ringSize - 1) * ringSize
+            let wrapped = false
+            for (let i = 0; i < closed.index.length; i += 3) {
+                const a = closed.index[i]
+                const b = closed.index[i + 1]
+                const c = closed.index[i + 2]
+                const hasFirst = a < ringSize || b < ringSize || c < ringSize
+                const hasLast = a >= lastRingStart || b >= lastRingStart || c >= lastRingStart
+                if (hasFirst && hasLast) {
+                    wrapped = true
+                    break
+                }
+            }
+            expect(wrapped).toBe(true)
+            expect(open.index.length > 0).toBe(true)
         })
 
         it("lathe 绕 y 轴旋转剖面", function () {

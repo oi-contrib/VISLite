@@ -42,7 +42,11 @@ export default function cone(radius: number = 1, height: number = 1, radialSegme
         uv.push(u1, 0)
 
         position.push(0, halfH, 0)
-        normal.push((c0 + c1) * 0.5 * height / slant, radius / slant, (s0 + s1) * 0.5 * height / slant)
+        const apexNx = (c0 + c1) * 0.5 * height / slant
+        const apexNy = radius / slant
+        const apexNz = (s0 + s1) * 0.5 * height / slant
+        const apexLen = Math.sqrt(apexNx * apexNx + apexNy * apexNy + apexNz * apexNz) || 1
+        normal.push(apexNx / apexLen, apexNy / apexLen, apexNz / apexLen)
         uv.push((u0 + u1) * 0.5, 1)
 
         // 逆时针朝外（从外面看），保证开启背面剔除时也能正确显示

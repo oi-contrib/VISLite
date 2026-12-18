@@ -91,6 +91,12 @@ export default class OrbitCamera implements OrbitCameraType {
 
     // 缩放
     zoom(scale: number) {
+        if (this.projectionType === "orthographic") {
+            this.orthoSize *= scale
+            if (!(this.orthoSize > EPS)) this.orthoSize = EPS
+            return this
+        }
+
         this.distance *= scale
         if (this.distance < EPS) this.distance = EPS
         return this
@@ -112,7 +118,9 @@ export default class OrbitCamera implements OrbitCameraType {
         const rx = Math.cos(this.theta)
         const rz = -Math.sin(this.theta)
 
-        const k = this.distance * 0.001
+        const k = this.projectionType === "orthographic"
+            ? this.orthoSize * 0.002
+            : this.distance * 0.001
 
         this.target[0] += (rx * dx) * k
         this.target[2] += (rz * dx) * k
@@ -141,15 +149,31 @@ export default class OrbitCamera implements OrbitCameraType {
         const safePadding = padding > 0 ? padding : 1.2
 
         if (this.projectionType === "orthographic") {
-            // 正交投影下"可见高度"就是 2 × orthoSize，半径要落在半高内
-            this.distance = radius * safePadding / 0.5
-            if (!(this.distance > EPS)) this.distance = 5
+            // 正交投影下可见高度是 2 × orthoSize：纵向和横向都要装下包围球
+            const safeAspect = this.aspect > 0 ? this.aspect : 1
+            const halfHeight = radius * safePadding / Math.min(1, safeAspect)
+            this.orthoSize = halfHeight > EPS ? halfHeight : 2.5
+
+            // distance 只影响裁剪，放到包围球外侧即可
+            this.distance = Math.max(radius * 3, 5)
+            if (this.far < this.distance + radius * 2) {
+                this.far = this.distance + radius * 2
+            }
             return this
         }
 
-        // 让包围球恰好落在视锥内，留出边距
-        this.distance = radius / Math.sin(this.fov * 0.5) * safePadding
+        // 让包围球恰好落在视锥内，留出边距。
+        // 水平方向的可视范围随 aspect 变化：窄视口（aspect < 1）时要按
+        // 横向比例把相机再拉远，否则左右两侧会被裁掉。
+        const safeAspect = this.aspect > 0 ? this.aspect : 1
+        const fitFactor = Math.sin(this.fov * 0.5) * Math.min(1, safeAspect)
+        this.distance = radius / fitFactor * safePadding
         if (!(this.distance > EPS)) this.distance = 5
+
+        // 大场景 fit 后相机可能落到远裁剪面之外，顺带把 far 撑开
+        if (this.far < this.distance + radius * 2) {
+            this.far = this.distance + radius * 2
+        }
 
         return this
     }

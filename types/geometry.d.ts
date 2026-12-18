@@ -20,6 +20,20 @@ export interface GeometryType {
     index: Uint16Array | Uint32Array
 }
 
+export interface GeometryTransformType {
+    /** 平移 [x, y, z]，默认 0 */
+    position?: number[]
+    /** 旋转弧度 [rx, ry, rz]，按 X→Y→Z 顺序，默认 0 */
+    rotation?: number[]
+    /** 缩放，单个数字或 [sx, sy, sz]，默认 1 */
+    scale?: number | number[]
+}
+
+export interface GeometryBoundsType {
+    min: number[]
+    max: number[]
+}
+
 /**
  * 几何模块
  */
@@ -129,6 +143,31 @@ export interface GeometryModuleType {
      * @param values 高度值，values[j][i] 对应 (x[i], z[j])
      */
     heightmap(x: number[], z: number[], values: number[][]): GeometryType
+
+    /**
+     * 合并多份几何，索引会自动加上顶点偏移
+     * @param sources 待合并的几何
+     */
+    merge(...sources: GeometryType[]): GeometryType
+
+    /**
+     * 对几何做 TRS 变换，返回新对象，不修改输入
+     * @param source 原始几何
+     * @param transform 变换
+     */
+    transform(source: GeometryType, transform: GeometryTransformType): GeometryType
+
+    /**
+     * 根据索引三角形重新计算顶点法线
+     * @param source 原始几何
+     */
+    computeNormals(source: GeometryType): GeometryType
+
+    /**
+     * 计算几何的轴对齐包围盒
+     * @param source 几何
+     */
+    bounds(source: GeometryType): GeometryBoundsType
 }
 
 declare const geometry: GeometryModuleType

@@ -10,6 +10,7 @@ import tube from "./tube"
 import lathe from "./lathe"
 import torusKnot from "./torusKnot"
 import heightmap from "./heightmap"
+import { bounds, computeNormals, merge, transform } from "./utils"
 import type { GeometryModuleType } from "../../types/geometry"
 
 const geometry: GeometryModuleType = {
@@ -24,8 +25,12 @@ const geometry: GeometryModuleType = {
     tube,
     lathe,
     torusKnot,
-    heightmap
+    heightmap,
+    merge,
+    transform,
+    computeNormals,
+    bounds
 }
 
 export default geometry
-export { box, sphere, plane, torus, cylinder, cone, capsule, ring, tube, lathe, torusKnot, heightmap }
+export { box, sphere, plane, torus, cylinder, cone, capsule, ring, tube, lathe, torusKnot, heightmap, merge, transform, computeNormals, bounds }
