@@ -9,8 +9,12 @@
     <span class="en-content">Import</span>
 </h2>
 <pre tag="javascript">
-    import { Texture } from 'vislite'
+import { Texture } from "vislite"
 </pre>
+<button type="button" class="principle-btn" data-import-more data-names="Texture" data-sub="Texture" data-title="Texture">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
 <h2>
     <span class="zh-content">语法</span>
     <span class="en-content">Syntax</span>
@@ -68,6 +72,10 @@
     texture.useCube(images, width, height)
 </pre>
 <p>
+    <span class="zh-content">如果 6 张面图缺了任何一张，会跳过缺失面并禁用 mipmap，同时输出一条 warn；不会把非法输入升级成异常。</span>
+    <span class="en-content">If any of the six faces is missing, the missing faces are skipped and mipmap is disabled, with a warning logged; invalid input is not escalated into an exception.</span>
+</p>
+<p>
     <span class="zh-content">其中参数解释如下：</span>
     <span class="en-content">Parameters explained as follows:</span>
 </p>
@@ -119,8 +127,8 @@
 <h3>flipY</h3>
 <p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 <p>
-    <span class="zh-content">设置上传图片时是否上下翻转，参数默认 true（即调用 <span class="special">texture.flipY()</span> 就是开启）。注意这是全局的 pixelStore 状态，会影响之后所有纹理上传；不调用时遵循 WebGL 默认（不翻转）：</span>
-    <span class="en-content">Set vertical flipping when uploading images; the argument defaults to true, so texture.flipY() enables it. This is global pixelStore state and affects all later texture uploads; when never called, WebGL's default (no flip) applies:</span>
+    <span class="zh-content">设置上传图片时是否上下翻转，参数默认 true（即调用 <span class="special">texture.flipY()</span> 就是开启）。flipY 仍是 WebGL 的全局 pixelStore 状态，但 <span class="special">useImage</span> / <span class="special">useCube</span> 上传完成后会自动恢复上传前的值，不会污染后续业务创建的纹理：</span>
+    <span class="en-content">Set vertical flipping when uploading images; the argument defaults to true, so texture.flipY() enables it. flipY remains global pixelStore state, but useImage / useCube restore the previous value after uploading, so later application textures are not affected:</span>
 </p>
 <pre tag="javascript">
     texture.flipY()

@@ -14,18 +14,18 @@
 <pre tag="javascript">
 import { Mercator } from "vislite";
 
-// 参数是缩放系数：一般是 min(宽, 高) 的若干分之一
+// 参数是缩放系数：内部半径 = 100 × scale
 var mercator = new Mercator(Math.min(width, height) * 0.015);
 var cx = width * 0.5, cy = height * 0.5;
 
-// use(经度, 纬度) 返回相对中心点的偏移
+// use(经度, 纬度) 返回相对投影中心的偏移
 var point = mercator.use(116.39, 39.91);
 
 painter.fillCircle(point[0] + cx, point[1] + cy, 4);
 </pre>
 <p>
-    <span class="zh-content">这种方式不依赖数据范围，同一个缩放系数下多个城市、飞线的相对位置是稳定的，适合做「点 + 连线」；缺点是超出容器的部分要自己裁。</span>
-    <span class="en-content">This ignores data bounds: with one scale, multiple cities and flylines stay consistent, which suits dots and links. Points outside the container must be clipped by you.</span>
+    <span class="zh-content">这种方式不依赖数据范围，同一个缩放系数下多个城市、飞线的相对位置是稳定的，适合做「点 + 连线」；缺点是超出容器的部分要自己裁。需要贴在线瓦片时用 <span class="special">Mercator</span>，只需要大致形状时可用 <span class="special">Equirectangular</span>。</span>
+    <span class="en-content">This ignores data bounds: with one scale, multiple cities and flylines stay consistent, which suits dots and links. Points outside the container must be clipped by you. Use <span class="special">Mercator</span> to align with online tiles; use <span class="special">Equirectangular</span> when only the rough shape matters.</span>
 </p>
 <p>
     <span class="zh-content">下面用固定比例把三个城市画成圆点，最小但能看清投影效果：</span>
@@ -45,7 +45,7 @@ fetch("./data/china.json").then(function (res) {
 }).then(function (geojson) {
 
     var map = new MapCoordinate({
-        api: "Eoap",              // 投影方式，也可以传 "Mercator"
+        projection: { type: "albersEqualArea" }, // 中国专题图推荐等积圆锥
         left: 60, top: 40,
         width: width - 60, height: height - 40
     }).setGeos(geojson);
@@ -92,3 +92,143 @@ fetch("./data/china.json").then(function (res) {
         <span class="en-content">Map JSON is large: load it with <span class="special">fetch</span> on demand instead of bundling it into the first paint.</span>
     </li>
 </ul>
+
+<h2>
+    <span class="zh-content">四、投影怎么选</span>
+    <span class="en-content">4. Choosing a projection</span>
+</h2>
+<p>
+    <span class="zh-content">VISLite 只保留数据可视化真正会用到的 5 个投影，按区域和用途选即可：</span>
+    <span class="en-content">VISLite keeps only the five projections that data visualization actually needs; choose by region and purpose:</span>
+</p>
+<ul>
+    <li>
+        <span class="zh-content">中国省 / 市 / 区专题图：<span class="special">AlbersEqualArea</span>（等积，默认双标准纬线 25° / 47°），面积统计不失真。</span>
+        <span class="en-content">China province/city/district thematic maps: <span class="special">AlbersEqualArea</span> (equal-area, default standard parallels 25° / 47°), so area statistics stay honest.</span>
+    </li>
+    <li>
+        <span class="zh-content">在线底图、瓦片叠加、城市级地图：<span class="special">Mercator</span>（EPSG:3857，纬度截断 ±85.0511°）。</span>
+        <span class="en-content">Online basemaps, tile overlays and city-level maps: <span class="special">Mercator</span> (EPSG:3857, latitude clipped at ±85.0511°).</span>
+    </li>
+    <li>
+        <span class="zh-content">世界 / 全国概览、经纬度直绘：<span class="special">Equirectangular</span>；需要旧版 0.8 压缩时传 <span class="special">xCompression: 0.8</span>。</span>
+        <span class="en-content">World/China overview and direct lng-lat plotting: <span class="special">Equirectangular</span>; pass <span class="special">xCompression: 0.8</span> for the old 0.8 compression.</span>
+    </li>
+    <li>
+        <span class="zh-content">地球仪、半球视角、需要拿到旋转深度 z：<span class="special">Orthographic</span>（旧版 Eoap 的视觉）。</span>
+        <span class="en-content">Globe, hemisphere view, or when the rotated depth z is needed: <span class="special">Orthographic</span> (the old Eoap visuals).</span>
+    </li>
+    <li>
+        <span class="zh-content">保角的小区域、以某点为中心的球极展开：<span class="special">Eoap</span>（等角斜方位）。</span>
+        <span class="en-content">Conformal small areas or stereographic unfolding around a point: <span class="special">Eoap</span> (oblique stereographic).</span>
+    </li>
+</ul>
+<p>
+    <span class="zh-content">同一区域在不同投影下的形状差异，可以在 <a href="./index.html#/api/projectionCompare" target="_blank" rel="noopener">投影选型对比</a> 中直观查看；每个投影的计算原理、公式与真实地图示例在对应 API 页点击「查看计算原理」。</span>
+    <span class="en-content">See the <a href="./index.html#/api/projectionCompare" target="_blank" rel="noopener">projection comparison</a> for shape differences on the same region; open “How it works” on each API page for formulas and real-map examples.</span>
+</p>
+
+<h2>
+    <span class="zh-content">五、常用参数</span>
+    <span class="en-content">5. Common options</span>
+</h2>
+<p>
+    <span class="zh-content">投影参数决定“把球怎么摆、缩放到多大”。最常用的是投影中心、中央经线和标准纬线：</span>
+    <span class="en-content">Options control orientation and scale. The most common are center, central meridian and standard parallels:</span>
+</p>
+<pre tag="javascript">
+import { AlbersEqualArea } from "vislite"
+
+const projection = new AlbersEqualArea({
+    earthRadius: 1,             // 单位球；需要像素尺度时配合 scale
+    centralMeridian: 105,       // 中央经线（度），缺省取 center[0]
+    standardParallels: [25, 47] // 两条标准纬线（度），中国常用 25 / 47
+})
+
+const [x, y] = projection.use(116.4, 39.9)
+</pre>
+<ul>
+    <li>
+        <span class="zh-content"><span class="special">center</span>：投影中心 [经度, 纬度]，同时影响中央经线与平移；在 MapCoordinate 自动 fit 模式下可以省略，会取数据包围盒中点。</span>
+        <span class="en-content"><span class="special">center</span>: [lng, lat] of the projection center, also setting the central meridian and translation; can be omitted in MapCoordinate auto-fit mode, where the bounds midpoint is used.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">standardParallels</span>：圆锥投影的两条标准纬线；<span class="special">latitudeOfOrigin</span> 只影响整体平移，不改变形状。</span>
+        <span class="en-content"><span class="special">standardParallels</span>: the two standard parallels of conic projections; <span class="special">latitudeOfOrigin</span> only translates the result without changing shape.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">scale</span> / <span class="special">earthRadius</span>：<span class="special">Eoap</span>/<span class="special">Mercator</span> 的位置参数 <span class="special">scale</span> 是倍率（内部半径 = 100 × scale）；<span class="special">setScale(s)</span> 则统一表示像素半径。其余投影直接用 options 里的 <span class="special">earthRadius</span>、<span class="special">scale</span>。</span>
+        <span class="en-content"><span class="special">scale</span> / <span class="special">earthRadius</span>: for <span class="special">Eoap</span>/<span class="special">Mercator</span> the positional <span class="special">scale</span> is a multiplier (radius = 100 × scale), while <span class="special">setScale(s)</span> always means pixel radius. Other projections use <span class="special">earthRadius</span> and <span class="special">scale</span> in options.</span>
+    </li>
+</ul>
+<p>
+    <span class="zh-content">使用 MapCoordinate 时，这些参数放在 <span class="special">projection</span> 里，或直接用顶层 <span class="special">api</span> 指定投影名：</span>
+    <span class="en-content">With MapCoordinate, pass them under <span class="special">projection</span>, or set the projection name via the top-level <span class="special">api</span>:</span>
+</p>
+<pre tag="javascript">
+const map = new MapCoordinate({
+    api: "albersEqualArea",        // 也可以传 "mercator" / "eoap" / "equirectangular" / "orthographic"
+    fit: { padding: 20 },          // 自动按 GeoJSON 包围盒缩放居中；fit:false 可关闭
+    left: 60, top: 40,
+    width: width - 60,
+    height: height - 40
+}).setGeos(geojson)
+</pre>
+
+<h2>
+    <span class="zh-content">六、逆投影与屏幕反算</span>
+    <span class="en-content">6. Inverse projection and screen-to-lnglat</span>
+</h2>
+<p>
+    <span class="zh-content">需要把点击位置还原成经纬度时，投影自身提供 <span class="special">inverse(x, y)</span>；使用 MapCoordinate 时直接调用 <span class="special">screenToLonlat</span>，它会完成像素到投影坐标、再到经纬度的换算：</span>
+    <span class="en-content">To turn a click back into coordinates, the projection provides <span class="special">inverse(x, y)</span>; with MapCoordinate use <span class="special">screenToLonlat</span>, which handles pixel-to-projection and projection-to-lnglat:</span>
+</p>
+<pre tag="javascript">
+// 投影坐标 -> 经纬度
+const [lon, lat] = projection.inverse(x, y)
+
+// 屏幕像素 -> 经纬度（内部自动调用逆投影与坐标基准还原）
+const [lng, lat] = map.screenToLonlat(px, py)
+</pre>
+
+<h2>
+    <span class="zh-content">七、坐标加密（GCJ-02 / BD-09）</span>
+    <span class="en-content">7. Coordinate obfuscation (GCJ-02 / BD-09)</span>
+</h2>
+<p>
+    <span class="zh-content">投影解决的是“球面经纬度如何展开成平面坐标”，而 GCJ-02、BD-09 是对经纬度数值本身做的非线性偏移（坐标基准转换），两者不是一回事。坐标转换是独立模块，通过 <span class="special">vislite/CoordTransform</span> 引入：</span>
+    <span class="en-content">Projection unfolds spherical coordinates onto a plane, whereas GCJ-02 / BD-09 apply a non-linear offset to the longitude/latitude values themselves (datum conversion). The conversion is a standalone module imported from <span class="special">vislite/CoordTransform</span>:</span>
+</p>
+<pre tag="javascript">
+import {
+    wgs84ToGcj02,
+    gcj02ToWgs84,
+    transformGeoJSON
+} from "vislite/CoordTransform"
+
+// 数据是 WGS-84，投影前转成 GCJ-02；屏幕反算后再还原
+const map = new MapCoordinate({
+    coordTransform: wgs84ToGcj02,
+    inverseCoordTransform: gcj02ToWgs84
+}).setGeos(geojson)
+
+// 也可以先整体转换 GeoJSON
+const gcjGeo = transformGeoJSON(geojson, wgs84ToGcj02)
+</pre>
+<p>
+    <span class="zh-content">境外坐标不会被偏移；BD-09 与 GCJ-02 之间也提供互转函数。详见 <a href="./index.html#/api/coordTransform" target="_blank" rel="noopener">CoordTransform 文档</a>。</span>
+    <span class="en-content">Coordinates outside China are left unchanged; GCJ-02/BD-09 conversions are also provided. See the <a href="./index.html#/api/coordTransform" target="_blank" rel="noopener">CoordTransform docs</a>.</span>
+</p>
+
+<h2>
+    <span class="zh-content">八、在 WebGL 与飞线场景中使用</span>
+    <span class="en-content">8. Using with WebGL and flylines</span>
+</h2>
+<p>
+    <span class="zh-content">在 WebGL 画笔中，把每个经纬度用 <span class="special">use</span> 转成顶点坐标即可；只有 <span class="special">Orthographic</span> 返回有意义的第三个值 z（旋转深度），其余投影 z 恒为 0。相机、轨道控制与拾取等能力可直接复用对应的 WebGL 子模块，不必自己实现。具体写法见 <a href="./index.html#/course/webgl-camera" target="_blank" rel="noopener">相机控制</a> 与 <a href="./index.html#/course/webgl-pick" target="_blank" rel="noopener">拾取与交互</a> 教程。</span>
+    <span class="en-content">With the WebGL painter, convert each lng/lat via <span class="special">use</span> into vertex coordinates; only <span class="special">Orthographic</span> returns a meaningful third value z (rotated depth), all other projections return z = 0. Camera, orbit and picking can reuse the corresponding WebGL submodules instead of being reimplemented. See <a href="./index.html#/course/webgl-camera" target="_blank" rel="noopener">Camera Control</a> and <a href="./index.html#/course/webgl-pick" target="_blank" rel="noopener">Picking &amp; Interaction</a>.</span>
+</p>
+<p>
+    <span class="zh-content">飞线、点图这类不依赖区域边界的场景，可以用第一节的固定比例方式，也可以直接交给 <span class="special">MapCoordinate</span> 自动 fit；完整可运行的中国区块地图与飞线用例见 <a href="./run.html?tag=canvas/china" target="_blank" rel="noopener">中国地图用例</a> 和 <a href="./run.html?tag=canvas/map-flyline" target="_blank" rel="noopener">飞线用例</a>（新标签页打开）。</span>
+    <span class="en-content">For flylines and point maps that do not depend on region boundaries, use the fixed-scale approach from section 1 or let <span class="special">MapCoordinate</span> fit automatically. Runnable China-region and flyline examples: <a href="./run.html?tag=canvas/china" target="_blank" rel="noopener">China map</a> and <a href="./run.html?tag=canvas/map-flyline" target="_blank" rel="noopener">flylines</a> (open in a new tab).</span>
+</p>

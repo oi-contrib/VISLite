@@ -168,38 +168,43 @@ new Buffer(painter).use().write(new Float32Array([
 </p>
 
 <h2>
-    <span class="zh-content">五、完整例子：一张带纹理的 3D 卡片</span>
-    <span class="en-content">5. Complete example: a textured 3D card</span>
+    <span class="zh-content">五、完整例子：把一张图贴到矩形上</span>
+    <span class="en-content">5. Complete example: map an image onto a quad</span>
 </h2>
 <p>
-    <span class="zh-content">下面的例子用一张程序生成的画布纹理，贴到一个绕 Y/X 轴轻微旋转的平面上。重点看三处：<span class="special">UNPACK_FLIP_Y_WEBGL</span>、交错存放的 UV、以及顶点着色器里的乘法顺序 <span class="special">u_projection * u_model * position</span>（先转模型，再做投影）。</span>
-    <span class="en-content">The example maps a generated canvas texture onto a plane rotated slightly around Y and X. Watch three things: <span class="special">UNPACK_FLIP_Y_WEBGL</span>, interleaved UVs, and the order <span class="special">u_projection * u_model * position</span> in the vertex shader (transform the model first, then project).</span>
+    <span class="zh-content">先做最简单的静态贴图：一张竖图贴到居中的矩形上。重点有三处：图片加载完成后再上传纹理；用 <span class="special">UNPACK_FLIP_Y_WEBGL</span> 让图片顶部对应纹理上方；按图片真实宽高比计算矩形半宽，避免竖图被拉成正方形。位置和 UV 交错存放，步长为 5。</span>
+    <span class="en-content">Start with the simplest static mapping: a portrait image on a centered quad. Three points matter: upload the texture only after the image loads; use <span class="special">UNPACK_FLIP_Y_WEBGL</span> so the top of the image maps to the top of the texture; compute the half-width from the image's real aspect ratio so a portrait image is not squashed into a square. Position and UV are interleaved with stride 5.</span>
 </p>
 <example tag="course/webgl-shader_1" height="380px" entry="demo/course/webgl-shader_1.html"></example>
 <pre tag="javascript">
-// Matrix4 只负责模型变换
-var model = new Matrix4()
-    .rotate(0.42, 0, 1, 0)
-    .rotate(-0.18, 1, 0, 0)
-    .value();
+// 图片就绪后再上传，否则可能上传一张空纹理
+img.onload = function () {
+    new Texture(painter, '2d', 0).useImage(img);
+    painter.uniform1i(painter.getUniformLocation(shader.program, "u_tex"), 0);
 
-// 相机在 (0, 0, eyeZ)，朝 -Z 看；投影矩阵直接把这台相机算进去
-var eyeZ = 4;
-var f = 1 / Math.tan(Math.PI / 8);          // 45° 视场角
-var A = (100 + 0.1) / (0.1 - 100);
-var B = 2 * 100 * 0.1 / (0.1 - 100);
+    // 竖图按真实宽高比缩放：高度占满 NDC，宽度按比例收窄
+    var aspect = img.naturalWidth / img.naturalHeight;
+    var w = aspect;
 
-// 列主序 4×4：z′ = A(z − eyeZ) + B，w′ = −(z − eyeZ)
-var projection = [
-    f, 0, 0, 0,
-    0, f, 0, 0,
-    0, 0, A, -1,
-    0, 0, B - A * eyeZ, eyeZ
-];
+    // 位置(3) + UV(2)，两个三角形拼成矩形
+    var vertices = new Float32Array([
+        -w, -1, 0, 0, 0,
+         w, -1, 0, 1, 0,
+         w,  1, 0, 1, 1,
+        -w, -1, 0, 0, 0,
+         w,  1, 0, 1, 1,
+        -w,  1, 0, 0, 1
+    ]);
 
-painter.uniformMatrix4fv(projectionLocation, false, projection);
-painter.uniformMatrix4fv(modelLocation, false, model);
+    new Buffer(painter).use().write(vertices)
+        .divide(painter.getAttribLocation(shader.program, "a_position"), 3, 5, 0)
+        .divide(painter.getAttribLocation(shader.program, "a_uv"), 2, 5, 3);
+};
 </pre>
+<p>
+    <span class="zh-content">这个例子没有透视矩阵、没有旋转、也没有鼠标拾取：顶点直接使用 NDC 坐标，画面静止。等理解了纹理坐标，再在「相机」「矩阵」「交互拾取」等章节加入 3D 变换和交互。</span>
+    <span class="en-content">This example has no projection matrix, rotation or picking: vertices use NDC directly and the image is static. Once UVs are clear, add 3D transforms and interaction in the camera, matrix and picking chapters.</span>
+</p>
 
 <h2>
     <span class="zh-content">六、排查清单</span>

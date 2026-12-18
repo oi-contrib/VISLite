@@ -8,13 +8,17 @@
     <span class="zh-content">引入</span>
     <span class="en-content">Import</span>
 </h2>
-<p>
-    <span class="zh-content">几何模块从子路径单独引入，默认导出包含全部生成函数，不影响主包体积：</span>
-    <span class="en-content">The geometry module is imported from its own subpath. Its default export contains every generator and does not affect the main bundle size:</span>
-</p>
 <pre tag="javascript">
 import geometry from "vislite/geometry"
 </pre>
+<button type="button" class="principle-btn" data-import-more data-main="0" data-sub="geometry" data-default="geometry" data-since="2.1.0" data-title="geometry">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
+<p>
+    <span class="zh-content">默认导出包含全部几何生成函数。</span>
+    <span class="en-content">The default export contains every geometry generator.</span>
+</p>
 <h2>
     <span class="zh-content">返回结构</span>
     <span class="en-content">Return Value</span>
@@ -69,8 +73,8 @@ geometry.torus(radius, tube, radialSegments, tubularSegments)
 </pre>
 <h3>cylinder</h3>
 <p>
-    <span class="zh-content">圆柱，含上下盖。上下半径可以不同，所以锥台、圆锥（一端半径设为 0）都能直接生成：</span>
-    <span class="en-content">A cylinder with top and bottom caps. The two radii may differ, so frustums and cones (one radius set to 0) are supported directly:</span>
+    <span class="zh-content">圆柱，含上下盖。上下半径可以不同，因此可以直接生成圆台；要做一端收成尖点的圆锥请用 <span class="special">cone</span>：</span>
+    <span class="en-content">A cylinder with top and bottom caps. The two radii may differ, so frustums are supported directly; use <span class="special">cone</span> when one end must collapse to a point:</span>
 </p>
 <pre tag="javascript">
 geometry.cylinder(radiusTop, radiusBottom, height, radialSegments)
@@ -115,13 +119,34 @@ painter.drawElements(painter.TRIANGLES, geo.index.length, painter.UNSIGNED_SHORT
 </p>
 <ul>
     <li><span class="zh-content"><span class="special">cone(radius = 1, height = 1, radialSegments = 32)</span>：圆锥，轴向 y，含底面；</span><span class="en-content"><span class="special">cone(radius = 1, height = 1, radialSegments = 32)</span>: a cone along y with a base cap.</span></li>
-    <li><span class="zh-content"><span class="special">capsule(radius = 1, height = 1, capSegments = 8, radialSegments = 16)</span>：胶囊体，轴向 y，height 是总高；</span><span class="en-content"><span class="special">capsule(radius = 1, height = 1, capSegments = 8, radialSegments = 16)</span>: a capsule along y, height is the total.</span></li>
+    <li><span class="zh-content"><span class="special">capsule(radius = 1, height = 1, capSegments = 8, radialSegments = 16)</span>：胶囊体，轴向 y，height 是总高（含两端半球；小于 2 × radius 时退化为球）；</span><span class="en-content"><span class="special">capsule(radius = 1, height = 1, capSegments = 8, radialSegments = 16)</span>: a capsule along y; height is the total (including both hemispheres, and it degenerates to a sphere below 2 × radius).</span></li>
     <li><span class="zh-content"><span class="special">ring(innerRadius = 0.5, outerRadius = 1, thetaSegments = 32)</span>：扁平圆环带，铺在 xoy 平面、朝 +z；</span><span class="en-content"><span class="special">ring(innerRadius = 0.5, outerRadius = 1, thetaSegments = 32)</span>: a flat annulus in the xoy plane facing +z.</span></li>
     <li><span class="zh-content"><span class="special">tube(points, radius = 0.1, tubularSegments = 64, radialSegments = 8, closed = false, smooth = false)</span>：沿三维折线扫掠的管道，smooth 打开时按 Catmull-Rom 平滑；</span><span class="en-content"><span class="special">tube(points, radius = 0.1, tubularSegments = 64, radialSegments = 8, closed = false, smooth = false)</span>: sweeps a tube along a 3D polyline, smoothed with Catmull-Rom when asked.</span></li>
     <li><span class="zh-content"><span class="special">lathe(profile, segments = 32)</span>：剖面绕 y 轴旋转成体，profile 是按从下往上的 [半径, 高度] 数组；</span><span class="en-content"><span class="special">lathe(profile, segments = 32)</span>: revolves a [radius, height] profile around y.</span></li>
     <li><span class="zh-content"><span class="special">torusKnot(radius = 1, tube = 0.2, tubularSegments = 128, radialSegments = 16, p = 2, q = 3)</span>：环面纽结；</span><span class="en-content"><span class="special">torusKnot(radius = 1, tube = 0.2, tubularSegments = 128, radialSegments = 16, p = 2, q = 3)</span>: a torus knot.</span></li>
     <li><span class="zh-content"><span class="special">heightmap(x, z, values)</span>：高度场，values[j][i] 对应 (x[i], z[j])，用来铺地形最省事；</span><span class="en-content"><span class="special">heightmap(x, z, values)</span>: a height field where values[j][i] maps to (x[i], z[j]).</span></li>
 </ul>
+<h2>
+    <span class="zh-content">通用工具</span>
+    <span class="en-content">Utilities</span>
+</h2>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<ul>
+    <li><span class="zh-content"><span class="special">merge(...geometries)</span>：合并多份几何，索引自动加上顶点偏移；顶点总数超过 65535 时返回 Uint32Array。</span><span class="en-content"><span class="special">merge(...geometries)</span>: merge geometries and offset indices automatically; returns Uint32Array beyond 65535 vertices.</span></li>
+    <li><span class="zh-content"><span class="special">transform(source, { position, rotation, scale })</span>：返回变换后的新几何，不修改输入。rotation 是弧度 [rx, ry, rz]，按 X→Y→Z 旋转；法线按逆缩放修正并重新归一化。</span><span class="en-content"><span class="special">transform(source, { position, rotation, scale })</span>: returns a transformed copy without modifying the input. rotation is [rx, ry, rz] in radians applied X→Y→Z; normals use inverse scale and are re-normalized.</span></li>
+    <li><span class="zh-content"><span class="special">computeNormals(source)</span>：按索引三角形重新计算顶点法线。</span><span class="en-content"><span class="special">computeNormals(source)</span>: recompute vertex normals from indexed triangles.</span></li>
+    <li><span class="zh-content"><span class="special">bounds(source)</span>：返回几何的轴对齐包围盒 <span class="special">{ min, max }</span>。</span><span class="en-content"><span class="special">bounds(source)</span>: return the axis-aligned bounds as <span class="special">{ min, max }</span>.</span></li>
+</ul>
+<pre tag="javascript">
+import geometry from "vislite/geometry"
+
+const merged = geometry.merge(
+    geometry.box(1, 1, 1),
+    geometry.transform(geometry.sphere(0.5), { position: [1, 0, 0] })
+)
+const box = geometry.bounds(merged)
+</pre>
+
 <pre tag="javascript">
 import geometry from "vislite/geometry"
 

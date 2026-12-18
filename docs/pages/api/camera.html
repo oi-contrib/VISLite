@@ -11,6 +11,10 @@
 <pre tag="javascript">
 import OrbitCamera from "vislite/camera"
 </pre>
+<button type="button" class="principle-btn" data-import-more data-main="0" data-sub="camera" data-default="OrbitCamera" data-since="2.1.0" data-title="camera">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
 <h2>
     <span class="zh-content">语法</span>
     <span class="en-content">Syntax</span>
@@ -108,8 +112,8 @@ camera.setProjection("perspective")
 </pre>
 <h3>zoom</h3>
 <p>
-    <span class="zh-content">按倍率缩放距离，小于 1 拉近、大于 1 推远：</span>
-    <span class="en-content">Scale the distance by a factor: below 1 moves closer, above 1 moves farther:</span>
+    <span class="zh-content">按倍率缩放：透视下缩放 <span class="special">distance</span>；正交下缩放 <span class="special">orthoSize</span>（改 distance 不会改变正交画面大小）。小于 1 拉近、大于 1 推远：</span>
+    <span class="en-content">Scale by a factor: in perspective it scales <span class="special">distance</span>; in orthographic it scales <span class="special">orthoSize</span> (changing distance alone does not resize an orthographic view). Below 1 zooms in, above 1 zooms out:</span>
 </p>
 <pre tag="javascript">
 camera.zoom(scale)
@@ -132,8 +136,8 @@ camera.pan(dx, dy)
 </pre>
 <h3>fit</h3>
 <p>
-    <span class="zh-content">按包围盒自动定位目标点和距离，模型加载完成后调用最方便。第三个参数是留边系数，默认 1.2（留 20% 余量）：</span>
-    <span class="en-content">Frame a bounding box automatically — sets the target and distance so the box fits the view. The third argument is the padding factor, default 1.2 (20% margin):</span>
+    <span class="zh-content">按包围盒自动定位：设置目标点，并让包围球装进视野。透视下调整 <span class="special">distance</span>，正交下调整 <span class="special">orthoSize</span>（同时把 <span class="special">distance</span> 放到包围球外侧）。第三个参数是留边系数，默认 1.2（留 20% 余量）：</span>
+    <span class="en-content">Frame a bounding box automatically — centers the target and fits the bounding sphere. It adjusts <span class="special">distance</span> in perspective and <span class="special">orthoSize</span> in orthographic (moving distance outside the sphere as well). The third argument is the padding factor, default 1.2 (20% margin):</span>
 </p>
 <pre tag="javascript">
 camera.fit(min, max [, padding])

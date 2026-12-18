@@ -1,5 +1,4 @@
 <div id="mywebgl" style="width:300px;height:300px;outline:1px solid #e6ebf5;"></div>
-<script src="../../tools/webgl/interaction.js"></script>
 <script type="module">
     import { getWebGLContext, Shader, Buffer, Matrix4 } from 'vislite';
 
@@ -30,34 +29,17 @@
 
     shader.vec4("u_color", 0.33, 0.44, 0.78, 1);
 
-    // 交互：矩阵是“模型矩阵”，顶点直接进 NDC，所以用 standard 投影
-    var interaction = createWebGLInteraction(painter, {
-        projection: 'standard',
-        Shader: Shader,
-        Buffer: Buffer,
-        cursor: 'pointer'
-    }).add({
-        data: triangle,
-        stride: 3,
-        offset: 0,
-        mode: 'triangles',
-        count: 3,
-        label: '旋转三角形',
-    });
-
     var frame = function (time) {
         painter.clearColor(1, 1, 1, 1);
         painter.clear(painter.COLOR_BUFFER_BIT | painter.DEPTH_BUFFER_BIT);
 
+        // 缩放 + 绕 Z 轴旋转，都交给 Matrix4，不在着色器里手写三角函数
         var matrix = new Matrix4()
             .scale(0.8, 0.8, 1)
             .rotate(time * 0.001, 0, 0, 1);
 
         shader.use().matrix4("u_matrix", matrix.value());
         painter.drawArrays(painter.TRIANGLES, 0, 3);
-
-        interaction.setMatrix(matrix.value());
-        interaction.render();
 
         requestAnimationFrame(frame);
     };

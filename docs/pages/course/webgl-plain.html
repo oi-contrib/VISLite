@@ -121,6 +121,11 @@ var shader = new Shader(painter).compile(
         <span class="en-content">type, used to set object point position.</span>
     </li>
 </ul>
+<img src="./images/course/webgl/webgl-coordinate.jpeg" alt="WebGL 坐标系：X/Y/Z、屏幕平面与视线方向" style="max-width:480px;"/>
+<p>
+    <span class="zh-content">WebGL 采用右手坐标系：X 向右、Y 向上、Z 朝向观察者；屏幕是最终的投影平面，视线沿 Z 轴方向观察。顶点位置（例如 a_position 的 xyz）经过变换后，最终会落到屏幕上。</span>
+    <span class="en-content">WebGL uses a right-handed coordinate system: X points right, Y up, and Z toward the viewer. The screen is the final projection plane and the view direction runs along Z. Vertex positions, such as the xyz of a_position, are transformed onto the screen.</span>
+</p>
 <p>
     <span class="zh-content">知道应该设置哪些数据后，那就需要知道如何设置了。</span>
     <span class="en-content">Now that we know what data to set, we need to know how to set it.</span>

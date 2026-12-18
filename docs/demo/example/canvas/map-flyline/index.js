@@ -1,4 +1,4 @@
-import { Canvas, Mercator } from "vislite";
+import { Canvas, MapCoordinate } from "vislite";
 
 var cities = {
     "南京": [118.78, 32.04],
@@ -22,7 +22,7 @@ var routes = [
 ];
 
 var content = document.getElementById("content");
-var painter, width, height, cx, cy, mercator, geo, routesPixel = [];
+var painter, width, height, map, geo, routesPixel = [];
 var progress = 0;
 
 var quadratic = function (p0, cp, p1, t) {
@@ -38,20 +38,30 @@ var layout = function () {
     width = content.clientWidth;
     height = content.clientHeight;
 
-    cx = width * 0.5;
-    cy = height * 0.52;
+    map = new MapCoordinate({
+        width: width,
+        height: height - 70,
+        top: 70,
+        projection: {
+            type: "mercator",
+            center: [105, 35]
+        }
+    });
 
-    mercator = new Mercator(Math.min(width, height) * 0.015);
+    // 底图和中国范围内的城市一起参与 bbox 自适应，保证都在画布内
+    var cityPoints = [];
+    for (var name in cities) cityPoints.push(cities[name]);
+    map.setGeos(geo, cityPoints);
 
     routesPixel = [];
     for (var i = 0; i < routes.length; i++) {
 
         var from = cities[routes[i].from], to = cities[routes[i].to];
-        var p0 = mercator.use(from[0], from[1]);
-        var p1 = mercator.use(to[0], to[1]);
+        var p0 = map.use(from[0], from[1]);
+        var p1 = map.use(to[0], to[1]);
 
-        var x0 = p0[0] + cx, y0 = p0[1] + cy;
-        var x1 = p1[0] + cx, y1 = p1[1] + cy;
+        var x0 = p0[0], y0 = p0[1];
+        var x1 = p1[0], y1 = p1[1];
 
         var mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5;
         var dx = x1 - x0, dy = y1 - y0;
@@ -79,8 +89,8 @@ var layout = function () {
 var drawPolygon = function (points) {
     painter.beginPath();
     for (var p = 0; p < points.length; p++) {
-        var point = mercator.use(points[p][0], points[p][1]);
-        painter.lineTo(point[0] + cx, point[1] + cy);
+        var point = map.use(points[p][0], points[p][1]);
+        painter.lineTo(point[0], point[1]);
     }
     painter.closePath().full();
 };

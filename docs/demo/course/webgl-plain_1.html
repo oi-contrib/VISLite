@@ -1,5 +1,4 @@
-<div id="mywebgl" style="width:300px;height:300px;outline: 1px solid red;"></div>
-<script src="../../tools/webgl/interaction.js"></script>
+<div id="mywebgl" style="width:300px;height:300px;outline:1px solid red;"></div>
 
 <!-- 顶点着色器 -->
 <script type='x-shader/x-vertex' id='vs'>
@@ -10,7 +9,7 @@
     }
 </script>
 
- <!-- 片段着色器 -->
+<!-- 片段着色器 -->
 <script type='x-shader/x-fragment' id='fs'>
     precision mediump float;
     uniform vec4 u_color;
@@ -19,47 +18,33 @@
         gl_FragColor = u_color;
     }
 </script>
+
 <script type="module">
     import { getWebGLContext, Shader, Buffer } from 'vislite';
 
     var painter = getWebGLContext(document.getElementById('mywebgl'));
-    var shader = new Shader(painter).compile(document.getElementById("vs").innerText, document.getElementById("fs").innerText).use();
+    var shader = new Shader(painter)
+        .compile(document.getElementById("vs").innerText, document.getElementById("fs").innerText)
+        .use();
 
-    // 设置点颜色
+    // 设置点颜色（红色）
     painter.uniform4f(painter.getUniformLocation(shader.program, "u_color"), 1, 0, 0, 1);
 
-    // 设置点位置
+    // 设置三个顶点
     var triangle = new Float32Array([
-        -0.5, 0.5, 0,
-        0.5, 0.5, 0,
+        -0.5,  0.5, 0,
+         0.5,  0.5, 0,
         -0.5, -0.5, 0
     ]);
     new Buffer(painter).use().write(triangle)
         .divide(painter.getAttribLocation(shader.program, "a_position"), 3, 3, 0);
 
-    var interaction = createWebGLInteraction(painter, {
-        projection: 'standard',
-        Shader: Shader,
-        Buffer: Buffer,
-        cursor: 'pointer'
-    }).add({
-        data: triangle,
-        stride: 3,
-        offset: 0,
-        mode: 'triangles',
-        count: 3,
-        label: '红色三角形',
-    });
-
-    interaction.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
-
-    var frame = function () {
+    // 清屏并绘制；放进 rAF 循环，避免画布在合成或切换标签后被清空
+    function render() {
         painter.clearColor(1, 1, 1, 1);
         painter.clear(painter.COLOR_BUFFER_BIT | painter.DEPTH_BUFFER_BIT);
-        painter.uniform4f(painter.getUniformLocation(shader.program, "u_color"), 1, 0, 0, 1);
         painter.drawArrays(painter.TRIANGLES, 0, 3);
-        interaction.render();
-        requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
+        requestAnimationFrame(render);
+    }
+    render();
 </script>

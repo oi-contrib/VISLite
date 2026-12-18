@@ -3,30 +3,71 @@
     <span class="en-content">Mercator Projection</span>
 </header>
 <p class="version-line"><span class="tag-version">0.2.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">实现修正（像素结果不兼容）</span><span class="en-content">Implementation corrected (pixel output changed)</span></span></p>
+
+<div class="warn">
+    <span class="zh-content">2.1.0 修正了 Mercator 的实现：旧版实际是「带 0.8 横向压缩的等距圆柱」，现在直接采用标准墨卡托 y = ln tan(π/4+φ/2)，与在线地图瓦片一致，因此与 2.0 的像素结果不同。旧视觉请改用 Equirectangular({ xCompression: 0.8 })。类名、构造签名与 use 返回格式不变。</span>
+    <span class="en-content">2.1.0 corrects the Mercator implementation: the old version was an equirectangular projection with 0.8 x-compression, while Mercator now uses the standard formula y = ln tan(π/4+φ/2) and aligns with online map tiles, so its pixel output differs from 2.0. For the old visuals use Equirectangular({ xCompression: 0.8 }). The class name, constructor signature and use() format are unchanged.</span>
+</div>
+<pre tag="javascript">
+// 旧 Mercator 的视觉（等距圆柱 ×0.8）迁移
+import { Equirectangular } from "vislite"
+let oldMercator = new Equirectangular({
+    earthRadius: 100 * 7,
+    center: [107, 36],
+    xCompression: 0.8
+})
+</pre>
+
+<button type="button" class="principle-btn" onclick="openProjectionExplain('mercator')">
+    <span class="zh-content">查看计算原理</span>
+    <span class="en-content">How it works</span>
+</button>
 
 <h2>
     <span class="zh-content">引入</span>
     <span class="en-content">Import</span>
 </h2>
 <pre tag="javascript">
-import { Mercator } from 'vislite'
+import { Mercator } from "vislite"
 </pre>
+<button type="button" class="principle-btn" data-import-more data-names="Mercator" data-sub="Mercator" data-title="Mercator">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
 <h2>
-    <span class="zh-content">使用</span>
-    <span class="en-content">Usage</span>
+    <span class="zh-content">基本用法</span>
+    <span class="en-content">Basic usage</span>
 </h2>
 <p>
-    <span class="zh-content">通过配置创建投影实例，scale 是缩放倍率（默认 7），center 是投影中心的经纬度（默认 [107, 36]）：</span>
-    <span class="en-content">Create a projection instance from configuration. scale is the zoom factor (default 7) and center is the projection centre in [longitude, latitude] (default [107, 36]):</span>
+    <span class="zh-content">通过位置参数创建实例：scale 是缩放倍率（默认 7），center 是投影中心的经纬度（默认 [107, 36]）。</span>
+    <span class="en-content">Create an instance with positional arguments: scale is the zoom factor (default 7) and center is the projection centre in [longitude, latitude] (default [107, 36]).</span>
 </p>
 <pre tag="javascript">
-let mercator = new Mercator(scale = 7, center = [107, 36])
+let mercator = new Mercator(7, [107, 36])
+
+// use(经度, 纬度) 返回相对投影中心的偏移 [x, y, z]，二维绘制取前两项
+let d_xyz = mercator.use(116.4, 39.9)
+</pre>
+
+<h2>
+    <span class="zh-content">参数</span>
+    <span class="en-content">Options</span>
+</h2>
+<pre tag="javascript">
+scale?: number          // 缩放倍率，默认 7；内部地球半径取 100 × scale
+center?: [number, number] // 投影中心 [经度, 纬度]，默认 [107, 36]；同时决定中央经线与平移
 </pre>
 <p>
-    <span class="zh-content">传递一个点的经纬度即可返回该点的绘图坐标：</span>
-    <span class="en-content">Pass longitude and latitude to get the drawing coordinates:</span>
+    <span class="zh-content">center 只决定平移与中央经线，不改变投影形状。</span>
+    <span class="en-content">center only controls translation and the central meridian, not the shape.</span>
 </p>
-<pre tag="javascript">
-// 特别需要注意，计算出来的位置是偏离中心点的距离
-let d_xyz = mercator.use(longitude, latitude)
-</pre>
+
+<h2>
+    <span class="zh-content">逆投影</span>
+    <span class="en-content">Inverse projection</span>
+</h2>
+<p>
+    <span class="zh-content">支持 inverse(x, y) 由平面坐标反算经纬度；配合 MapCoordinate.screenToLonlat 可由屏幕像素直接反算。</span>
+    <span class="en-content">inverse(x, y) recovers longitude/latitude from planar coordinates; combined with MapCoordinate.screenToLonlat, screen pixels can be converted back to coordinates.</span>
+</p>

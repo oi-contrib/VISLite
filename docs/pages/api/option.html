@@ -7,13 +7,18 @@
     <span class="en-content">initOption</span>
 </h2>
 <p class="version-line"><span class="tag-version">1.2.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<pre tag="javascript">
+import { initOption } from "vislite"
+</pre>
+<button type="button" class="principle-btn" data-import-more data-main="1" data-names="initOption" data-sub="initOption" data-title="initOption">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
 <p>
     <span class="zh-content">初始化配置：把用户配置浅合并到默认配置中，并返回默认配置对象（会修改传入的 defaultOption）：</span>
     <span class="en-content">Initialize options: shallow-merge the user options into the default options and return the default object (defaultOption is modified):</span>
 </p>
 <pre tag="javascript">
-import { initOption } from "vislite"
-
 let option = initOption(setOption, defaultOption)
 </pre>
 <h2>
@@ -21,13 +26,18 @@ let option = initOption(setOption, defaultOption)
     <span class="en-content">mergeOption</span>
 </h2>
 <p class="version-line"><span class="tag-version">1.2.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<pre tag="javascript">
+import { mergeOption } from "vislite"
+</pre>
+<button type="button" class="principle-btn" data-import-more data-main="1" data-names="mergeOption" data-sub="mergeOption" data-title="mergeOption">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
 <p>
     <span class="zh-content">合并配置：递归合并嵌套对象，并返回旧配置对象（会修改传入的 oldOption）：</span>
     <span class="en-content">Merge options: recursively merge nested objects and return the old object (oldOption is modified):</span>
 </p>
 <pre tag="javascript">
-import { mergeOption } from "vislite"
-
 // 会把新配置合并到旧配置中（会修改旧配置）
 // 返回合并后的旧配置对象（v1.2.0 起明确作为返回值）
 let option = mergeOption(oldOption, newOption)

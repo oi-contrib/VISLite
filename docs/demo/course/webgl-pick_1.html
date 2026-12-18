@@ -4,6 +4,8 @@
 </div>
 <script type="module">
     import { getWebGLContext, Shader, Buffer } from 'vislite';
+    import OrbitCamera from 'vislite/camera';
+    import pick from 'vislite/pick';
 
     var stage = document.getElementById('pick-stage');
     var el = document.getElementById('pick-canvas');
@@ -19,6 +21,21 @@
         { id: 2, name: 'B · 右后', x: 0.60, y: 0, z: -0.20, w: 1.9, h: 1.8, color: [0.30, 0.78, 0.60] },
         { id: 3, name: 'C · 前景', x: 0, y: -0.03, z: 0.28, w: 1.3, h: 1.35, color: [0.97, 0.72, 0.24] }
     ];
+
+    // 透视相机：在 +Z 方向直视原点，45° 视场，和原来的手写投影参数一致
+    var camera = new OrbitCamera({
+        target: [0, 0, 0],
+        distance: 4.2,
+        theta: 0,
+        phi: Math.PI / 2,
+        fov: Math.PI / 4,
+        near: 0.1,
+        far: 100,
+        aspect: W / H
+    });
+
+    // pick 只负责数学：把世界坐标投影到屏幕像素，再做三角形命中
+    var project = pick.projector(camera, W, H);
 
     var vs = "attribute vec3 a_position;\n" +
         "attribute vec2 a_local;\n" +
@@ -42,41 +59,15 @@
 
     var shader = new Shader(painter).compile(vs, fs).use();
 
-    // 相机在 z = 4.2，直视原点。列主序投影矩阵，和顶点着色器共用
-    var f = 1 / Math.tan(Math.PI / 8);
-    var near = 0.1, far = 100;
-    var eyeZ = 4.2;
-    var A = (far + near) / (near - far);
-    var B = 2 * far * near / (near - far);
-    var mvp = [
-        f / (W / H), 0, 0, 0,
-        0, f, 0, 0,
-        0, 0, A, -1,
-        0, 0, B - A * eyeZ, eyeZ
-    ];
     var matrixLocation = painter.getUniformLocation(shader.program, 'u_matrix');
     var colorLocation = painter.getUniformLocation(shader.program, 'u_color');
     var highlightLocation = painter.getUniformLocation(shader.program, 'u_highlight');
-    painter.uniformMatrix4fv(matrixLocation, false, mvp);
+    painter.uniformMatrix4fv(matrixLocation, false, camera.matrix().value());
 
     var positionLocation = painter.getAttribLocation(shader.program, 'a_position');
     var localLocation = painter.getAttribLocation(shader.program, 'a_local');
 
-    // 统一投影：和 GPU 顶点着色器完全同一条 MVP，避免“看到的”和“算到的”不一致
-    var project = function (x, y, z) {
-        var px = mvp[0] * x + mvp[4] * y + mvp[8] * z + mvp[12];
-        var py = mvp[1] * x + mvp[5] * y + mvp[9] * z + mvp[13];
-        var pz = mvp[2] * x + mvp[6] * y + mvp[10] * z + mvp[14];
-        var pw = mvp[3] * x + mvp[7] * y + mvp[11] * z + mvp[15];
-        if (Math.abs(pw) < 1e-6) return null;
-        return {
-            x: (px / pw + 1) * 0.5 * W,
-            y: (1 - py / pw) * 0.5 * H,
-            z: pz / pw
-        };
-    };
-
-    // 建立每张卡片的 6 个顶点，并提前算好屏幕三角形
+    // 建立每张卡片的 6 个顶点，并记录世界角点（拾取）与屏幕角点（标签定位）
     cards.forEach(function (card) {
         var x1 = card.x - card.w / 2, x2 = card.x + card.w / 2;
         var y1 = card.y - card.h / 2, y2 = card.y + card.h / 2;
@@ -88,7 +79,7 @@
             [x1, y2, card.z]
         ];
         card.screen = card.corners.map(function (p) {
-            return project(p[0], p[1], p[2]);
+            return camera.project(p, W, H);
         });
 
         var data = [];
@@ -103,37 +94,26 @@
         card.buffer = new Buffer(painter).use().write(new Float32Array(data));
     });
 
-    // 屏幕坐标的三角形重心坐标；同时插值出 NDC 深度
-    var hitTriangle = function (p, a, b, c) {
-        var denominator = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
-        if (Math.abs(denominator) < 1e-9) return null;
-
-        var u = ((b.y - c.y) * (p.x - c.x) + (c.x - b.x) * (p.y - c.y)) / denominator;
-        var v = ((c.y - a.y) * (p.x - c.x) + (a.x - c.x) * (p.y - c.y)) / denominator;
-        var w = 1 - u - v;
-
-        if (u < -1e-4 || v < -1e-4 || w < -1e-4) return null;
-        return u * a.z + v * b.z + w * c.z;
-    };
-
-    var pickAt = function (x, y) {
+    // 屏幕坐标命中：遍历两张三角形，pick.screenTriangle 返回深度，取最近的一张
+    function pickAt(x, y) {
         var best = null;
         cards.forEach(function (card) {
-            var tri = [0, 1, 2, 0, 2, 3];
-            for (var i = 0; i < 6; i += 3) {
-                var depth = hitTriangle(
-                    { x: x, y: y },
-                    card.screen[tri[i]],
-                    card.screen[tri[i + 1]],
-                    card.screen[tri[i + 2]]
+            var triangles = [[0, 1, 2], [0, 2, 3]];
+            triangles.forEach(function (tri) {
+                var hit = pick.screenTriangle(
+                    project,
+                    card.corners[tri[0]],
+                    card.corners[tri[1]],
+                    card.corners[tri[2]],
+                    x, y
                 );
-                if (depth !== null && (best === null || depth < best.depth)) {
-                    best = { id: card.id, depth: depth };
+                if (hit && (best === null || hit.depth < best.depth)) {
+                    best = { id: card.id, depth: hit.depth };
                 }
-            }
+            });
         });
         return best;
-    };
+    }
 
     var selected = 0;
     var hover = 0;
@@ -161,11 +141,11 @@
             'box-shadow:0 2px 8px rgba(31,59,115,.10);white-space:nowrap;';
         if (card.id === 2) {
             // B 放右上角，避免和前景 C 的标签叠在一起
-            label.style.left = (card.screen[2].x - label.offsetWidth - 8) + 'px';
-            label.style.top = (card.screen[2].y + 10) + 'px';
+            label.style.left = (card.screen[2][0] - label.offsetWidth - 8) + 'px';
+            label.style.top = (card.screen[2][1] + 10) + 'px';
         } else {
-            label.style.left = (card.screen[3].x + 8) + 'px';
-            label.style.top = (card.screen[3].y + 10) + 'px';
+            label.style.left = (card.screen[3][0] + 8) + 'px';
+            label.style.top = (card.screen[3][1] + 10) + 'px';
         }
         label.style.zIndex = 10 + card.id;
         stage.appendChild(label);

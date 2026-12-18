@@ -9,8 +9,12 @@
     <span class="en-content">Import</span>
 </h2>
 <pre tag="javascript">
-    import { Buffer } from 'vislite'
+import { Buffer } from "vislite"
 </pre>
+<button type="button" class="principle-btn" data-import-more data-names="Buffer" data-sub="Buffer" data-title="Buffer">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
 <h2>
     <span class="zh-content">语法</span>
     <span class="en-content">Syntax</span>
@@ -110,6 +114,25 @@
         <span class="en-content">type, whether to normalize non-floating-point data to [0,1] or [-1,1], optional, default false</span>
     </li>
 </ol>
+<h3>divideInteger</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">分配整数 attribute（WebGL2 的 <span class="special">vertexAttribIPointer</span>），用于骨骼索引、实例 id 这类必须保持整数的数据。WebGL1 没有这个能力，会直接抛错而不是静默画错：</span>
+    <span class="en-content">Assign an integer attribute through WebGL2's <span class="special">vertexAttribIPointer</span>, for bone indices, instance ids and other data that must stay integral. WebGL1 lacks this capability and throws instead of silently drawing wrong:</span>
+</p>
+<pre tag="javascript">
+    buffer.divideInteger(location, size, stride, offset, type)
+</pre>
+<h3>divisor</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">设置实例化 attribute 的分频：每 <span class="special">divisor</span> 个实例前进一次，默认 1。WebGL2 用 <span class="special">vertexAttribDivisor</span>，WebGL1 自动回退到 <span class="special">ANGLE_instanced_arrays</span>：</span>
+    <span class="en-content">Set the instance divisor: advance once every <span class="special">divisor</span> instances, default 1. Uses WebGL2's <span class="special">vertexAttribDivisor</span> and falls back to <span class="special">ANGLE_instanced_arrays</span> on WebGL1:</span>
+</p>
+<pre tag="javascript">
+    buffer.divide(location, 3, 3).divisor(location, 1)
+</pre>
+
 <h3>update</h3>
 <p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
 

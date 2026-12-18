@@ -9,6 +9,10 @@
 <pre tag="javascript">
 import { Matrix4 } from "vislite"
 </pre>
+<button type="button" class="principle-btn" data-import-more data-names="Matrix4" data-sub="Matrix4" data-title="Matrix4">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
 <h2>
     <span class="zh-content">语法</span>
     <span class="en-content">Syntax</span>
@@ -122,6 +126,24 @@ let matrix4 = new Matrix4(initMatrix4)
         <span class="en-content">Three values are set (fewer than six are considered three values), meaning rotation around a ray starting from the origin.</span>
     </li>
 </ol>
+<h3>
+    <span class="zh-content">组合与分解</span>
+    <span class="en-content">Compose and Decompose</span>
+</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content"><span class="special">compose</span> 直接按“先缩放、再按 X→Y→Z 旋转、最后平移”的顺序覆盖当前矩阵；<span class="special">decompose</span> 反向拆出平移、旋转和缩放。旋转统一用弧度：</span>
+    <span class="en-content"><span class="special">compose</span> overwrites the current matrix with scale, then X→Y→Z rotation, then translation; <span class="special">decompose</span> extracts translation, rotation and scale back. Rotations are in radians:</span>
+</p>
+<pre tag="javascript">
+    matrix4.compose(position, rotation, scale)
+
+    const { position, rotation, scale } = matrix4.decompose()
+</pre>
+<p>
+    <span class="zh-content">position 是 [x, y, z]；rotation 是 [rx, ry, rz] 弧度；scale 可以是单个数字或 [sx, sy, sz]。decompose 遇到负缩放时把负号放到 x 轴，保证旋转部分仍是右手系：</span>
+    <span class="en-content">position is [x, y, z]; rotation is [rx, ry, rz] in radians; scale may be a number or [sx, sy, sz]. For negative scale, decompose puts the sign on the x axis so the rotation part stays right-handed:</span>
+</p>
 <h3>
     <span class="zh-content">相机矩阵</span>
     <span class="en-content">Camera Matrices</span>

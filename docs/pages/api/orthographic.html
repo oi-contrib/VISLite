@@ -1,0 +1,46 @@
+<header>
+    <span class="zh-content">斜轴正射投影</span>
+    <span class="en-content">Oblique Orthographic</span>
+</header>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
+<button type="button" class="principle-btn" onclick="openProjectionExplain('orthographic')">
+    <span class="zh-content">查看计算原理</span>
+    <span class="en-content">How it works</span>
+</button>
+
+<h2><span class="zh-content">引入</span><span class="en-content">Import</span></h2>
+
+<pre tag="javascript">
+import { Orthographic } from "vislite"
+</pre>
+<button type="button" class="principle-btn" data-import-more data-main="1" data-names="Orthographic" data-sub="Orthographic" data-since="2.1.0" data-title="Orthographic">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
+
+<h2><span class="zh-content">基本用法</span><span class="en-content">Basic usage</span></h2>
+<pre tag="javascript">
+const projection = new Orthographic({ earthRadius: 1, center: [107, 36] })
+const [x, y] = projection.use(116.4, 39.9)
+</pre>
+
+<h2><span class="zh-content">适用场景</span><span class="en-content">When to use</span></h2>
+<p><span class="zh-content">从无穷远处观察球体的透视投影，只能看到一个半球，视觉上最接近真实地球仪。</span><span class="en-content">A perspective projection viewing the sphere from infinity; only one hemisphere is visible and it looks most like a real globe.</span></p>
+<ul><li><span class="zh-content">地球仪、半球可视化、三维感强的展示</span><span class="en-content">Globes, hemisphere views and 3D-looking displays</span></li><li><span class="zh-content">需要斜轴正射的半球视觉效果</span><span class="en-content">Hemisphere views with an oblique orthographic look</span></li></ul>
+<h3><span class="zh-content">不适用</span><span class="en-content">Not suitable for</span></h3>
+<p><span class="zh-content">全球地图（只能显示中心半球）；面积、角度与距离量算（边缘变形大）。</span><span class="en-content">World maps (only the central hemisphere is visible); area/angle/distance measurement (strong edge distortion).</span></p>
+
+<h2><span class="zh-content">参数</span><span class="en-content">Options</span></h2>
+<pre tag="javascript">
+{
+    earthRadius?: number  // 地球半径，默认 1（单位球）；需要像素尺度时可配合 scale
+    scale?: number  // 整体缩放倍率，默认 1；位置参数签名仅 Eoap / Mercator 提供
+    center?: [number, number]  // 投影中心 [经度, 纬度]，默认 [107, 36]
+    centralMeridian?: number  // 中央经线（度），缺省取 center[0]
+    latitudeOfOrigin?: number  // 原点纬度（度），缺省取 center[1]；世界投影默认 0
+}
+</pre>
+
+
+<h2><span class="zh-content">逆投影</span><span class="en-content">Inverse projection</span></h2><p><span class="zh-content">支持逆投影；超出中心半球（cos c&lt;0）的点无唯一解，逆投影结果不可用。</span><span class="en-content">Inverse is supported; points beyond the central hemisphere (cos c&lt;0) have no unique solution.</span></p>

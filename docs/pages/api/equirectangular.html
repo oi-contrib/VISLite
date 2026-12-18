@@ -1,0 +1,48 @@
+<header>
+    <span class="zh-content">等距圆柱投影</span>
+    <span class="en-content">Equirectangular / Plate Carrée</span>
+</header>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
+<button type="button" class="principle-btn" onclick="openProjectionExplain('equirectangular')">
+    <span class="zh-content">查看计算原理</span>
+    <span class="en-content">How it works</span>
+</button>
+
+<h2>
+    <span class="zh-content">引入</span>
+    <span class="en-content">Import</span>
+</h2>
+<pre tag="javascript">
+import { Equirectangular } from "vislite"
+</pre>
+<button type="button" class="principle-btn" data-import-more data-names="Equirectangular" data-sub="Equirectangular" data-since="2.1.0" data-title="Equirectangular">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
+<h2><span class="zh-content">基本用法</span><span class="en-content">Basic usage</span></h2>
+<pre tag="javascript">
+const projection = new Equirectangular({ earthRadius: 1, center: [107, 36] })
+const [x, y] = projection.use(116.4, 39.9)
+</pre>
+
+<h2><span class="zh-content">适用场景</span><span class="en-content">When to use</span></h2>
+<p><span class="zh-content">经度、纬度线性映射到平面的最简单圆柱投影。通过 xCompression 可设置横向压缩系数，默认 1（标准等距圆柱），常用 0.8。</span><span class="en-content">The simplest cylindrical projection, mapping longitude/latitude linearly. xCompression controls horizontal compression: 1 (standard plate carrée, default) or commonly 0.8.</span></p>
+<ul><li><span class="zh-content">全球/全国概览、经纬网直观展示</span><span class="en-content">World/country overviews and intuitive graticules</span></li><li><span class="zh-content">数据本身按经纬度存储时的快速绘制</span><span class="en-content">Fast rendering when data is stored as lon/lat</span></li><li><span class="zh-content">需要 0.8 横向压缩的线性等距圆柱效果（xCompression: 0.8）</span><span class="en-content">Linear plate carrée with 0.8 horizontal compression (xCompression: 0.8)</span></li></ul>
+<h3><span class="zh-content">不适用</span><span class="en-content">Not suitable for</span></h3>
+<p><span class="zh-content">需要面积或角度准确的量算；高纬地区面积与形状拉伸明显。</span><span class="en-content">Area/angle measurement; strong area and shape distortion at high latitudes.</span></p>
+
+<h2><span class="zh-content">参数</span><span class="en-content">Options</span></h2>
+<pre tag="javascript">
+{
+    earthRadius?: number  // 地球半径，默认 1（单位球）；需要像素尺度时可配合 scale
+    scale?: number  // 整体缩放倍率，默认 1；位置参数签名仅 Eoap / Mercator 提供
+    center?: [number, number]  // 投影中心 [经度, 纬度]，默认 [107, 36]
+    centralMeridian?: number  // 中央经线（度），缺省取 center[0]
+    latitudeOfOrigin?: number  // 原点纬度（度），缺省取 center[1]；世界投影默认 0
+    xCompression?: number  // 横向压缩系数，默认 1；线性等距圆柱常用 0.8（仅 Equirectangular）
+}
+</pre>
+<p><span class="zh-content">Eoap / Mercator 支持 new Mercator(scale, center) 位置参数；xCompression 默认为 1，需要横向压缩时可设为 0.8。</span><span class="en-content">Eoap / Mercator support the positional signature new Mercator(scale, center); xCompression defaults to 1 and can be set to 0.8 for horizontal compression.</span></p>
+
+<h2><span class="zh-content">逆投影</span><span class="en-content">Inverse projection</span></h2><p><span class="zh-content">支持解析逆投影，单位球下往返误差约 1e-12 弧度。</span><span class="en-content">Analytic inverse with ~1e-12 rad round-trip error on the unit sphere.</span></p>

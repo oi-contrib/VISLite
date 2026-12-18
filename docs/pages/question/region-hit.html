@@ -30,9 +30,8 @@ painter.getRegion(x, y).then(function (name) {
     <span class="en-content">Region names are <span class="special">unique</span> per canvas. Later draws overwrite earlier ones with the same name; forgetting the index in a loop makes every bar share a name, so you always get the last one.</span>
 </p>
 <pre tag="javascript">
-painter.setRegion("bar-" + i, function () {
-    painter.fillRect(x, y, w, h);
-});
+painter.setRegion("bar-" + i);
+painter.fillRect(x, y, w, h);
 </pre>
 
 <h2>

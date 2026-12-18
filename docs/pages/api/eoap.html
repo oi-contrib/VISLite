@@ -2,33 +2,68 @@
     <span class="zh-content">等角斜方位投影</span>
     <span class="en-content">Oblique Azimuthal Projection</span>
 </header>
+<p class="version-line"><span class="tag-version">0.2.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">实现修正（像素结果不兼容）</span><span class="en-content">Implementation corrected (pixel output changed)</span></span></p>
+
+<div class="warn">
+    <span class="zh-content">2.1.0 修正了 Eoap 的实现：旧版名为「等角斜方位」，实际算的是正射投影；现在直接采用球极公式 k = 2/(1+cos c)，因此与 2.0 的像素结果不同。旧视觉请改用 Orthographic，两者 x/y/z 逐点一致。类名、构造签名与 use 返回格式不变。</span>
+    <span class="en-content">2.1.0 corrects the Eoap implementation: the old version was named "oblique azimuthal" but actually computed an orthographic projection. Eoap now uses the stereographic formula k = 2/(1+cos c), so its pixel output differs from 2.0. For the old visuals use Orthographic, which matches the old x/y/z exactly. The class name, constructor signature and use() format are unchanged.</span>
+</div>
+<pre tag="javascript">
+// 旧 Eoap 的视觉（正射）迁移
+import { Orthographic } from "vislite"
+let oldEoap = new Orthographic({ earthRadius: 100 * 7, center: [107, 36] })
+</pre>
+
+<button type="button" class="principle-btn" onclick="openProjectionExplain('eoap')">
+    <span class="zh-content">查看计算原理</span>
+    <span class="en-content">How it works</span>
+</button>
+
 <h2>
     <span class="zh-content">引入</span>
     <span class="en-content">Import</span>
 </h2>
 <pre tag="javascript">
-import { Eoap } from 'vislite'
+import { Eoap } from "vislite"
 </pre>
+<button type="button" class="principle-btn" data-import-more data-names="Eoap" data-sub="Eoap" data-title="Eoap">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
 <h2>
-    <span class="zh-content">使用</span>
-    <span class="en-content">Usage</span>
+    <span class="zh-content">基本用法</span>
+    <span class="en-content">Basic usage</span>
 </h2>
 <p>
-    <span class="zh-content">通过配置创建投影实例，scale 是缩放倍率（默认 7），center 是投影中心的经纬度（默认 [107, 36]，大约是中国中心）：</span>
-    <span class="en-content">Create a projection instance from configuration. scale is the zoom factor (default 7) and center is the projection centre in [longitude, latitude] (default [107, 36], roughly the centre of China):</span>
+    <span class="zh-content">通过位置参数创建实例：scale 是缩放倍率（默认 7），center 是投影中心的经纬度（默认 [107, 36]，大约是中国中心）。</span>
+    <span class="en-content">Create an instance with positional arguments: scale is the zoom factor (default 7) and center is the projection centre in [longitude, latitude] (default [107, 36], roughly the centre of China).</span>
 </p>
 <pre tag="javascript">
-let eoap = new Eoap(scale = 7, center = [107, 36])
+let eoap = new Eoap(7, [107, 36])
+
+// use(经度, 纬度) 返回相对投影中心的偏移 [x, y, z]
+let d_xyz = eoap.use(116.4, 39.9)
 </pre>
 <p>
-    <span class="zh-content">传递一个点的经纬度即可返回该点的绘图坐标：</span>
-    <span class="en-content">Pass longitude and latitude to get the drawing coordinates:</span>
+    <span class="zh-content">x、y 是相对中心点的偏移（x 已按浏览器坐标取反），z 恒为 0；二维绘制取前两项即可。实例上的 name 属性固定为 "Eoap"，便于按名字区分投影。</span>
+    <span class="en-content">x and y are offsets from the centre (x is negated for browser coordinates) and z is always 0; use the first two for 2D drawing. The name property is always "Eoap" so projections can be told apart by name.</span>
 </p>
+
+<h2>
+    <span class="zh-content">参数</span>
+    <span class="en-content">Options</span>
+</h2>
 <pre tag="javascript">
-// 特别需要注意，计算出来的位置是偏离中心点的距离
-let d_xyz = eoap.use(longitude, latitude)
+scale?: number          // 缩放倍率，默认 7；内部地球半径取 100 × scale
+center?: [number, number] // 投影中心 [经度, 纬度]，默认 [107, 36]
 </pre>
+
+<h2>
+    <span class="zh-content">逆投影</span>
+    <span class="en-content">Inverse projection</span>
+</h2>
 <p>
-    <span class="zh-content">返回 [x, y, z]，其中 x、y 是相对中心点的偏移（x 已按浏览器坐标取反），z 是旋转后的深度，二维绘制时取前两个即可。实例上的 name 属性固定为 "Eoap"，便于按名字区分投影。</span>
-    <span class="en-content">Returns [x, y, z]; x and y are offsets from the centre (x is negated for browser coordinates) and z is the rotated depth, so use the first two for 2D drawing. The name property is always "Eoap" so projections can be told apart by name.</span>
+    <span class="zh-content">支持 inverse(x, y) 反算经纬度；球极投影在投影中心的对跖点处退化，实际使用时避免把远离中心的点用于反算。</span>
+    <span class="en-content">inverse(x, y) recovers longitude/latitude; the stereographic projection degenerates at the antipode of the centre, so avoid inverse for points far from the centre.</span>
 </p>

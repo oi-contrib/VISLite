@@ -1,0 +1,59 @@
+<header>
+    <span class="zh-content">投影选型对比</span>
+    <span class="en-content">Projection Comparison</span>
+</header>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p><span class="zh-content">同一真实区域在 5 个投影下的形状差异。浅灰为经纬网，橙色为中央经线或投影中心。各图均按自身包围盒等比自适应居中，因此图幅大小不代表实际面积比例。</span><span class="en-content">Shape differences of the same region under the five built-in projections. Graticule in light gray; central meridian or projection center in orange. Each map is fitted to its own bounds, so canvas size does not reflect area scale.</span></p>
+<style>
+.pc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0 28px}
+.pc-fig{margin:0;border:1px solid #e5e9f2;border-radius:12px;padding:10px;background:#fff}
+.pc-fig img{width:100%;height:auto;display:block}
+.pc-fig figcaption{text-align:center;font-size:13px;color:#5b6b85;margin-top:8px}
+@media(max-width:720px){.pc-grid{grid-template-columns:1fr}}
+</style>
+<h2><span class="zh-content">世界地图</span><span class="en-content">World map</span></h2>
+      <div class="pc-grid">
+        <figure class="pc-fig">
+          <img src="./images/projections/map-equirectangular.svg" alt="等距圆柱投影"/>
+          <figcaption><span class="zh-content">等距圆柱投影</span><span class="en-content">Equirectangular</span></figcaption>
+        </figure>
+
+        <figure class="pc-fig">
+          <img src="./images/projections/map-mercator.svg" alt="墨卡托投影"/>
+          <figcaption><span class="zh-content">墨卡托投影</span><span class="en-content">Mercator</span></figcaption>
+        </figure>
+      </div>
+<h2><span class="zh-content">中国</span><span class="en-content">China</span></h2>
+      <div class="pc-grid">
+        <figure class="pc-fig">
+          <img src="./images/projections/map-eoap.svg" alt="等角斜方位投影"/>
+          <figcaption><span class="zh-content">等角斜方位投影</span><span class="en-content">Eoap</span></figcaption>
+        </figure>
+
+        <figure class="pc-fig">
+          <img src="./images/projections/map-orthographic.svg" alt="斜轴正射投影"/>
+          <figcaption><span class="zh-content">斜轴正射投影</span><span class="en-content">Orthographic</span></figcaption>
+        </figure>
+
+        <figure class="pc-fig">
+          <img src="./images/projections/map-albersEqualArea.svg" alt="阿尔伯斯等积圆锥投影"/>
+          <figcaption><span class="zh-content">阿尔伯斯等积圆锥投影</span><span class="en-content">Albers Equal-Area Conic</span></figcaption>
+        </figure>
+      </div>
+<h2><span class="zh-content">南京局部（小区域近似平面）</span><span class="en-content">Nanjing local area</span></h2>
+      <div class="pc-grid">
+        <figure class="pc-fig">
+          <img src="./images/projections/map-nanjing-mercator.svg" alt="墨卡托投影"/>
+          <figcaption><span class="zh-content">墨卡托投影</span><span class="en-content">Mercator</span></figcaption>
+        </figure>
+
+        <figure class="pc-fig">
+          <img src="./images/projections/map-nanjing-albersEqualArea.svg" alt="阿尔伯斯等积圆锥投影"/>
+          <figcaption><span class="zh-content">阿尔伯斯等积圆锥投影</span><span class="en-content">Albers Equal-Area Conic</span></figcaption>
+        </figure>
+
+        <figure class="pc-fig">
+          <img src="./images/projections/map-nanjing-equirectangular.svg" alt="等距圆柱投影"/>
+          <figcaption><span class="zh-content">等距圆柱投影</span><span class="en-content">Equirectangular</span></figcaption>
+        </figure>
+      </div>

@@ -507,29 +507,19 @@
                 Math.abs(lastPointer.y - p.y) < 2) ? hover : pick(p.x, p.y);
 
             if (hit) {
-                if (selected && selected.target === hit.target &&
-                    selected.target.instance === true &&
-                    selected.index === hit.index) {
-                    selected = null;   // 再点一次取消选中
-                } else {
-                    selected = {
-                        target: hit.target,
-                        index: hit.index,
-                        world: hit.world,
-                        screen: hit.screen,
-                        depth: hit.depth,
-                        clientX: event.clientX,
-                        clientY: event.clientY
-                    };
-                }
+                // 点命中就选中；再次点同一个对象不特殊取消，只有点空白才取消
+                selected = {
+                    target: hit.target,
+                    index: hit.index,
+                    world: hit.world,
+                    screen: hit.screen,
+                    depth: hit.depth,
+                    clientX: event.clientX,
+                    clientY: event.clientY
+                };
 
-                if (selected) {
-                    showTooltip(selected, event.clientX, event.clientY, true);
-                    showMarker(selected);
-                } else {
-                    tooltip.style.display = "none";
-                    marker.style.display = "none";
-                }
+                showTooltip(selected, event.clientX, event.clientY, true);
+                showMarker(selected);
             } else {
                 selected = null;
                 tooltip.style.display = "none";

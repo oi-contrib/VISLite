@@ -9,8 +9,12 @@
     <span class="en-content">Import</span>
 </h2>
 <pre tag="javascript">
-    import { Shader } from 'vislite'
+import { Shader } from "vislite"
 </pre>
+<button type="button" class="principle-btn" data-import-more data-names="Shader" data-sub="Shader" data-title="Shader">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
 <h2>
     <span class="zh-content">语法</span>
     <span class="en-content">Syntax</span>
@@ -93,6 +97,16 @@ let shader = new Shader(painter)
     shader.float("uAmbient", 0.55)
     shader.int("uMode", 1)
     shader.vec3("uLight", 0.2, 0.4, 0.8)
+</pre>
+<h3>floatv / vec2v / vec3v / vec4v / matrix3v / matrix4v</h3>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+<p>
+    <span class="zh-content">上传 uniform 数组（如 <span class="special">uniform vec3 uColors[8]</span>）。value 传扁平数组或 Float32Array，按分量连续排列：</span>
+    <span class="en-content">Upload uniform arrays (e.g. <span class="special">uniform vec3 uColors[8]</span>). Pass a flat number[] or Float32Array in component order:</span>
+</p>
+<pre tag="javascript">
+    shader.vec3v("uColors", [1, 0, 0, 0, 1, 0])
+    shader.matrix4v("uBones", matrices)
 </pre>
 <h3>destroy</h3>
 <p class="version-line"><span class="tag-version">2.0.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>

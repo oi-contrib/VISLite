@@ -298,6 +298,64 @@ function inlineToolScripts(source) {
     });
 }
 
+// 收集示例 HTML 中引用的本地 <img>，预取为 dataURL。
+// 预览 iframe 以 about:blank + document.write 注入，相对图片路径会按父页面
+// （docs/index.html）解析而失效；这里在“运行/复制”打包阶段把图片内联，
+// 源码面板展示的仍是原始相对路径，保持代码简洁、复制出去也能直接运行。
+// 解析示例中本地图片的实际路径。
+// 单文件教程示例（legacy）的资源按 docs 根组织：./images 与 ../../images
+// 都规范化为 images/...（与 inlineToolScripts 处理 ../../tools 的约定一致）；
+// 多文件示例则相对其入口所在目录解析。
+function resolveLocalAsset(src, baseDir, legacy) {
+    if (legacy) return normalizePath(src.replace(/^(?:\.\.?\/)+/, ""));
+    return normalizePath((baseDir || "") + src);
+}
+
+function collectLocalImages(html, baseDir, legacy) {
+    var imgReg = /<img[^>]*\ssrc=["']([^"']+)["'][^>]*>/gi;
+    var srcs = [], seen = {}, match;
+
+    while ((match = imgReg.exec(html)) !== null) {
+        var src = match[1];
+        if (!src || /^(https?:)?\/\/|^data:|^blob:/.test(src)) continue;
+        var resolved = resolveLocalAsset(src, baseDir, legacy);
+        if (!seen[resolved]) {
+            seen[resolved] = true;
+            srcs.push(resolved);
+        }
+    }
+
+    if (srcs.length <= 0) return Promise.resolve({});
+
+    return Promise.all(srcs.map(function (resolved) {
+        return fetch("./" + resolved, { cache: "no-store" })
+            .then(function (res) {
+                if (!res.ok) throw new Error("image not found: " + resolved);
+                return res.blob();
+            })
+            .then(function (blob) {
+                return new Promise(function (resolve) {
+                    var reader = new FileReader();
+                    reader.onload = function () { resolve(reader.result); };
+                    reader.onerror = function () { resolve(null); };
+                    reader.readAsDataURL(blob);
+                });
+            })
+            .then(function (dataUrl) {
+                return dataUrl ? [resolved, dataUrl] : null;
+            })
+            .catch(function () {
+                return null;
+            });
+    })).then(function (pairs) {
+        var map = {};
+        pairs.forEach(function (pair) {
+            if (pair) map[pair[0]] = pair[1];
+        });
+        return map;
+    });
+}
+
 // ============================================================
 // 示例源码：多文件读取 + 单文件合成
 // ============================================================
@@ -330,19 +388,22 @@ function loadExampleSource(examplePath, entryPath) {
     var loadLegacy = function () {
         return fetchData(legacyUrl).then(function (html) {
             return inlineToolScripts(html).then(function (data) {
-                return {
-                    legacy: true,
-                    baseDir: baseDir,
-                    html: data,
-                    replacements: [],
-                    files: [{
-                        name: getFileName(examplePath) + ".html",
-                        path: legacyUrl,
-                        lang: "html",
-                        role: "entry",
-                        code: data
-                    }]
-                };
+                return collectLocalImages(data, baseDir, true).then(function (imageMap) {
+                    return {
+                        legacy: true,
+                        baseDir: baseDir,
+                        html: data,
+                        imageMap: imageMap,
+                        replacements: [],
+                        files: [{
+                            name: getFileName(examplePath) + ".html",
+                            path: legacyUrl,
+                            lang: "html",
+                            role: "entry",
+                            code: data
+                        }]
+                    };
+                });
             });
         });
     };
@@ -422,13 +483,16 @@ function loadExampleSource(examplePath, entryPath) {
             };
             files.sort(function (a, b) { return weight(a) - weight(b); });
 
-            return {
-                legacy: false,
-                baseDir: baseDir,
-                html: html,
-                files: files,
-                replacements: replacements
-            };
+            return collectLocalImages(html, baseDir, false).then(function (imageMap) {
+                return {
+                    legacy: false,
+                    baseDir: baseDir,
+                    html: html,
+                    imageMap: imageMap,
+                    files: files,
+                    replacements: replacements
+                };
+            });
         });
 
     }).catch(entryPath ? function (error) { throw error; } : loadLegacy);
@@ -460,6 +524,16 @@ function buildExampleBundle(source, isOnline, asDocument) {
 
     // 兼容旧的单文件示例：import 直接写在 HTML 里
     if (source.legacy) html = compilerImport(html, isOnline);
+
+    // 本地 <img> 已在加载阶段预取为 dataURL，这里注入到运行/复制产物中
+    if (source.imageMap) {
+        html = html.replace(/(<img[^>]*\ssrc=["'])([^"']+)(["'][^>]*>)/gi, function (whole, pre, src, post) {
+            if (/^(https?:)?\/\/|^data:|^blob:/.test(src)) return whole;
+            var resolved = resolveLocalAsset(src, source.baseDir, source.legacy);
+            var dataUrl = source.imageMap[resolved];
+            return dataUrl ? pre + dataUrl + post : whole;
+        });
+    }
 
     // 无头截图（&bare=1）时浏览器不会跑 requestAnimationFrame，动画会停在首帧，
     // 这里换成 setTimeout 驱动，让动画在虚拟时间里快进到结束帧，截图才是成图

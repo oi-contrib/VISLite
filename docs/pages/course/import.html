@@ -27,6 +27,9 @@ npm install --save vislite
 </h3>
 <pre tag="javascript">
 import VISLite from 'vislite'
+
+// CommonJS
+const VISLite = require('vislite')
 </pre>
 <h3>
     <span class="zh-content">Script 标签</span>
@@ -44,7 +47,7 @@ import VISLite from 'vislite'
     <span class="en-content">Or use CDN directly:</span>
 </p>
 <pre tag="html">
-&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/index.umd.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0-alpha.0/lib/index.umd.min.js"&gt;&lt;/script&gt;
 </pre>
 <h2>
     <span class="zh-content">按需引入</span>
@@ -62,12 +65,19 @@ import { Example } from 'vislite'
     <span class="en-content">Note: <span class="special">Example</span> above is just a placeholder. Replace it with actual names like Canvas, SVG, rotate, Matrix4, etc. Same below.</span>
 </div>
 <p>
-    <span class="zh-content">如果构建链路不支持摇树，或确实只需要某一个模块，也可以继续使用深路径引入对应的单模块产物：</span>
-    <span class="en-content">If your build pipeline cannot tree-shake, or you only need one module, you can still use the deep path to the single-module artifact:</span>
+    <span class="zh-content">如果构建链路不支持摇树，或确实只需要某一个模块，也可以使用子路径引入对应的单模块。子路径只提供默认导出，需要具名写法时请从主包 <span class="special">vislite</span> 导入：</span>
+    <span class="en-content">If your build pipeline cannot tree-shake, or you only need one module, use its subpath. Subpaths expose a default export only; for named imports use the main <span class="special">vislite</span> package:</span>
 </p>
 <pre tag="javascript">
-import Example from "vislite/lib/Example/index.es.min.js"
+import Example from "vislite/Example"
+
+// CommonJS
+const Example = require("vislite/Example")
 </pre>
+<p>
+    <span class="zh-content">对应关系：主包具名导出的每个模块（如 <span class="special">Canvas</span>、<span class="special">SVG</span>、<span class="special">MapCoordinate</span>、<span class="special">Matrix4</span>）都有同名子路径，既可以 <span class="special">import { Canvas } from "vislite"</span>，也可以 <span class="special">import Canvas from "vislite/Canvas"</span>。子路径只提供默认导出；唯一例外是 <span class="special">CoordTransform</span>，它同时支持具名导入。而 <span class="special">geometry</span>、<span class="special">camera</span>、<span class="special">orbit</span>、<span class="special">pick</span>、<span class="special">color</span> 以及独立投影等不进入主包，只能通过子路径引入。</span>
+    <span class="en-content">The mapping: every named export of the main package (such as <span class="special">Canvas</span>, <span class="special">SVG</span>, <span class="special">MapCoordinate</span>, <span class="special">Matrix4</span>) also has a same-named subpath, so both <span class="special">import { Canvas } from "vislite"</span> and <span class="special">import Canvas from "vislite/Canvas"</span> work. Subpaths expose a default export only; the sole exception is <span class="special">CoordTransform</span>, which also supports named imports. Modules such as <span class="special">geometry</span>, <span class="special">camera</span>, <span class="special">orbit</span>, <span class="special">pick</span>, <span class="special">color</span> and the standalone projections are not in the main bundle and must be imported from their subpaths.</span>
+</p>
 <h2>
     <span class="zh-content">子路径模块</span>
     <span class="en-content">Subpath Modules</span>
@@ -95,10 +105,23 @@ import Example from "vislite/lib/Example/index.es.min.js"
         <span class="en-content"><span class="special">vislite/pick</span>: screen projection, triangle and polyline hits, hull, ray-triangle / ray-segment / ray-box intersection — everything click-selection needs.</span>
     </li>
     <li>
-        <span class="zh-content"><span class="special">vislite/color</span>：<span class="special">parse</span>、<span class="special">shade</span>（明暗缩放）、<span class="special">mix</span>（双色插值），和主包的 <span class="special">getLoopColors</span> 同属一套色板工具。</span>
-        <span class="en-content"><span class="special">vislite/color</span>: <span class="special">parse</span>, <span class="special">shade</span> (lighten/darken) and <span class="special">mix</span> (two-color interpolation), the same toolkit family as <span class="special">getLoopColors</span>.</span>
+        <span class="zh-content"><span class="special">vislite/color</span>：<span class="special">parse</span>、<span class="special">shade</span>（明暗缩放）、<span class="special">mix</span>（双色插值），用于 3D 着色时的颜色计算；主包的 <span class="special">getLoopColors</span> 则用于循环生成一组色板，二者用途不同。</span>
+        <span class="en-content"><span class="special">vislite/color</span>: <span class="special">parse</span>, <span class="special">shade</span> (lighten/darken) and <span class="special">mix</span> (two-color interpolation) for color math in 3D shading, whereas the main-package <span class="special">getLoopColors</span> generates a cyclic palette; the two serve different purposes.</span>
     </li>
 </ul>
+<p>
+    <span class="zh-content">此外，坐标加密转换 <span class="special">CoordTransform</span> 也是独立子路径（2.1.0 新增），提供 WGS-84 / GCJ-02 / BD-09 互转与 GeoJSON 批量转换。它支持具名导入，也可以默认导入整个函数集合：</span>
+    <span class="en-content">In addition, the coordinate encryption transform <span class="special">CoordTransform</span> is another standalone subpath (added in 2.1.0), offering WGS-84 / GCJ-02 / BD-09 conversion and batch GeoJSON transforms. It supports named imports as well as a default import of the whole collection:</span>
+</p>
+<pre tag="javascript">
+import { wgs84ToGcj02, gcj02ToWgs84 } from "vislite/CoordTransform"
+
+// 或默认导入整个集合
+import CoordTransform from "vislite/CoordTransform"
+
+// CommonJS（默认对象上可直接解构）
+const { wgs84ToGcj02 } = require("vislite/CoordTransform")
+</pre>
 <pre tag="javascript">
 import geometry from "vislite/geometry";
 import OrbitCamera from "vislite/camera";
@@ -107,7 +130,7 @@ import orbitControl from "vislite/orbit";
 var sphere = geometry.sphere(1, 48, 24);   // 半径 1，经度 48 段，纬度 24 段
 var camera = new OrbitCamera({ distance: 4 });
 
-orbitControl(canvas.el, camera, { damping: 0.12 });
+orbitControl(el, camera, { damping: 0.12 });
 </pre>
 <h3>
     <span class="zh-content">Script 标签</span>
@@ -118,15 +141,15 @@ orbitControl(canvas.el, camera, { damping: 0.12 });
     <span class="en-content">Each subpath also ships a UMD build under the <span class="special">VISLite</span> namespace, sharing the same global as the main bundle. Load only the ones you need:</span>
 </p>
 <pre tag="html">
-&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/index.umd.min.js"&gt;&lt;/script&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/camera/index.umd.min.js"&gt;&lt;/script&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/orbit/index.umd.min.js"&gt;&lt;/script&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/geometry/index.umd.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0-alpha.0/lib/index.umd.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0-alpha.0/lib/camera/index.umd.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0-alpha.0/lib/orbit/index.umd.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vislite@2.1.0-alpha.0/lib/geometry/index.umd.min.js"&gt;&lt;/script&gt;
 </pre>
 <pre tag="javascript">
 var camera = new VISLite.camera({ distance: 4 });
 var sphere = VISLite.geometry.sphere(1, 48, 24);
-VISLite.orbit(canvas.el, camera, { damping: 0.12 });
+VISLite.orbit(el, camera, { damping: 0.12 });
 </pre>
 <div class="warn">
     <span class="zh-content">注意：子模块的全局名是<span class="special">VISLite.camera</span>（直接就是 <span class="special">OrbitCamera</span> 类）、<span class="special">VISLite.orbit</span>、<span class="special">VISLite.pick</span>、<span class="special">VISLite.color</span>、<span class="special">VISLite.geometry</span>，它们不会自动被主包内联——用到哪个就单独引哪个 <span class="special">.umd.min.js</span>。</span>
@@ -140,18 +163,18 @@ VISLite.orbit(canvas.el, camera, { damping: 0.12 });
 &lt;script type="importmap"&gt;
 {
     "imports": {
-        "vislite/geometry": "https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/geometry/index.es.min.js",
-        "vislite/camera": "https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/camera/index.es.min.js",
-        "vislite/orbit": "https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/orbit/index.es.min.js",
-        "vislite/pick": "https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/pick/index.es.min.js",
-        "vislite/color": "https://cdn.jsdelivr.net/npm/vislite@2.1.0/lib/color/index.es.min.js"
+        "vislite/geometry": "https://cdn.jsdelivr.net/npm/vislite@2.1.0-alpha.0/lib/geometry/index.es.min.js",
+        "vislite/camera": "https://cdn.jsdelivr.net/npm/vislite@2.1.0-alpha.0/lib/camera/index.es.min.js",
+        "vislite/orbit": "https://cdn.jsdelivr.net/npm/vislite@2.1.0-alpha.0/lib/orbit/index.es.min.js",
+        "vislite/pick": "https://cdn.jsdelivr.net/npm/vislite@2.1.0-alpha.0/lib/pick/index.es.min.js",
+        "vislite/color": "https://cdn.jsdelivr.net/npm/vislite@2.1.0-alpha.0/lib/color/index.es.min.js"
     }
 }
 &lt;/script&gt;
 </pre>
 <p>
-    <span class="zh-content">TypeScript 无需额外配置：五个子路径都带类型声明，<span class="special">import</span> 后即可获得补全。</span>
-    <span class="en-content">TypeScript needs no extra setup: all five subpaths ship type declarations, so completions work right after <span class="special">import</span>.</span>
+    <span class="zh-content">TypeScript 无需额外配置：上述子路径（含 <span class="special">CoordTransform</span>）都带类型声明，<span class="special">import</span> 后即可获得补全。</span>
+    <span class="en-content">TypeScript needs no extra setup: the subpaths above (including <span class="special">CoordTransform</span>) ship type declarations, so completions work right after <span class="special">import</span>.</span>
 </p>
 <h2>
     <span class="zh-content">TypeScript 源码引入</span>

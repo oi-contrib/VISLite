@@ -11,6 +11,10 @@
 <pre tag="javascript">
 import pick from "vislite/pick"
 </pre>
+<button type="button" class="principle-btn" data-import-more data-main="0" data-sub="pick" data-default="pick" data-since="2.1.0" data-title="pick">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
 <p>
     <span class="zh-content">悬停、点选这类交互需要三件事：把顶点投到屏幕、判断鼠标落在哪个图形上、必要时再做一次射线求交。<span class="special">pick</span> 把这三步收在一起，全部是无状态函数，不依赖渲染器。</span>
     <span class="en-content">Hover and click need three things: project vertices to the screen, test whether the pointer lands on a shape, and optionally do a real ray test. <span class="special">pick</span> bundles those as stateless helpers with no renderer dependency.</span>
@@ -38,6 +42,10 @@ let p = project(x, y, z)   // [px, py, depth]，px / py 是画布像素（原点
     <li>
         <span class="zh-content"><span class="special">screenTriangle(project, a, b, c, x, y)</span>：点是否落在屏幕三角形内（顶点传世界坐标，内部自己投影）。命中的返回 <span class="special">{ depth, point }</span>——深度用于前后比较，<span class="special">point</span> 是重心坐标插值出来的世界坐标；未命中返回 <span class="special">null</span>；</span>
         <span class="en-content"><span class="special">screenTriangle(project, a, b, c, x, y)</span>: is the pointer inside a screen-space triangle? Vertices are world coordinates and get projected internally. Returns <span class="special">{ depth, point }</span> on a hit — <span class="special">depth</span> for ordering, <span class="special">point</span> interpolated in world space — or <span class="special">null</span>.</span>
+    </li>
+    <li>
+        <span class="zh-content"><span class="special">screenTriangleProjected(pa, pb, pc, a, b, c, x, y)</span>：和 <span class="special">screenTriangle</span> 同样的求交，但接收已经投影好的三个屏幕点 <span class="special">pa / pb / pc</span>。渲染器已经为裁剪投影过一次时，用它避免每个三角形重复投影：</span>
+        <span class="en-content"><span class="special">screenTriangleProjected(pa, pb, pc, a, b, c, x, y)</span>: same intersection as <span class="special">screenTriangle</span>, but takes the already-projected screen points <span class="special">pa / pb / pc</span>, avoiding a second projection per triangle when the renderer already projected for clipping.</span>
     </li>
     <li>
         <span class="zh-content"><span class="special">screenPolyline(screenPoints, worldPoints, depths, x, y, tolerance = 5)</span>：点到屏幕折线的最近距离是否在 <span class="special">tolerance</span> 像素内。<span class="special">screenPoints</span> 与 <span class="special">worldPoints</span> 一一对应，<span class="special">depths</span> 是每个点的 NDC 深度；命中返回 <span class="special">{ depth, segmentIndex, point }</span>，多条线段都命中时取深度最小的那条；</span>

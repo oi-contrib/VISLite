@@ -20,14 +20,13 @@
     <span class="en-content">The painter keeps a second "region canvas". When you tag a shape with a name, the pixels it covers are stamped with that name; on pointer move, reading a single pixel tells you what was hit.</span>
 </p>
 <pre tag="javascript">
-// 登记区域：名字 + 绘制动作
-painter.setRegion("bar-2", function () {
-    painter.fillRect(x, y, w, h);
-});
+// 登记区域：先 setRegion 设名字，再正常绘制，落笔的像素会同时写入区域画布
+painter.setRegion("bar-2");
+painter.fillRect(x, y, w, h);
 
-// 读取鼠标位置上的区域名（异步）
+// 读取鼠标位置上的区域名（异步，未命中时为 ""）
 painter.getRegion(event.offsetX, event.offsetY).then(function (name) {
-    console.log(name);  // "bar-2" 或者 null
+    console.log(name);  // "bar-2" 或者 ""
 });
 </pre>
 <p>
@@ -35,9 +34,8 @@ painter.getRegion(event.offsetX, event.offsetY).then(function (name) {
     <span class="en-content">A region name is not just an ID; it can <span class="special">carry data</span>. In a stacked chart, encode series and category into it:</span>
 </p>
 <pre tag="javascript">
-painter.setRegion("seg-" + j + "-" + i, function () {
-    painter.fillRect(rect.x, top, rect.width, h);
-});
+painter.setRegion("seg-" + j + "-" + i);
+painter.fillRect(rect.x, top, rect.width, h);
 
 // 命中后拆开
 var parts = name.split("-");

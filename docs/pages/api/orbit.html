@@ -11,13 +11,17 @@
 <pre tag="javascript">
 import orbitControl from "vislite/orbit"
 </pre>
+<button type="button" class="principle-btn" data-import-more data-main="0" data-sub="orbit" data-default="orbitControl" data-since="2.1.0" data-title="orbit">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
 <h2>
     <span class="zh-content">语法</span>
     <span class="en-content">Syntax</span>
 </h2>
 <p>
-    <span class="zh-content">把一个 <span class="special">OrbitCamera</span>（或任何有 <span class="special">rotate / zoom / pan</span> 方法的对象）交给它，就获得拖拽旋转、滚轮缩放、右键平移和触摸手势。它只改相机参数，不负责重绘，所以重绘时机仍由你掌握。</span>
-    <span class="en-content">Hand it an <span class="special">OrbitCamera</span> (or anything exposing <span class="special">rotate / zoom / pan</span>) and you get drag-to-rotate, wheel zoom, right-button pan and touch gestures. It only mutates the camera; rendering stays in your hands.</span>
+    <span class="zh-content">把一个 <span class="special">OrbitCamera</span>（或结构兼容的对象，需要有可读写的 <span class="special">theta / phi / distance / orthoSize / projectionType</span> 字段）交给它，就获得拖拽旋转、滚轮缩放、右键平移和触摸手势。它只改相机参数，不负责重绘，所以重绘时机仍由你掌握。</span>
+    <span class="en-content">Hand it an <span class="special">OrbitCamera</span> (or a structurally compatible object exposing read/write <span class="special">theta / phi / distance / orthoSize / projectionType</span>) and you get drag-to-rotate, wheel zoom, right-button pan and touch gestures. It only mutates the camera; rendering stays in your hands.</span>
 </p>
 <pre tag="javascript">
 let control = orbitControl(el, camera, {
@@ -99,11 +103,12 @@ let canvas = new VISLite.Canvas(el)
 let camera = new OrbitCamera({ distance: 6 })
 
 // pan: true 才开启右键平移，damping 给个小值就有松手继续滑的手感
-let control = orbitControl(canvas.el, camera, { damping: 0.08, pan: true })
+let control = orbitControl(el, camera, { damping: 0.08, pan: true })
 
 function frame() {
     control.update()   // 有阻尼时推动相机逐步逼近目标姿态
-    canvas.clear()
+    let size = canvas.getInfo()
+    canvas.clearRect(0, 0, size.width, size.height)
     // 用 camera.matrix() 做投影
     window.requestAnimationFrame(frame)
 }

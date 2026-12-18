@@ -1,0 +1,121 @@
+<header>
+    <span class="zh-content">坐标加密转换（GCJ-02 / BD-09）</span>
+    <span class="en-content">Coordinate Encryption (GCJ-02 / BD-09)</span>
+</header>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
+<h2>
+    <span class="zh-content">引入</span>
+    <span class="en-content">Import</span>
+</h2>
+<pre tag="javascript">
+import CoordTransform from "vislite/CoordTransform"
+</pre>
+<button type="button" class="principle-btn" data-import-more data-main="0" data-sub="CoordTransform" data-default="CoordTransform" data-named-sub="1" data-names="wgs84ToGcj02,gcj02ToWgs84,gcj02ToBd09,bd09ToGcj02,wgs84ToBd09,bd09ToWgs84,transformGeoJSON,isOutOfChina" data-since="2.1.0" data-title="CoordTransform">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
+
+<div class="warn">
+    <span class="zh-content">它处理的是国内地图数据的坐标加密偏移（坐标基准转换），不是地图投影：投影把球面经纬度展开为平面坐标，而 GCJ-02/BD-09 是对经纬度数值本身做非线性偏移。</span>
+    <span class="en-content">It handles the encrypted coordinate offsets used by Chinese map data (datum conversion), not map projection: projection unfolds spherical lon/lat into plane coordinates, whereas GCJ-02/BD-09 nonlinearly offset the lon/lat values themselves.</span>
+</div>
+
+<h2>
+    <span class="zh-content">为什么需要它</span>
+    <span class="en-content">Why it is needed</span>
+</h2>
+<p>
+    <span class="zh-content">GPS、WGS-84 与多数国际数据使用同一套经纬度；而高德、腾讯、谷歌中国等使用 GCJ-02（火星坐标），百度在此基础上又叠加了 BD-09。直接把 WGS-84 坐标画到 GCJ-02 底图上会出现几百米的整体偏移。本模块提供三套坐标系之间的互转。</span>
+    <span class="en-content">GPS/WGS-84 and most international data share one datum, while AMap/Tencent/Google China use GCJ-02 ("Mars coordinates"), and Baidu adds BD-09 on top. Plotting WGS-84 coordinates directly on a GCJ-02 basemap causes an offset of hundreds of metres. This module converts among the three systems.</span>
+</p>
+
+<h2>
+    <span class="zh-content">单点转换</span>
+    <span class="en-content">Point conversion</span>
+</h2>
+<pre tag="javascript">
+// 输入、输出均为 [经度, 纬度]
+wgs84ToGcj02(lng, lat)   // WGS-84 -> GCJ-02
+gcj02ToWgs84(lng, lat)   // GCJ-02 -> WGS-84（不动点迭代反算）
+
+gcj02ToBd09(lng, lat)    // GCJ-02 -> BD-09
+bd09ToGcj02(lng, lat)    // BD-09 -> GCJ-02
+
+wgs84ToBd09(lng, lat)    // WGS-84 -> BD-09（等价于先转 GCJ-02 再转 BD-09）
+bd09ToWgs84(lng, lat)     // BD-09 -> WGS-84
+
+isOutOfChina(lng, lat)   // 是否在中国境外（境外坐标不做偏移）
+</pre>
+<p>
+    <span class="zh-content">所有转换函数都不修改输入，返回新的 [lng, lat] 数组。境外（大致经度 73.66°–135.05°、纬度 3.86°–53.55° 的开区间之外）坐标原样返回。</span>
+    <span class="en-content">All functions are pure and return a new [lng, lat] array. Coordinates outside China (roughly outside the open box lon 73.66–135.05, lat 3.86–53.55) are returned unchanged.</span>
+</p>
+
+<h2>
+    <span class="zh-content">接入 MapCoordinate</span>
+    <span class="en-content">Use with MapCoordinate</span>
+</h2>
+<p>
+    <span class="zh-content">把转换函数配置到 coordTransform（投影前预处理）与 inverseCoordTransform（屏幕反算后还原），即可让数据、底图与鼠标拾取使用同一套坐标系：</span>
+    <span class="en-content">Configure the functions as coordTransform (pre-projection) and inverseCoordTransform (post-inverse) so data, basemap and mouse picking share one datum:</span>
+</p>
+<pre tag="javascript">
+import MapCoordinate from "vislite/MapCoordinate"
+import { wgs84ToGcj02, gcj02ToWgs84 } from "vislite/CoordTransform"
+
+const map = new MapCoordinate({
+    api: "mercator",
+    width: 800,
+    height: 600,
+    coordTransform: wgs84ToGcj02,
+    inverseCoordTransform: gcj02ToWgs84
+})
+
+map.setGeos(geojson)
+
+// 屏幕坐标反算得到的是 WGS-84 经纬度
+const [lng, lat] = map.screenToLonlat(x, y)
+</pre>
+
+<h2>
+    <span class="zh-content">GeoJSON 批量转换</span>
+    <span class="en-content">Batch GeoJSON conversion</span>
+</h2>
+<pre tag="javascript">
+import { transformGeoJSON, wgs84ToGcj02 } from "vislite/CoordTransform"
+
+// 递归处理 FeatureCollection / Feature / GeometryCollection /
+// Point / LineString / Polygon / Multi* 等全部几何类型，
+// 也支持直接传入裸坐标数组 [lng, lat] 或其嵌套数组。
+// 不修改输入对象，返回深拷贝后的新 GeoJSON；第三维（高度）会被保留。
+const converted = transformGeoJSON(geojson, wgs84ToGcj02)
+</pre>
+
+<h2>
+    <span class="zh-content">精度说明</span>
+    <span class="en-content">Accuracy notes</span>
+</h2>
+<ul>
+    <li>
+        <span class="zh-content">WGS-84 ↔ GCJ-02：正算为公开的非线性公式；反算采用不动点迭代（阈值 1e-12、最多 30 次），比单次近似反算更精确。</span>
+        <span class="en-content">WGS-84 ↔ GCJ-02: forward uses the published nonlinear formula; inverse uses fixed-point iteration (threshold 1e-12, up to 30 iterations) and is more accurate than a single approximate inversion.</span>
+    </li>
+    <li>
+        <span class="zh-content">GCJ-02 ↔ BD-09：正算与参考实现一致；BD-09 反算因百度正/逆三角函数分别作用于加/减常数坐标，并非严格互逆，存在约 1e-6°（约 0.1 米）的亚米级固有误差，属正常现象。</span>
+        <span class="en-content">GCJ-02 ↔ BD-09: forward matches the reference implementation; BD-09 inverse is not a strict inverse because Baidu's forward/inverse trigonometric terms act on offset coordinates, leaving an inherent sub-metre error of about 1e-6° (~0.1 m), which is expected.</span>
+    </li>
+    <li>
+        <span class="zh-content">坐标加密是合规与数据对齐问题，不替代地图投影；两者可叠加使用（先加密转换，再投影）。</span>
+        <span class="en-content">Coordinate encryption is a compliance/data-alignment concern and does not replace projection; the two compose (encrypt first, then project).</span>
+    </li>
+</ul>
+
+<h2>
+    <span class="zh-content">相关</span>
+    <span class="en-content">Related</span>
+</h2>
+<ul>
+    <li><span class="zh-content">MapCoordinate：自动 fit、投影与屏幕反算，支持坐标转换钩子</span><span class="en-content">MapCoordinate: auto-fit, projection and screen inverse with transform hooks</span></li>
+    <li><span class="zh-content">墨卡托等地图投影</span><span class="en-content">Mercator and other map projections</span></li>
+</ul>

@@ -11,6 +11,10 @@
 <pre tag="javascript">
 import { MapCoordinate } from "vislite"
 </pre>
+<button type="button" class="principle-btn" data-import-more data-names="MapCoordinate" data-sub="MapCoordinate" data-title="MapCoordinate">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
 <h2>
     <span class="zh-content">语法</span>
     <span class="en-content">Syntax</span>
@@ -28,13 +32,29 @@ import { MapCoordinate } from "vislite"
 </p>
 <pre tag="javascript">
 {
-    api?: "Eoap" | "Mercator" // 投影算法，默认Mercator
+    api?: string // 投影类型名，默认 "equirectangular"；支持 "mercator"、"eoap"、
+                 // "orthographic"、"albersEqualArea"
+    projection?: { // 也可以把类型和参数放在 projection 里
+        type?: string
+        center?: [number, number]
+        standardParallels?: [number, number] // Albers 用
+        xCompression?: number                // Equirectangular 用
+        [key: string]: any
+    }
     width?: number // 地图宽，默认400
     height?: number // 地图高，默认300
     left?: number // 地图左上角横坐标，默认0
     top?: number // 地图左上角纵坐标，默认0
+    coordTransform?: (lon: number, lat: number) => [number, number]
+        // 投影前对经纬度做预处理，例如 WGS84→GCJ02（坐标加密偏移不是投影）
+    inverseCoordTransform?: (lon: number, lat: number) => [number, number]
+        // 屏幕反算后对经纬度做还原，例如 GCJ02→WGS84
 }
 </pre>
+<p>
+    <span class="zh-content">坐标系会根据 setGeos 传入数据的包围盒自动缩放并居中（fit），无需手动估算 scale；单点、直线等退化包围盒会使用参考跨度避免除零。</span>
+    <span class="en-content">The coordinate system automatically scales and centers (fits) to the bounding box of the data passed to setGeos; no manual scale estimation is needed. Degenerate bounds (a single point or line) use a reference span to avoid division by zero.</span>
+</p>
 <h2>
     <span class="zh-content">方法</span>
     <span class="en-content">Methods</span>
@@ -51,8 +71,8 @@ import { MapCoordinate } from "vislite"
     mapCoordinate.setConfig(config)
 </pre>
 <div class="warn">
-    <span class="zh-content">温馨提示：修改配置后需要地理数据来计算边界，所以应先调用 setGeos（或之前已经设置过），否则会因缺少边界数据报错。</span>
-    <span class="en-content">Note: the configuration needs geographic data to compute bounds, so call setGeos first (or have called it before), otherwise it will fail for missing boundary data.</span>
+    <span class="zh-content">温馨提示：2.1.0 起，在 setGeos 之前调用 setConfig 不会再报错（投影会先按默认中心创建）；但自动 fit 与 use 仍需要地理数据，建议先 setGeos 再 setConfig，或在 setConfig 后重新 setGeos。已有数据时修改配置会立即重新 fit。</span>
+    <span class="en-content">Since 2.1.0, calling setConfig before setGeos no longer throws (the projection is created with default center); however auto-fit and use still require geographic data. Prefer setGeos before setConfig, or call setGeos again afterwards. When data already exists, changing config re-fits immediately.</span>
 </div>
 <h3>
     <span class="zh-content">setGeos</span>
@@ -92,3 +112,14 @@ let position = mapCoordinate.use(longitude, latitude)
     <span class="zh-content">返回 [x, y]，已经把 left / top 和画布中心算进去，可以直接作为绘制坐标。尚未调用 setGeos 时调用 use 会抛错。</span>
     <span class="en-content">Returns [x, y] with left / top and the canvas centre already applied, ready for drawing. Calling use before setGeos throws an error.</span>
 </p>
+<h3>
+    <span class="zh-content">screenToLonlat</span>
+    <span class="en-content">screenToLonlat</span>
+</h3>
+<p>
+    <span class="zh-content">把画布上的像素坐标反算为经纬度。仅当当前投影支持逆投影时可用；若配置了 inverseCoordTransform，会在逆投影后自动还原坐标加密（如 GCJ02→WGS84）。</span>
+    <span class="en-content">Converts canvas pixel coordinates back to longitude/latitude. Available only when the current projection supports an inverse; if inverseCoordTransform is set, it is applied after inverse projection (e.g. GCJ02→WGS84).</span>
+</p>
+<pre tag="javascript">
+const [lon, lat] = mapCoordinate.screenToLonlat(x, y)
+</pre>

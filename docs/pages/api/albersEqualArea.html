@@ -1,0 +1,48 @@
+<header>
+    <span class="zh-content">阿尔伯斯等积圆锥投影</span>
+    <span class="en-content">Albers Equal-Area Conic (EPSG:9822)</span>
+</header>
+<p class="version-line"><span class="tag-version">2.1.0</span><span class="version-text"><span class="zh-content">新增</span><span class="en-content">Added</span></span></p>
+
+<button type="button" class="principle-btn" onclick="openProjectionExplain('albersEqualArea')">
+    <span class="zh-content">查看计算原理</span>
+    <span class="en-content">How it works</span>
+</button>
+
+<h2>
+    <span class="zh-content">引入</span>
+    <span class="en-content">Import</span>
+</h2>
+<pre tag="javascript">
+import { AlbersEqualArea } from "vislite"
+</pre>
+<button type="button" class="principle-btn" data-import-more data-names="AlbersEqualArea" data-sub="AlbersEqualArea" data-since="2.1.0" data-title="AlbersEqualArea">
+    <span class="zh-content">更多引入方式</span>
+    <span class="en-content">More import options</span>
+</button>
+<h2><span class="zh-content">基本用法</span><span class="en-content">Basic usage</span></h2>
+<pre tag="javascript">
+const projection = new AlbersEqualArea({ earthRadius: 1, center: [107, 36] })
+const [x, y] = projection.use(116.4, 39.9)
+</pre>
+
+<h2><span class="zh-content">适用场景</span><span class="en-content">When to use</span></h2>
+<p><span class="zh-content">两条标准纬线之间面积保持不变的圆锥投影，纬线为同心圆弧、经线为放射直线，适合中纬度东西延伸且对面积量算有要求的区域，如中国行政区划、土地利用、人口与资源分布专题图。</span><span class="en-content">An equal-area conic projection with no area distortion between two standard parallels. Parallels are concentric arcs and meridians radial lines. It suits east-west-extending mid-latitude regions where area measurement matters, such as administrative, land-use, population and resource maps of China.</span></p>
+<ul><li><span class="zh-content">中纬度东西向区域的面积统计与专题制图</span><span class="en-content">Area statistics and thematic mapping of east-west mid-latitude regions</span></li><li><span class="zh-content">行政区划、土地利用、人口/资源分布等等积专题</span><span class="en-content">Administrative, land-use, population/resource equal-area themes</span></li></ul>
+<h3><span class="zh-content">不适用</span><span class="en-content">Not suitable for</span></h3>
+<p><span class="zh-content">需要角度或形状准确的导航、地形量测（角度会变形）；低纬或跨赤道区域。</span><span class="en-content">Navigation/topographic measurement requiring angles or shapes (angles distort); low-latitude or cross-equator regions.</span></p>
+
+<h2><span class="zh-content">参数</span><span class="en-content">Options</span></h2>
+<pre tag="javascript">
+{
+    earthRadius?: number  // 地球半径，默认 1（单位球）；需要像素尺度时可配合 scale
+    scale?: number  // 整体缩放倍率，默认 1；位置参数签名仅 Eoap / Mercator 提供
+    center?: [number, number]  // 投影中心 [经度, 纬度]，默认 [107, 36]
+    centralMeridian?: number  // 中央经线（度），缺省取 center[0]
+    latitudeOfOrigin?: number  // 原点纬度（度），缺省取 center[1]；世界投影默认 0
+    standardParallels?: [number, number]  // 两条标准纬线 [φ1, φ2]（度），圆锥投影默认 [25, 47]
+}
+</pre>
+<p><span class="zh-content">standardParallels 默认 [25, 47]；当两标准纬线关于赤道对称或均为赤道时圆锥常数 n≈0，会抛出错误，此时应改用圆柱或其他投影。</span><span class="en-content">standardParallels defaults to [25, 47]; when the parallels are symmetric about the equator or both are the equator, n≈0 and an error is thrown—use a cylindrical projection instead.</span></p>
+
+<h2><span class="zh-content">逆投影</span><span class="en-content">Inverse projection</span></h2><p><span class="zh-content">支持解析逆投影，中国范围多点往返误差小于 1e-6°；处处等积（h·k=1），标准纬线处比例尺为 1。</span><span class="en-content">Analytic inverse with &lt;1e-6° round-trip error over China; equal-area everywhere (h·k=1) and scale 1 on the standard parallels.</span></p>

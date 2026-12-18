@@ -431,7 +431,8 @@
     "descEn": "Points, bubbles and maps with hover details.",
     "apis": [
       "Canvas",
-      "Mercator"
+      "MapCoordinate",
+      "AlbersEqualArea"
     ],
     "thumb": "images/examples/canvas/china.webp",
     "entry": "demo/example/canvas/china/index.html"
@@ -446,6 +447,7 @@
     "descEn": "Points, bubbles and maps with hover details.",
     "apis": [
       "Canvas",
+      "MapCoordinate",
       "Mercator"
     ],
     "thumb": "images/examples/canvas/map-flyline.webp",
@@ -1909,5 +1911,3 @@
     "entry": "demo/example/svg/candlestick-sh/index.html"
   }
 ]
-
-
