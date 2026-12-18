@@ -462,9 +462,21 @@ v2.1.0:
             * 链接完成后未释放顶点/片元着色器对象，反复 compile 会持续泄漏
         3、Texture
             * 立方体贴图无条件生成 mipmap，非 2 的幂尺寸在 WebGL1 下会报错
+            * flipY 的 UNPACK_FLIP_Y_WEBGL 是全局状态，上传后未恢复，影响后续纹理
+            * 立方体贴图缺面时仍然生成 mipmap，在 WebGL1 下报错
         4、getWebGLContext
             * 先申请 webgl 上下文，又被循环里的 experimental-webgl 覆盖同一个变量
               （原本依赖浏览器把两者当作同一上下文才不会出错）
+        5、Canvas
+            * 先 region:false 再 region:true 时复用了没有区域画布的缓存，描边区域整块不生效
+        6、geometry
+            * cone / cylinder / lathe 的顶点法线未归一化，切面光照发灰
+            * cone 顶盖、lathe 侧面的三角形绕序朝内，开背面剔除后整片消失
+            * tube 在 closed 模式下最后一圈没有接回第一圈，圆管首尾断开
+        7、Matrix4.lookAt
+            * eye 与 center 重合、或 up 与视线平行时叉积退化，整矩阵变成 NaN
+        8、OrbitCamera
+            * 正交投影下 zoom / pan / fit 仍按透视的 distance 计算，缩放与取景不生效
       - 优化改造
         1、Matrix4.rotate 改用 Rodrigues 公式一次构造旋转矩阵，去掉单次调用的多个中间数组
           （旋转结果与旧实现一致，由单元测试锁定）
@@ -492,6 +504,12 @@ v2.1.0:
             * 新增 docs/pages/course/webgl-color.html 与配套示例 demo/course/webgl-color_1.html
               （分类取色 getLoopColors、同色系深浅 shade、连续数值 mix、parse 的边界与坑）
             * 课程目录把新章节放在「着色器与纹理」之后，与相机、几何、拾取三章一起构成 3D 子模块的完整讲解
+        8、地图投影改为统一体系实现
+            * Mercator 改成标准墨卡托公式，Eoap 改成等角斜方位（球极）投影
+            * 两者的像素结果与 2.0/2.1.0 不同：旧 Mercator 效果用 Equirectangular 的 xCompression=0.8 复现，旧 Eoap 效果用 Orthographic 复现
+        9、MapCoordinate 按数据范围自动适配视图
+            * 新增 src/common/map/collectCoordinates 收集坐标范围，初始化时序不再依赖先画后设范围
+            * 新增坐标转换钩子与屏幕坐标反算
       - 新增功能
         1、Matrix4
             * transpose 转置
@@ -526,8 +544,31 @@ v2.1.0:
             * vislite/geometry：扩到 12 个几何
               （box、sphere、plane、torus、cylinder、cone、capsule、ring、tube、lathe、torusKnot、heightmap）
           （透视与正交的投影数值、几何顶点数据均与原实现一致，由单元测试锁定）
+        7、统一的地图投影体系
+            * 新增 src/projections：BaseProjection、ConicBase、types、registry，Mercator 与 Eoap 迁到新体系
+            * 新增 vislite/Equirectangular（可配 xCompression 压扁经度）、vislite/Orthographic（可配旋转与视点纬度）、vislite/AlbersEqualArea（标准纬线与中央经线可配）
+            * 每种投影都带 index.es / index.umd 产物与独立 d.ts
+        8、坐标转换子模块 vislite/CoordTransform
+            * gcj02.wgs2gcj / gcj2wgs（含迭代逼近反算）、bd09.gcj2bd / bd2gcj / wgs2bd / bd2wgs
+            * geojson.transform 批量转换 Feature / FeatureCollection，支持 z 值与高精度模式
+        9、Canvas.toDataURL 新增 scale 导出倍率
+            * 默认按画布当前像素尺寸导出，传 1 时 1:1 导出，避免导出图被构造时的 2 倍 scale 放大
+        10、Buffer
+            * divideInteger 设置整数 attribute（WebGL2 的 vertexAttribIPointer，WebGL1 下明确报错）
+            * divisor 设置实例化分频（WebGL2 的 vertexAttribDivisor，WebGL1 回退 ANGLE_instanced_arrays）
+        11、Shader
+            * floatv、vec2v、vec3v、vec4v、matrix3v、matrix4v 数组 uniform
+        12、geometry
+            * 新增 merge（合并多个几何）、transform（按矩阵变换顶点与法线）、computeNormals（重算法线）、bounds（包围盒）
+        13、pick 新增 screenTriangleProjected，复用已投影的屏幕三角形做拾取
+        14、Matrix4 新增 compose / decompose，TRS 组合与分解（含万向锁处理）
       - 构建
         1、每个独立子模块产出 index.umd(.min).js，全局挂到 VISLite.camera / VISLite.orbit / VISLite.pick / VISLite.color / VISLite.geometry
         2、package.json exports 补 ./orbit、./pick、./color；camera 与 geometry 补 require / default 条件
+        3、package.json exports 全量开放子模块入口（Matrix4、Canvas、SVG、Buffer、Shader、Texture、各布局与投影等），每个子模块都有 import / require / default / types 四个条件
+        4、build/standalone-modules 与 build/pkg 改为按目录自动生成 UMD 入口，新增子模块无需再手写配置
+        5、文档站新增 scripts/gen-import-modal.mjs、gen-import-sections.mjs、gen-projection-diagrams.mjs 三个生成脚本
       - 兼容性
         1、以上均为新增，既有 API 与产物路径不变，2.0.0 的用法可原样升级
+        2、Mercator / Eoap 的投影数值与 2.1.0 不同，需要旧效果时分别改用 Equirectangular（xCompression=0.8）与 Orthographic
+        3、Canvas.toDataURL 新增的 scale 为可选参数，不传时行为与 2.1.0 一致
