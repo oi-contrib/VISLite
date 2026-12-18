@@ -10,7 +10,6 @@ export const initText = function (
     y: number,
     deg: number
 ) {
-    painter.beginPath();
     painter.translate(x, y);
     painter.rotate(deg);
     painter.font =

@@ -317,8 +317,9 @@ export default interface CanvasType {
      * 把画布变成url
      * @param type 【仅H5端有效】字符串类型，可选，表示要导出的图片格式，默认为 "image/png"（还可以设置为 "image/jpeg"、"image/webp" 等格式）
      * @param encoderOptions 【仅H5端有效】数值类型，可选，用于指定图像的质量，默认0.92，如果设置了该参数，则只对 "image/jpeg" 和 "image/webp" 格式有效，取值范围是 0 到 1 之间，其中 1 表示最高质量，0 表示最低质量。对于 PNG 格式，此参数无效。
+     * @param scale 【仅H5端有效】导出倍率，可选。默认导出画布当前像素尺寸（受构造时 scale 影响，默认 2 倍，即实际尺寸是 CSS 尺寸的 2 倍）；传 1 表示按当前像素 1:1 导出
      */
-    toDataURL(type?: string, encoderOptions?: number): Promise<string>
+    toDataURL(type?: string, encoderOptions?: number, scale?: number): Promise<string>
 
     /**
      * 获取原生画笔

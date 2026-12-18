@@ -6,6 +6,7 @@ import { initOption } from './common/option'
 
 class Canvas extends OralCanvas implements CanvasType {
     private __canvas: HTMLCanvasElement
+    private __regionCanvas: HTMLCanvasElement | null = null
     private __el: HTMLElement
     constructor(el: HTMLElement | null, option: CanvasOptionType = {}, width: number = 0, height: number = 0) {
         if (!el) {
@@ -48,6 +49,13 @@ class Canvas extends OralCanvas implements CanvasType {
             el.setAttribute('vislite', 'Canvas')
         }
 
+        // 复用了没有区域画布的缓存（例如先 region:false 再 region:true），需要补建
+        if (option.region && !RegionCanvas) {
+            RegionCanvas = document.createElement('canvas')
+            el.appendChild(RegionCanvas)
+            _el._vislite_canvas_ = [ViewCanvas, RegionCanvas]
+        }
+
         // 设置画布大小
         const canvasArray = [RegionCanvas, ViewCanvas]
         for (let index = 0; index < canvasArray.length; index++) {
@@ -66,13 +74,35 @@ class Canvas extends OralCanvas implements CanvasType {
         }, option.scale)
 
         this.__canvas = ViewCanvas
+        this.__regionCanvas = RegionCanvas
         this.__el = el
         this.painter.scale(option.scale as number, option.scale as number)
     }
 
-    toDataURL(type: string = "image/png", encoderOptions: number = 0.92): Promise<string> {
+    // 导出图片：默认使用画布当前像素尺寸（受构造时 scale 影响，默认 2 倍）
+    toDataURL(type: string = "image/png", encoderOptions: number = 0.92, scale?: number): Promise<string> {
         return new Promise(resolve => {
-            resolve(this.__canvas.toDataURL(type, encoderOptions))
+            const ratio = scale !== undefined && scale > 0 ? scale : 1
+            const targetWidth = Math.max(1, Math.round(this.__canvas.width * ratio))
+            const targetHeight = Math.max(1, Math.round(this.__canvas.height * ratio))
+
+            // 不缩放时直接导出，避免多一次拷贝
+            if (ratio === 1) {
+                resolve(this.__canvas.toDataURL(type, encoderOptions))
+                return
+            }
+
+            const output = document.createElement('canvas')
+            output.width = targetWidth
+            output.height = targetHeight
+            const painter = output.getContext('2d')
+            if (!painter) {
+                resolve(this.__canvas.toDataURL(type, encoderOptions))
+                return
+            }
+
+            painter.drawImage(this.__canvas, 0, 0, targetWidth, targetHeight)
+            resolve(output.toDataURL(type, encoderOptions))
         })
     }
 
@@ -120,6 +150,9 @@ class Canvas extends OralCanvas implements CanvasType {
 
         if (this.__canvas && this.__canvas.parentNode) {
             this.__canvas.parentNode.removeChild(this.__canvas)
+        }
+        if (this.__regionCanvas && this.__regionCanvas.parentNode) {
+            this.__regionCanvas.parentNode.removeChild(this.__regionCanvas)
         }
 
         const _el = this.__el as any

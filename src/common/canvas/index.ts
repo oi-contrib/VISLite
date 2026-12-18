@@ -62,7 +62,7 @@ class Canvas extends PainterRender {
     // 设置当前绘制区域名称
     setRegion(regionName: string | number) {
         if (this.__region) {
-            if (regionName) {
+            if (regionName !== "" && regionName !== void 0 && regionName !== null) {
                 if (this.__regionList[regionName] == void 0) {
                     // 颜色空间容量为 25^3（取值 10~250，步长10），超出后颜色会复用，区域将无法区分
                     if (this.__regionCount >= 15625) {
